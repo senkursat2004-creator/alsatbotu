@@ -1,0 +1,55 @@
+name: AlSatBotu 7/24 Paper Trading Bot
+
+on:
+  schedule:
+    # Runs every 30 minutes (48x/day -> ~500 min/month, well within GitHub's 2,000 free private minutes)
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alsatbotu-paper-bot
+  cancel-in-progress: false
+
+jobs:
+  run-paper-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install lightweight CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+            torch numpy pandas scikit-learn lightgbm xgboost ccxt yfinance requests pydantic PyYAML joblib tzdata
+          pip install --no-deps -e .
+
+      - name: Run single multi-symbol paper trading tick
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python scripts/run_bot.py --once --confidence 0.40 --trend-ema 0 --daily-max-loss 0.03
+
+      - name: Persist updated virtual wallet state
+        run: |
+          git config user.name "alsatbotu-actions[bot]"
+          git config user.email "alsatbotu-actions[bot]@users.noreply.github.com"
+          git add -f artifacts/reports/paper_wallet.json artifacts/reports/bot_status.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(bot): update virtual wallet state [skip ci]"
+            git push
+          else
+            echo "No wallet changes to commit."
+          fi

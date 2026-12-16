@@ -1,0 +1,476 @@
+"""7/24 Autonomous Multi-Symbol Paper Trading Bot for AlSatBotu (100% Virtual Wallet by default).
+
+Features:
+- Multi-symbol scanner (default: BTC/USDT, ETH/USDT, SOL/USDT) selecting the highest-confidence valid setup.
+- ATR dynamic Stop-Loss / Take-Profit + Trailing Stop (Breakeven + profit lock).
+- 200 EMA Trend Filter & Daily Max-Loss Circuit Breaker (default: 3%).
+- Optional Telegram notifications when TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID env vars are set.
+"""
+
+from __future__ import annotations
+
+import argparse
+import atexit
+import json
+import logging
+from logging.handlers import RotatingFileHandler
+import os
+import sys
+import time
+import traceback
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+
+def _load_dotenv(env_path: Path) -> None:
+    """Load key=value pairs from .env into os.environ without external dependencies."""
+    if not env_path.exists():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and v and k not in os.environ:
+            os.environ[k] = v
+
+
+_load_dotenv(ROOT / ".env")
+
+from alsatbotu.config import RiskConfig, load_settings
+from alsatbotu.data import enrich_with_external_sources, fetch_ohlcv
+from alsatbotu.features import add_technical_features
+from alsatbotu.models import load_trained_artifact
+from alsatbotu.trading import PaperTradingEngine, TelegramNotifier
+
+_LOG_DIR = ROOT / "artifacts" / "reports"
+_LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _crash_excepthook(exc_type, exc_value, exc_tb) -> None:
+    """Persist uncaught fatal errors even when launched silently via pythonw.exe."""
+    try:
+        crash_file = _LOG_DIR / "bot_crash.log"
+        with crash_file.open("a", encoding="utf-8") as fh:
+            fh.write(f"\n--- {datetime.now(timezone.utc).isoformat()} ---\n")
+            traceback.print_exception(exc_type, exc_value, exc_tb, file=fh)
+    except Exception:
+        pass
+    sys.__excepthook__(exc_type, exc_value, exc_tb)
+
+
+sys.excepthook = _crash_excepthook
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+    handlers=[
+        RotatingFileHandler(_LOG_DIR / "bot.log", maxBytes=5 * 1024 * 1024, backupCount=3, encoding="utf-8"),
+        logging.StreamHandler(sys.stdout),
+    ],
+)
+logger = logging.getLogger("alsatbotu.bot")
+
+
+def _round_price(price: float) -> float:
+    if price < 1.0:
+        return round(price, 5)
+    if price < 10.0:
+        return round(price, 4)
+    return round(price, 2)
+
+
+def _find_best_model_dir(models_dir: Path, explicit: str | None) -> Path:
+    if explicit:
+        p = Path(explicit)
+        if not p.is_absolute():
+            p = ROOT / p
+        if (p / "metadata.json").exists():
+            return p
+        raise FileNotFoundError(f"Model metadata not found at {p}")
+
+    preferred = models_dir / "BTC_USDT_4h_ensemble_cloud"
+    if (preferred / "metadata.json").exists():
+        return preferred
+
+    candidates = sorted(
+        models_dir.glob("*/metadata.json"),
+        key=lambda x: x.stat().st_mtime,
+        reverse=True,
+    )
+    if not candidates:
+        raise FileNotFoundError(f"No trained models found in {models_dir}")
+    return candidates[0].parent
+
+
+def _write_status(status_path: Path, payload: dict) -> None:
+    status_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = status_path.with_suffix(f".tmp.{os.getpid()}")
+    tmp_path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
+    os.replace(tmp_path, status_path)
+
+
+def _pid_is_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+
+        PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+        handle = ctypes.windll.kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+        if not handle:
+            return False
+        try:
+            exit_code = ctypes.c_ulong()
+            if ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+                return exit_code.value == 259  # STILL_ACTIVE
+            return True
+        finally:
+            ctypes.windll.kernel32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+        return True
+    except (OSError, SystemError):
+        return False
+
+
+def _acquire_pid_lock(lock_path: Path) -> None:
+    """Prevent two autonomous bot processes from writing to paper_wallet.json concurrently (atomic)."""
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    for _attempt in range(2):
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(str(os.getpid()))
+            break
+        except FileExistsError:
+            try:
+                existing_pid = int(lock_path.read_text(encoding="utf-8").strip())
+                if existing_pid != os.getpid() and _pid_is_alive(existing_pid):
+                    logger.error("Another AlSatBotu bot instance is already running (PID %d). Exiting.", existing_pid)
+                    sys.exit(0)
+            except (ValueError, OSError):
+                pass
+            # Stale lock from dead process — remove and retry atomic creation
+            lock_path.unlink(missing_ok=True)
+    else:
+        lock_path.write_text(str(os.getpid()), encoding="utf-8")
+
+    def _release() -> None:
+        try:
+            if lock_path.exists() and lock_path.read_text(encoding="utf-8").strip() == str(os.getpid()):
+                lock_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+    atexit.register(_release)
+
+
+def _evaluate_symbol(
+    model,
+    scaler,
+    meta: dict,
+    settings,
+    symbol: str,
+    timeframe: str,
+    use_external: bool,
+    trend_ema_period: int = 50,
+) -> dict:
+    bpd = {"1m": 1440, "5m": 288, "15m": 96, "30m": 48, "1h": 24, "4h": 6, "1d": 1}.get(timeframe, 24)
+    min_limit = min(1000, max(400, bpd * 7 + 250))
+    raw_df, data_source = fetch_ohlcv(
+        symbol=symbol,
+        timeframe=timeframe,
+        limit=min_limit,
+        source="auto",
+        exchange_id=settings.data.exchange,
+    )
+    if data_source == "synthetic":
+        raise RuntimeError(f"Live exchange unreachable for {symbol}; skipping tick to avoid synthetic prices.")
+
+    # CRITICAL FIX #1: Separate live mark price (latest tick) from CLOSED candles for ML inference!
+    # The last row of fetch_ohlcv is an incomplete forming candle with artificially low volume.
+    live_price = float(raw_df.iloc[-1]["close"])
+    closed_df = raw_df.iloc[:-1].reset_index(drop=True) if len(raw_df) > 100 else raw_df
+
+    work_df = closed_df
+    ext_sources: list[str] = []
+    if use_external:
+        work_df, report = enrich_with_external_sources(
+            base_df=closed_df,
+            symbol=symbol,
+            timeframe=timeframe,
+            include_funding=True,
+            include_fear_greed=True,
+            include_macro=True,
+            include_news=True,
+            use_finbert=False,
+            cross_symbols=["ETH/USDT", "SOL/USDT", "BNB/USDT", "XRP/USDT"],
+        )
+        ext_sources = report.sources_used
+
+    featured_df = add_technical_features(work_df, settings.features, timeframe=timeframe)
+    req_cols: list[str] = meta["feature_cols"]
+    for col in req_cols:
+        if col not in featured_df.columns:
+            featured_df[col] = 0.0
+
+    lookback = max(settings.model.lookback_window, 60)
+    clean_feat = featured_df.dropna(subset=req_cols).tail(lookback + 5)
+    X_scaled = scaler.transform(clean_feat[req_cols].to_numpy(dtype=np.float32))
+    probs = model.predict_proba(X_scaled)[-1]
+
+    latest_closed = clean_feat.iloc[-1]
+    ema_col = f"ema_{trend_ema_period}"
+    if ema_col not in latest_closed:
+        ema_col = "ema_50" if "ema_50" in latest_closed else "ema_200"
+    return {
+        "symbol": symbol,
+        "price": live_price,
+        "probs": (float(probs[0]), float(probs[1]), float(probs[2])),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "candle_time": str(latest_closed["timestamp"]),
+        "atr": float(latest_closed["atr"]) if "atr" in latest_closed and np.isfinite(latest_closed["atr"]) else None,
+        "ema_trend": float(latest_closed[ema_col]) if ema_col in latest_closed and np.isfinite(latest_closed[ema_col]) else None,
+        "data_source": data_source,
+        "external_sources": ext_sources,
+    }
+
+
+def run_multi_symbol_tick(
+    model,
+    scaler,
+    meta: dict,
+    engine: PaperTradingEngine,
+    settings,
+    symbols: list[str],
+    timeframe: str,
+    use_external: bool,
+    trend_ema_period: int = 50,
+) -> tuple[dict, list[dict]]:
+    """Manage open position if any, otherwise scan all symbols and pick best valid opportunity."""
+    pos = engine.state.get("position")
+    scan_summary: list[dict] = []
+
+    if pos is not None:
+        active_sym = str(pos.get("symbol", symbols[0]))
+        ev = _evaluate_symbol(
+            model, scaler, meta, settings, active_sym, timeframe, use_external, trend_ema_period=trend_ema_period
+        )
+        sig = engine.rm.evaluate_signal(ev["probs"])
+        scan_summary.append(
+            {"symbol": active_sym, "price": _round_price(ev["price"]), "signal": sig.side, "confidence": round(sig.confidence, 4)}
+        )
+        event = engine.step(
+            symbol=active_sym,
+            price=ev["price"],
+            probs=ev["probs"],
+            timestamp=ev["timestamp"],
+            atr=ev["atr"],
+            ema_200=ev["ema_trend"],
+            candle_time=ev["candle_time"],
+        )
+        event["data_source"] = ev["data_source"]
+        event["external_sources"] = ev["external_sources"]
+        return event, scan_summary
+
+    # Flat: evaluate every symbol and choose the highest-confidence tradeable candidate
+    candidates: list[tuple[float, dict]] = []
+    fallback_ev: dict | None = None
+    best_raw_conf = -1.0
+
+    for sym in symbols:
+        try:
+            ev = _evaluate_symbol(
+                model, scaler, meta, settings, sym, timeframe, use_external, trend_ema_period=trend_ema_period
+            )
+            sig = engine.rm.evaluate_signal(ev["probs"])
+            trend_ok = True
+            if engine.rm.cfg.trend_filter_ema200 and ev["ema_trend"] is not None:
+                if sig.side == "LONG" and ev["price"] < ev["ema_trend"]:
+                    trend_ok = False
+                elif sig.side == "SHORT" and ev["price"] > ev["ema_trend"]:
+                    trend_ok = False
+
+            scan_summary.append(
+                {
+                    "symbol": sym,
+                    "price": _round_price(ev["price"]),
+                    "signal": sig.side,
+                    "confidence": round(sig.confidence, 4),
+                    "trend_ok": trend_ok,
+                }
+            )
+            if sig.confidence > best_raw_conf:
+                best_raw_conf = sig.confidence
+                fallback_ev = ev
+            if sig.side in ("LONG", "SHORT") and trend_ok:
+                candidates.append((sig.confidence, ev))
+        except Exception as exc:
+            logger.warning("Symbol scan failed for %s: %s", sym, exc)
+
+    chosen = max(candidates, key=lambda x: x[0])[1] if candidates else fallback_ev
+    if chosen is None:
+        raise RuntimeError("No symbols could be evaluated in this tick.")
+
+    event = engine.step(
+        symbol=chosen["symbol"],
+        price=chosen["price"],
+        probs=chosen["probs"],
+        timestamp=chosen["timestamp"],
+        atr=chosen["atr"],
+        ema_200=chosen["ema_trend"],
+        candle_time=chosen["candle_time"],
+    )
+    event["data_source"] = chosen["data_source"]
+    event["external_sources"] = chosen["external_sources"]
+    return event, scan_summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="AlSatBotu 7/24 Autonomous Multi-Symbol Virtual Wallet Bot")
+    parser.add_argument("--model-dir", default=None, help="Path to trained model artifact directory")
+    parser.add_argument(
+        "--symbols",
+        default="BTC/USDT,ETH/USDT,SOL/USDT,BNB/USDT,XRP/USDT,AVAX/USDT,ADA/USDT,DOGE/USDT,LINK/USDT,SUI/USDT,DOT/USDT,LTC/USDT,UNI/USDT,ATOM/USDT,NEAR/USDT,APT/USDT,ARB/USDT,OP/USDT,FIL/USDT,INJ/USDT",
+        help="Comma-separated symbols to scan",
+    )
+    parser.add_argument("--interval", type=int, default=300, help="Seconds between ticks (default: 300s = 5m)")
+    parser.add_argument("--confidence", type=float, default=0.40, help="Minimum signal confidence threshold")
+    parser.add_argument("--trend-ema", type=int, default=0, choices=[0, 21, 50, 200], help="Trend filter EMA period (0 disables)")
+    parser.add_argument("--daily-max-loss", type=float, default=0.03, help="Daily circuit breaker max loss (0.03 = 3%)")
+    parser.add_argument("--no-external", action="store_true", help="Disable external Futures/Macro/News enrichment")
+    parser.add_argument("--testnet", action="store_true", help="Also mirror orders to Binance Spot Testnet")
+    parser.add_argument("--once", action="store_true", help="Run a single evaluation tick and exit")
+    args = parser.parse_args()
+
+    symbols = [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
+    settings = load_settings()
+    models_dir = settings.resolve_path(settings.data.models_dir)
+    reports_dir = settings.resolve_path(settings.data.reports_dir)
+    wallet_path = reports_dir / "paper_wallet.json"
+    status_path = reports_dir / "bot_status.json"
+    if not args.once:
+        _acquire_pid_lock(reports_dir / "bot.lock")
+
+    model_dir = _find_best_model_dir(models_dir, args.model_dir)
+    model, scaler, meta = load_trained_artifact(model_dir)
+    timeframe = meta.get("timeframe", "4h")
+
+    risk_cfg = RiskConfig(
+        initial_capital=settings.risk.initial_capital,
+        commission_rate=settings.risk.commission_rate,
+        slippage_rate=settings.risk.slippage_rate,
+        stop_loss_pct=settings.risk.stop_loss_pct,
+        take_profit_pct=settings.risk.take_profit_pct,
+        use_atr_sl_tp=settings.risk.use_atr_sl_tp,
+        sl_atr_mult=settings.labeling.tb_sl_atr_mult,
+        tp_atr_mult=settings.labeling.tb_tp_atr_mult,
+        trend_filter_ema200=(args.trend_ema > 0),
+        enable_trailing_stop=settings.risk.enable_trailing_stop,
+        daily_max_loss_pct=args.daily_max_loss,
+        risk_per_trade_pct=settings.risk.risk_per_trade_pct,
+        confidence_threshold=args.confidence,
+        allow_short=settings.risk.allow_short,
+    )
+    engine = PaperTradingEngine(
+        wallet_path=wallet_path,
+        risk_cfg=risk_cfg,
+        use_binance_testnet=args.testnet,
+    )
+    notifier = TelegramNotifier()
+
+    mode_label = "BINANCE_TESTNET + PAPER" if args.testnet else "VIRTUAL_WALLET_ONLY"
+    logger.info(
+        "Bot started | Mode: %s | Symbols: %s | Model: %s (%s, %d feats) | Trailing: ON | DailyMaxLoss: %.1f%% | Telegram: %s",
+        mode_label,
+        ",".join(symbols),
+        model_dir.name,
+        timeframe,
+        len(meta["feature_cols"]),
+        args.daily_max_loss * 100.0,
+        "ON" if notifier.enabled else "OFF",
+    )
+
+    while True:
+        now = datetime.now(timezone.utc)
+        try:
+            engine.state = engine._load_or_init()
+            event, scan_summary = run_multi_symbol_tick(
+                model=model,
+                scaler=scaler,
+                meta=meta,
+                engine=engine,
+                settings=settings,
+                symbols=symbols,
+                timeframe=timeframe,
+                use_external=not args.no_external,
+                trend_ema_period=args.trend_ema,
+            )
+            notifier.notify_event(event, position=engine.state.get("position"))
+
+            logger.info(
+                "Tick OK | %s @ $%.2f | Signal: %s (%.1f%%) | Action: %s | Equity: $%.2f | CB: %s",
+                event["symbol"],
+                event["price"],
+                event["signal"],
+                event["confidence"] * 100.0,
+                event["action"],
+                event["equity"],
+                "TRIPPED" if engine.state.get("circuit_breaker_tripped") else "OK",
+            )
+            next_run = (now + timedelta(seconds=args.interval)).isoformat() if not args.once else None
+            _write_status(
+                status_path,
+                {
+                    "running": not args.once,
+                    "mode": mode_label,
+                    "symbols": symbols,
+                    "model_name": model_dir.name,
+                    "timeframe": timeframe,
+                    "interval_seconds": args.interval,
+                    "confidence_threshold": args.confidence,
+                    "trailing_stop_enabled": True,
+                    "daily_max_loss_pct": args.daily_max_loss,
+                    "circuit_breaker_tripped": bool(engine.state.get("circuit_breaker_tripped", False)),
+                    "telegram_enabled": notifier.enabled,
+                    "last_tick_utc": now.isoformat(),
+                    "next_tick_utc": next_run,
+                    "scan_summary": scan_summary,
+                    "last_event": event,
+                    "last_error": None,
+                },
+            )
+        except Exception as exc:
+            logger.exception("Bot tick failed: %s", exc)
+            _write_status(
+                status_path,
+                {
+                    "running": not args.once,
+                    "mode": mode_label,
+                    "symbols": symbols,
+                    "model_name": model_dir.name,
+                    "timeframe": timeframe,
+                    "interval_seconds": args.interval,
+                    "last_tick_utc": now.isoformat(),
+                    "last_error": str(exc),
+                },
+            )
+
+        if args.once:
+            break
+        time.sleep(max(10, args.interval))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,29 @@
+services:
+  dashboard:
+    build: .
+    container_name: alsatbotu-dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - ./config:/app/config
+    environment:
+      - BINANCE_TESTNET_API_KEY=${BINANCE_TESTNET_API_KEY:-}
+      - BINANCE_TESTNET_SECRET=${BINANCE_TESTNET_SECRET:-}
+    restart: unless-stopped
+
+  paper-bot:
+    build: .
+    container_name: alsatbotu-paper-bot
+    command: ["python", "scripts/run_bot.py", "--symbols", "BTC/USDT,ETH/USDT,SOL/USDT,BNB/USDT,XRP/USDT,AVAX/USDT,ADA/USDT,DOGE/USDT,LINK/USDT,SUI/USDT,DOT/USDT,LTC/USDT,UNI/USDT,ATOM/USDT,NEAR/USDT,APT/USDT,ARB/USDT,OP/USDT,FIL/USDT,INJ/USDT", "--interval", "300", "--confidence", "0.40", "--trend-ema", "0", "--daily-max-loss", "0.03"]
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - ./config:/app/config
+    environment:
+      - BINANCE_TESTNET_API_KEY=${BINANCE_TESTNET_API_KEY:-}
+      - BINANCE_TESTNET_SECRET=${BINANCE_TESTNET_SECRET:-}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+    restart: unless-stopped

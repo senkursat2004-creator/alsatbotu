@@ -1,0 +1,257 @@
+"""PyTorch LSTM sequence classifier for financial time-series forecasting."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import torch
+from torch import nn
+from torch.utils.data import DataLoader, TensorDataset
+
+from alsatbotu.config import LSTMParams
+from alsatbotu.models.base import BaseTradingModel
+
+
+class _LSTMNet(nn.Module):
+    def __init__(self, input_size: int, hidden_size: int, num_layers: int, dropout: float) -> None:
+        super().__init__()
+        self.lstm = nn.LSTM(
+            input_size=input_size,
+            hidden_size=hidden_size,
+            num_layers=num_layers,
+            batch_first=True,
+            dropout=dropout if num_layers > 1 else 0.0,
+        )
+        self.norm = nn.LayerNorm(hidden_size)
+        self.head = nn.Sequential(
+            nn.Dropout(dropout),
+            nn.Linear(hidden_size, 3),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        out, _ = self.lstm(x)
+        last_hidden = self.norm(out[:, -1, :])
+        return self.head(last_hidden)
+
+
+def _build_sequences(
+    X: np.ndarray,
+    y: np.ndarray | None,
+    lookback: int,
+    group_ids: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray | None]:
+    """Create sliding windows of shape (M, lookback, F), optionally grouped per asset symbol."""
+    if group_ids is not None:
+        seq_parts: list[np.ndarray] = []
+        y_parts: list[np.ndarray] = []
+        for gid in pd.unique(group_ids):
+            mask = group_ids == gid
+            Xg = X[mask]
+            if len(Xg) < lookback:
+                continue
+            yg = y[mask] if y is not None else None
+            s_part, y_part = _build_sequences(Xg, yg, lookback, group_ids=None)
+            seq_parts.append(s_part)
+            if y_part is not None:
+                y_parts.append(y_part)
+        if not seq_parts:
+            raise ValueError(f"No asset group has at least {lookback} samples for sequence windowing.")
+        seqs = np.concatenate(seq_parts, axis=0)
+        targets = np.concatenate(y_parts, axis=0) if y is not None else None
+        return seqs, targets
+
+    n_samples = len(X)
+    if n_samples < lookback:
+        raise ValueError(f"Need at least {lookback} samples for sequence windowing, got {n_samples}")
+    seqs = np.lib.stride_tricks.sliding_window_view(X, window_shape=lookback, axis=0)
+    # sliding_window_view returns (N - lookback + 1, F, lookback) -> transpose to (M, lookback, F)
+    seqs = np.ascontiguousarray(seqs.transpose(0, 2, 1), dtype=np.float32)
+    targets = y[lookback - 1 :] if y is not None else None
+    return seqs, targets
+
+
+class LSTMTradingModel(BaseTradingModel):
+    """Sequence-based PyTorch LSTM classifier using a configurable lookback window."""
+
+    model_type = "lstm"
+
+    def __init__(
+        self,
+        params: LSTMParams | None = None,
+        lookback_window: int = 60,
+        random_state: int = 42,
+    ) -> None:
+        self.params = params or LSTMParams()
+        self.lookback_window = lookback_window
+        self.random_state = random_state
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.input_size: int | None = None
+        self.net: _LSTMNet | None = None
+
+    def fit(
+        self,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        X_val: np.ndarray,
+        y_val: np.ndarray,
+        train_groups: np.ndarray | None = None,
+        val_groups: np.ndarray | None = None,
+    ) -> dict[str, Any]:
+        torch.manual_seed(self.random_state)
+        np.random.seed(self.random_state)
+
+        effective_lookback = min(self.lookback_window, max(5, len(X_val) - 1))
+        self.lookback_window = effective_lookback
+        self.input_size = X_train.shape[1]
+
+        X_tr_seq, y_tr_seq = _build_sequences(X_train, y_train, self.lookback_window, group_ids=train_groups)
+        X_va_seq, y_va_seq = _build_sequences(X_val, y_val, self.lookback_window, group_ids=val_groups)
+        assert y_tr_seq is not None and y_va_seq is not None
+
+        train_ds = TensorDataset(torch.from_numpy(X_tr_seq), torch.from_numpy(y_tr_seq.astype(np.int64)))
+        val_ds = TensorDataset(torch.from_numpy(X_va_seq), torch.from_numpy(y_va_seq.astype(np.int64)))
+
+        train_loader = DataLoader(train_ds, batch_size=self.params.batch_size, shuffle=True)
+        val_loader = DataLoader(val_ds, batch_size=self.params.batch_size, shuffle=False)
+
+        # Class-balanced cross entropy weights
+        counts = np.bincount(y_tr_seq, minlength=3).astype(np.float32)
+        weights = np.where(counts > 0, len(y_tr_seq) / (3.0 * np.maximum(counts, 1.0)), 1.0)
+        class_weights = torch.tensor(weights, dtype=torch.float32, device=self.device)
+
+        self.net = _LSTMNet(
+            input_size=self.input_size,
+            hidden_size=self.params.hidden_size,
+            num_layers=self.params.num_layers,
+            dropout=self.params.dropout,
+        ).to(self.device)
+
+        criterion = nn.CrossEntropyLoss(weight=class_weights)
+        optimizer = torch.optim.AdamW(self.net.parameters(), lr=self.params.learning_rate, weight_decay=1e-4)
+
+        best_val_loss = float("inf")
+        best_state: dict[str, torch.Tensor] | None = None
+        train_losses: list[float] = []
+        val_losses: list[float] = []
+        patience = 6
+        no_improve = 0
+
+        for _epoch in range(self.params.epochs):
+            self.net.train()
+            tr_loss = 0.0
+            for xb, yb in train_loader:
+                xb, yb = xb.to(self.device), yb.to(self.device)
+                optimizer.zero_grad()
+                logits = self.net(xb)
+                loss = criterion(logits, yb)
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(self.net.parameters(), max_norm=1.0)
+                optimizer.step()
+                tr_loss += float(loss.item()) * len(xb)
+            tr_loss /= max(len(train_ds), 1)
+
+            self.net.eval()
+            va_loss = 0.0
+            with torch.no_grad():
+                for xb, yb in val_loader:
+                    xb, yb = xb.to(self.device), yb.to(self.device)
+                    logits = self.net(xb)
+                    va_loss += float(criterion(logits, yb).item()) * len(xb)
+            va_loss /= max(len(val_ds), 1)
+
+            train_losses.append(tr_loss)
+            val_losses.append(va_loss)
+
+            if va_loss < best_val_loss:
+                best_val_loss = va_loss
+                best_state = {k: v.detach().cpu().clone() for k, v in self.net.state_dict().items()}
+                no_improve = 0
+            else:
+                no_improve += 1
+                if no_improve >= patience:
+                    break
+
+        if best_state is not None:
+            self.net.load_state_dict(best_state)
+
+        return {
+            "device": str(self.device),
+            "lookback_window": self.lookback_window,
+            "best_val_loss": best_val_loss,
+            "train_losses": train_losses,
+            "val_losses": val_losses,
+        }
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        if self.net is None:
+            raise RuntimeError("LSTM model has not been fitted yet.")
+        n = len(X)
+        # Neutral HOLD probabilities for initial warmup candles shorter than lookback_window
+        probs = np.zeros((n, 3), dtype=np.float64)
+        probs[:, 1] = 1.0
+        if n < self.lookback_window:
+            return probs
+
+        seqs, _ = _build_sequences(X, None, self.lookback_window)
+        self.net.eval()
+        preds: list[np.ndarray] = []
+        batch_size = max(64, self.params.batch_size)
+        with torch.no_grad():
+            for start in range(0, len(seqs), batch_size):
+                batch = torch.from_numpy(seqs[start : start + batch_size]).to(self.device)
+                logits = self.net(batch)
+                p = torch.softmax(logits, dim=-1).cpu().numpy()
+                preds.append(p)
+        probs[self.lookback_window - 1 :] = np.vstack(preds)
+        return probs
+
+    def save(self, path: Path) -> None:
+        if self.net is None or self.input_size is None:
+            raise RuntimeError("Cannot save unfitted LSTM model.")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # Save pure tensor state_dict + separate JSON metadata for safe weights_only=True loading
+        torch.save(self.net.state_dict(), path)
+        meta = {
+            "params": self.params.model_dump(),
+            "lookback_window": self.lookback_window,
+            "random_state": self.random_state,
+            "input_size": self.input_size,
+        }
+        path.with_suffix(".pt.meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+    @classmethod
+    def load(cls, path: Path) -> LSTMTradingModel:
+        meta_path = path.with_suffix(".pt.meta.json")
+        if meta_path.exists():
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            state_dict = torch.load(path, map_location="cpu", weights_only=True)
+            inst = cls(
+                params=LSTMParams(**meta["params"]),
+                lookback_window=int(meta["lookback_window"]),
+                random_state=int(meta["random_state"]),
+            )
+            inst.input_size = int(meta["input_size"])
+        else:
+            # Legacy fallback for older bundles without sidecar JSON metadata
+            payload = torch.load(path, map_location="cpu", weights_only=False)
+            inst = cls(
+                params=LSTMParams(**payload["params"]),
+                lookback_window=payload["lookback_window"],
+                random_state=payload["random_state"],
+            )
+            inst.input_size = int(payload["input_size"])
+            state_dict = payload["state_dict"]
+
+        inst.net = _LSTMNet(
+            input_size=inst.input_size,
+            hidden_size=inst.params.hidden_size,
+            num_layers=inst.params.num_layers,
+            dropout=inst.params.dropout,
+        ).to(inst.device)
+        inst.net.load_state_dict(state_dict)
+        inst.net.eval()
+        return inst

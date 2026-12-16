@@ -1,0 +1,275 @@
+"""Paper trading virtual wallet and 7/24 autonomous bot monitor page."""
+
+from __future__ import annotations
+
+import json
+
+import pandas as pd
+import streamlit as st
+
+from alsatbotu.config import Settings
+from alsatbotu.features import get_feature_columns
+from alsatbotu.models import load_trained_artifact
+from alsatbotu.trading import PaperTradingEngine
+
+settings: Settings = st.session_state.settings
+featured_df: pd.DataFrame = st.session_state.featured_df
+reports_dir = settings.resolve_path(settings.data.reports_dir)
+wallet_path = reports_dir / "paper_wallet.json"
+status_path = reports_dir / "bot_status.json"
+
+st.title("Paper trading (sanal cüzdan & 7/24 otonom bot)")
+st.caption(
+    "Gerçek borsa hesabı bağlamadan %100 sanal cüzdanla canlı piyasa üzerinde komisyon, slippage, "
+    "ATR dinamik SL/TP ve 200 EMA trend filtresiyle performansı takip edin."
+)
+
+
+@st.fragment(run_every="30s")
+def render_live_wallet_panel() -> None:
+    engine = PaperTradingEngine(wallet_path=wallet_path, risk_cfg=settings.risk)
+    latest_row = featured_df.iloc[-1]
+    latest_price = float(latest_row["close"])
+    mark_price = latest_price
+    mark_symbol = settings.data.symbol
+
+    # Show 7/24 autonomous bot heartbeat if present
+    if status_path.exists():
+        try:
+            bot_status = json.loads(status_path.read_text(encoding="utf-8"))
+            last_ev = bot_status.get("last_event") or {}
+            open_pos_tmp = engine.state.get("position")
+            if open_pos_tmp:
+                pos_sym = open_pos_tmp.get("symbol")
+                if last_ev.get("symbol") == pos_sym and last_ev.get("price"):
+                    mark_price = float(last_ev["price"])
+                    mark_symbol = str(pos_sym)
+                else:
+                    # Search scan_summary for open position's own symbol price
+                    for srow in bot_status.get("scan_summary") or []:
+                        if srow.get("symbol") == pos_sym and srow.get("price"):
+                            mark_price = float(srow["price"])
+                            mark_symbol = str(pos_sym)
+                            break
+            mode = bot_status.get("mode", "VIRTUAL_WALLET_ONLY")
+            model_name = bot_status.get("model_name", "-")
+            last_tick = bot_status.get("last_tick_utc", "-")
+            last_err = bot_status.get("last_error")
+            if last_err:
+                st.warning(f"Son bot turunda hata: `{last_err}`", title="Otonom bot uyarısı")
+            else:
+                state_txt = "7/24 Aktif" if bot_status.get("running") else "Hazır (Son tur tamamlandı)"
+                syms = ", ".join(bot_status.get("symbols", [bot_status.get("symbol", "BTC/USDT")]))
+                cb_txt = "TETİKLENDİ (Yeni işlem kapalı)" if bot_status.get("circuit_breaker_tripped") else "Normal"
+                tg_txt = "Açık" if bot_status.get("telegram_enabled") else "Kapalı"
+                st.success(
+                    f"**{state_txt}** · Pariteler: `{syms}` · Model: `{model_name}` · "
+                    f"Trailing Stop: **Açık** · Günlük Zarar Kilidi: **{cb_txt}** · Telegram: **{tg_txt}** · "
+                    f"Son tarama (UTC): `{last_tick}`",
+                    title="Otonom çoklu parite sanal cüzdan botu",
+                )
+                scan_rows = bot_status.get("scan_summary")
+                if scan_rows:
+                    with st.container(border=True):
+                        st.markdown("**Son çoklu parite taraması**")
+                        st.dataframe(
+                            pd.DataFrame(scan_rows),
+                            hide_index=True,
+                            width="stretch",
+                            alt="BTC, ETH ve SOL çoklu parite canlı sinyal taraması",
+                        )
+        except Exception:
+            pass
+    else:
+        st.info(
+            "7/24 arka plan botunu başlatmak için terminalde `python scripts/run_bot.py` çalıştırabilirsiniz.",
+            title="Otonom bot henüz başlatılmadı",
+        )
+
+    equity = engine.current_equity(mark_price, symbol=mark_symbol)
+    initial_cap = float(engine.state["initial_capital"])
+    pnl_pct = (equity / initial_cap - 1.0) * 100.0
+    pnl_usd = equity - initial_cap
+    open_pos = engine.state.get("position")
+    locked_margin = float(open_pos["notional"]) if open_pos else 0.0
+    free_cash = max(0.0, float(engine.state["cash"]) - locked_margin)
+
+    logs = engine.state.get("signals_log", [])
+    eq_spark = [float(item["equity"]) for item in logs[-24:]] if len(logs) >= 2 else None
+
+    with st.container(horizontal=True):
+        st.metric(
+            "Sanal bakiye (Equity)",
+            f"${equity:,.2f}",
+            f"{pnl_pct:+.2f}% (${pnl_usd:+,.2f})",
+            border=True,
+            chart_data=eq_spark,
+            chart_type="line",
+        )
+        st.metric("Serbest nakit", f"${free_cash:,.2f}", border=True)
+        st.metric("Kilitli teminat", f"${locked_margin:,.2f}", border=True)
+        st.metric("Açık pozisyon", f"{open_pos['symbol']} ({open_pos['side']})" if open_pos else "FLAT", border=True)
+        st.metric("Tamamlanan işlem", f"{len(engine.state['trades'])}", border=True)
+
+    # Live Equity Curve & Model Confidence chart
+    if len(logs) >= 2:
+        log_df = pd.DataFrame(logs)
+        log_df["time_str"] = pd.to_datetime(log_df["timestamp"], utc=True, errors="coerce").dt.strftime("%m-%d %H:%M")
+        log_df["time_str"] = log_df["time_str"].fillna(log_df["timestamp"].astype(str))
+        log_df["prob_buy_pct"] = (log_df["prob_buy"] * 100.0).round(1)
+        log_df["prob_sell_pct"] = (log_df["prob_sell"] * 100.0).round(1)
+
+        ch1, ch2 = st.columns(2)
+        with ch1:
+            with st.container(border=True):
+                st.subheader("Canlı sanal bakiye eğrisi (Equity Curve)")
+                st.echarts_chart(
+                    {
+                        "tooltip": {"trigger": "axis", "valueFormatter": "dollar"},
+                        "grid": {"left": "10%", "right": "4%", "top": "10%", "bottom": "14%"},
+                        "dataset": {"source": log_df[["time_str", "equity"]].round(2)},
+                        "xAxis": {"type": "category"},
+                        "yAxis": {"type": "value", "scale": True},
+                        "series": [
+                            {
+                                "name": "Sanal bakiye ($)",
+                                "type": "line",
+                                "areaStyle": {"opacity": 0.18},
+                                "showSymbol": True,
+                                "encode": {"x": "time_str", "y": "equity"},
+                                "markLine": {"silent": True, "data": [{"yAxis": initial_cap}]},
+                            }
+                        ],
+                    },
+                    height=260,
+                    alt="Zaman içinde sanal cüzdan bakiyesi değişim grafiği",
+                )
+        with ch2:
+            with st.container(border=True):
+                st.subheader("Model BUY / SELL güven olasılıkları (%)")
+                st.echarts_chart(
+                    {
+                        "tooltip": {"trigger": "axis"},
+                        "legend": {"top": 0},
+                        "grid": {"left": "8%", "right": "4%", "top": "16%", "bottom": "14%"},
+                        "dataset": {"source": log_df[["time_str", "prob_buy_pct", "prob_sell_pct"]]},
+                        "xAxis": {"type": "category"},
+                        "yAxis": {"type": "value", "min": 0, "max": 100},
+                        "series": [
+                            {"name": "BUY %", "type": "line", "showSymbol": False, "encode": {"x": "time_str", "y": "prob_buy_pct"}},
+                            {"name": "SELL %", "type": "line", "showSymbol": False, "encode": {"x": "time_str", "y": "prob_sell_pct"}},
+                        ],
+                    },
+                    height=260,
+                    alt="Modelin canlı BUY ve SELL olasılık grafiği",
+                )
+
+    col_act1, col_act2 = st.columns([2, 1], vertical_alignment="bottom")
+    with col_act1:
+        run_step = st.button(
+            "Manuel değerlendir (son mumla sinyal üret)",
+            icon=":material/bolt:",
+            type="primary",
+            width="stretch",
+            key="paper_step_btn",
+        )
+    with col_act2:
+        reset_wallet = st.button(
+            "Sanal cüzdanı sıfırla",
+            icon=":material/restart_alt:",
+            width="stretch",
+            key="paper_reset_btn",
+        )
+
+    if reset_wallet:
+        engine.reset()
+        st.success("Sanal cüzdan başlangıç bakiyesine sıfırlandı.", title="Sıfırlandı")
+        st.rerun()
+
+    if run_step:
+        if st.session_state.get("actual_source") == "synthetic":
+            st.warning(
+                "Sentetik (çevrimdışı) veri seçiliyken sanal cüzdana işlem yazılamaz. "
+                "Sol menüden **Canlı / Otomatik** veri kaynağını seçin.",
+                title="Sentetik veri koruması",
+            )
+        else:
+            tr = st.session_state.training_result
+            model = None
+            scaler = None
+            feature_cols = get_feature_columns(featured_df)
+
+            if tr is not None and tr.artifact_path is not None and tr.artifact_path.exists():
+                model, scaler, meta = load_trained_artifact(tr.artifact_path)
+                feature_cols = meta["feature_cols"]
+            else:
+                models_dir = settings.resolve_path(settings.data.models_dir)
+                preferred = models_dir / "BTC_USDT_4h_ensemble_cloud"
+                if (preferred / "metadata.json").exists():
+                    model, scaler, meta = load_trained_artifact(preferred)
+                    feature_cols = meta["feature_cols"]
+                else:
+                    saved = sorted(models_dir.glob("*/metadata.json")) if models_dir.exists() else []
+                    if saved:
+                        model, scaler, meta = load_trained_artifact(saved[-1].parent)
+                        feature_cols = meta["feature_cols"]
+
+            if model is None or scaler is None:
+                st.warning(
+                    "Önce **Model eğitimi ve Colab** sayfasından bir model eğitin veya yükleyin.",
+                    title="Eğitilmiş model bulunamadı",
+                )
+            else:
+                # Use closed candles (exclude last forming candle) for ML inference
+                closed_feat_df = featured_df.iloc[:-1] if len(featured_df) > 100 else featured_df
+                work_feat = closed_feat_df.copy()
+                for col in feature_cols:
+                    if col not in work_feat.columns:
+                        work_feat[col] = 0.0
+                clean_feat = work_feat.dropna(subset=feature_cols).tail(max(settings.model.lookback_window, 60))
+                X_scaled = scaler.transform(clean_feat[feature_cols].to_numpy(dtype=float))
+                probs = model.predict_proba(X_scaled)[-1]
+                closed_row = clean_feat.iloc[-1]
+                atr_val = float(closed_row["atr"]) if "atr" in closed_row and pd.notna(closed_row["atr"]) else None
+                ema_val = float(closed_row["ema_200"]) if "ema_200" in closed_row and pd.notna(closed_row["ema_200"]) else None
+                event = engine.step(
+                    symbol=settings.data.symbol,
+                    price=latest_price,
+                    probs=(float(probs[0]), float(probs[1]), float(probs[2])),
+                    timestamp=str(latest_row["timestamp"]),
+                    atr=atr_val,
+                    ema_200=ema_val,
+                    candle_time=str(closed_row["timestamp"]),
+                )
+                st.success(
+                    f"Sinyal: **{event['signal']}** (Güven: %{event['confidence'] * 100:.1f}) · Aksiyon: **{event['action']}**",
+                    title="Sinyal işlendi",
+                )
+                st.rerun()
+
+    if open_pos is not None:
+        with st.container(border=True):
+            st.subheader("Aktif pozisyon detayı")
+            st.dataframe(pd.DataFrame([open_pos]), hide_index=True, width="stretch", alt="Açık paper trading pozisyonu")
+
+    c1, c2 = st.columns(2)
+    with c1:
+        with st.container(border=True):
+            st.subheader("Son sinyal günlüğü (30 sn'de bir güncellenir)")
+            logs = engine.state.get("signals_log", [])
+            if logs:
+                st.dataframe(pd.DataFrame(logs[::-1]), hide_index=True, width="stretch", alt="Paper trading sinyal günlüğü")
+            else:
+                st.caption("Henüz sinyal değerlendirilmedi.")
+
+    with c2:
+        with st.container(border=True):
+            st.subheader("Kapanan sanal işlemler")
+            trades = engine.state.get("trades", [])
+            if trades:
+                st.dataframe(pd.DataFrame(trades[::-1]), hide_index=True, width="stretch", alt="Kapanan paper trading işlemleri")
+            else:
+                st.caption("Henüz kapanan işlem yok.")
+
+
+render_live_wallet_panel()

@@ -1,0 +1,144 @@
+{
+  "model_type": "ensemble",
+  "symbol": "BTC/USDT",
+  "timeframe": "4h",
+  "feature_cols": [
+    "feat_atr_pct",
+    "feat_bb_pct_b",
+    "feat_bb_width",
+    "feat_body_ratio",
+    "feat_dow_cos",
+    "feat_dow_sin",
+    "feat_ema_21_50_ratio",
+    "feat_ema_50_200_ratio",
+    "feat_ema_9_21_ratio",
+    "feat_ema_dist_200",
+    "feat_ema_dist_21",
+    "feat_ema_dist_50",
+    "feat_ema_dist_9",
+    "feat_ext_altcoin_breadth_24h",
+    "feat_ext_coin_ret1d",
+    "feat_ext_coin_ret5d",
+    "feat_ext_dxy_ret1d",
+    "feat_ext_dxy_ret5d",
+    "feat_ext_fear_greed",
+    "feat_ext_fear_greed_chg7d",
+    "feat_ext_funding_bps",
+    "feat_ext_funding_ma168",
+    "feat_ext_funding_ma24",
+    "feat_ext_gold_ret1d",
+    "feat_ext_gold_ret5d",
+    "feat_ext_mstr_ret1d",
+    "feat_ext_mstr_ret5d",
+    "feat_ext_nasdaq_ret1d",
+    "feat_ext_nasdaq_ret5d",
+    "feat_ext_news_sent_24h",
+    "feat_ext_oil_ret1d",
+    "feat_ext_oil_ret5d",
+    "feat_ext_rel_xrp_24h",
+    "feat_ext_sp500_ret1d",
+    "feat_ext_sp500_ret5d",
+    "feat_ext_us10y_chg5d",
+    "feat_ext_vix_norm",
+    "feat_ext_xrp_log_ret_1",
+    "feat_ext_xrp_log_ret_24",
+    "feat_hl_range_pct",
+    "feat_hour_cos",
+    "feat_hour_sin",
+    "feat_log_ret_1",
+    "feat_log_ret_12",
+    "feat_log_ret_24",
+    "feat_log_ret_3",
+    "feat_log_ret_6",
+    "feat_lower_wick_ratio",
+    "feat_macd_hist_pct",
+    "feat_macd_pct",
+    "feat_macd_signal_pct",
+    "feat_mtf_1d_ret",
+    "feat_mtf_1d_rsi_norm",
+    "feat_mtf_4h_ret",
+    "feat_mtf_4h_rsi_norm",
+    "feat_mtf_7d_ret",
+    "feat_mtf_vol_ratio",
+    "feat_obv_zscore",
+    "feat_regime_drawdown_30d",
+    "feat_regime_ema200_slope",
+    "feat_regime_pos_30d_range",
+    "feat_regime_vol_zscore",
+    "feat_rsi_norm",
+    "feat_upper_wick_ratio",
+    "feat_volatility_20",
+    "feat_volume_ratio"
+  ],
+  "val_metrics": {
+    "accuracy": 0.3871461361897475,
+    "macro_f1": 0.3712318414271146,
+    "weighted_f1": 0.3524541166719627,
+    "macro_precision": 0.42811948147105466,
+    "macro_recall": 0.4258725928002471
+  },
+  "test_metrics": {
+    "accuracy": 0.389739663093415,
+    "macro_f1": 0.3929361273235786,
+    "weighted_f1": 0.3882271349528603,
+    "macro_precision": 0.41649259219530754,
+    "macro_recall": 0.4171865517351061
+  },
+  "confusion_matrix": [
+    [
+      181,
+      122,
+      330
+    ],
+    [
+      50,
+      132,
+      116
+    ],
+    [
+      98,
+      81,
+      196
+    ]
+  ],
+  "history_summary": {
+    "weights": {
+      "lightgbm": 0.324,
+      "xgboost": 0.352,
+      "transformer": 0.324
+    },
+    "member_val_f1": {
+      "lightgbm": 0.3769,
+      "xgboost": 0.4096,
+      "transformer": 0.3769
+    },
+    "member_histories": {
+      "lightgbm": {
+        "best_iteration": 29
+      },
+      "xgboost": {
+        "best_iteration": 69
+      },
+      "transformer": {
+        "device": "cuda",
+        "amp_enabled": true,
+        "parameters": 4889604,
+        "lookback_window": 60,
+        "best_val_loss": 1.1235747918104515
+      }
+    }
+  },
+  "trained_at_utc": "2026-12-16T15:41:30.668949+00:00",
+  "labeling": {
+    "method": "triple_barrier",
+    "prediction_horizon": 12,
+    "threshold_pct": 0.012,
+    "use_atr_threshold": true,
+    "atr_multiplier": 0.65,
+    "tb_tp_atr_mult": 2.0,
+    "tb_sl_atr_mult": 1.5,
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15
+  }
+}

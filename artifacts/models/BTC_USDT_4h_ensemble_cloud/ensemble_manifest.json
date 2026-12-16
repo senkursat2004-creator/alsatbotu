@@ -1,0 +1,56 @@
+{
+  "member_names": [
+    "lightgbm",
+    "xgboost",
+    "transformer"
+  ],
+  "weights": {
+    "lightgbm": 0.324,
+    "xgboost": 0.352,
+    "transformer": 0.324
+  },
+  "model_cfg": {
+    "default_type": "lightgbm",
+    "lookback_window": 60,
+    "random_state": 42,
+    "lightgbm": {
+      "n_estimators": 300,
+      "learning_rate": 0.03,
+      "num_leaves": 31,
+      "max_depth": 6,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8
+    },
+    "xgboost": {
+      "n_estimators": 300,
+      "learning_rate": 0.03,
+      "max_depth": 6,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8
+    },
+    "lstm": {
+      "hidden_size": 64,
+      "num_layers": 2,
+      "dropout": 0.2,
+      "epochs": 12,
+      "batch_size": 64,
+      "learning_rate": 0.001
+    },
+    "transformer": {
+      "d_model": 256,
+      "nhead": 8,
+      "num_layers": 6,
+      "dim_feedforward": 1024,
+      "dropout": 0.15,
+      "epochs": 40,
+      "batch_size": 128,
+      "learning_rate": 0.0005,
+      "use_amp": true
+    }
+  },
+  "files": {
+    "lightgbm": "member_lightgbm.joblib",
+    "xgboost": "member_xgboost.joblib",
+    "transformer": "member_transformer.pt"
+  }
+}

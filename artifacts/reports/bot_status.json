@@ -1,0 +1,67 @@
+{
+  "running": true,
+  "mode": "VIRTUAL_WALLET_ONLY",
+  "symbols": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT",
+    "BNB/USDT",
+    "XRP/USDT",
+    "AVAX/USDT",
+    "ADA/USDT",
+    "DOGE/USDT",
+    "LINK/USDT",
+    "SUI/USDT",
+    "DOT/USDT",
+    "LTC/USDT",
+    "UNI/USDT",
+    "ATOM/USDT",
+    "NEAR/USDT",
+    "APT/USDT",
+    "ARB/USDT",
+    "OP/USDT",
+    "FIL/USDT",
+    "INJ/USDT"
+  ],
+  "model_name": "BTC_USDT_4h_ensemble_cloud",
+  "timeframe": "4h",
+  "interval_seconds": 300,
+  "confidence_threshold": 0.4,
+  "trailing_stop_enabled": true,
+  "daily_max_loss_pct": 0.03,
+  "circuit_breaker_tripped": false,
+  "telegram_enabled": true,
+  "last_tick_utc": "2026-12-16T20:21:29.655020+00:00",
+  "next_tick_utc": "2026-12-16T20:26:29.655020+00:00",
+  "scan_summary": [
+    {
+      "symbol": "BNB/USDT",
+      "price": 434.76,
+      "signal": "FLAT",
+      "confidence": 0.3688
+    }
+  ],
+  "last_event": {
+    "timestamp": "2026-12-16T20:21:32.992569+00:00",
+    "symbol": "BNB/USDT",
+    "price": 434.76,
+    "signal": "FLAT",
+    "confidence": 0.3688,
+    "prob_sell": 0.355,
+    "prob_hold": 0.2762,
+    "prob_buy": 0.3688,
+    "action": "HOLD",
+    "equity": 10041.12,
+    "data_source": "binance_rest",
+    "external_sources": [
+      "binance_futures_funding",
+      "fear_greed_index",
+      "yfinance_macro_extended",
+      "cross_crypto:ETH/USDT",
+      "cross_crypto:SOL/USDT",
+      "cross_crypto:XRP/USDT",
+      "crypto_news_lexicon"
+    ]
+  },
+  "last_error": null
+}

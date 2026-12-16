@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+/data/
+*.zip
+*.log
+*.lock
+*.bak
+*.tmp.*
+*.corrupt.json
+
+# Strictly ignore all secrets and credentials
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Ignore bulk artifacts EXCEPT the active v4 cloud model & live virtual wallet state
+artifacts/*
+!artifacts/models/
+artifacts/models/*
+!artifacts/models/BTC_USDT_4h_ensemble_cloud/
+!artifacts/reports/
+artifacts/reports/*
+!artifacts/reports/paper_wallet.json
+!artifacts/reports/bot_status.json

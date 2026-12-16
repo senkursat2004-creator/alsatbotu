@@ -1,0 +1,16 @@
+{
+  "params": {
+    "n_estimators": 300,
+    "learning_rate": 0.03,
+    "max_depth": 6,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8
+  },
+  "random_state": 42,
+  "xgb_model_file": "member_xgboost.xgb.json",
+  "classes": [
+    0,
+    1,
+    2
+  ]
+}
