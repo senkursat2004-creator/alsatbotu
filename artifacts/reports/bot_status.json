@@ -1,5 +1,5 @@
 {
-  "running": true,
+  "running": false,
   "mode": "VIRTUAL_WALLET_ONLY",
   "symbols": [
     "BTC/USDT",
@@ -31,27 +31,27 @@
   "daily_max_loss_pct": 0.03,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2026-12-16T20:21:29.655020+00:00",
-  "next_tick_utc": "2026-12-16T20:26:29.655020+00:00",
+  "last_tick_utc": "2026-12-16T20:37:14.423384+00:00",
+  "next_tick_utc": null,
   "scan_summary": [
     {
       "symbol": "BNB/USDT",
-      "price": 434.76,
+      "price": 428.01,
       "signal": "FLAT",
-      "confidence": 0.3688
+      "confidence": 0.3484
     }
   ],
   "last_event": {
-    "timestamp": "2026-12-16T20:21:32.992569+00:00",
+    "timestamp": "2026-12-16T20:37:20.430482+00:00",
     "symbol": "BNB/USDT",
-    "price": 434.76,
+    "price": 428.01,
     "signal": "FLAT",
-    "confidence": 0.3688,
-    "prob_sell": 0.355,
-    "prob_hold": 0.2762,
-    "prob_buy": 0.3688,
+    "confidence": 0.3484,
+    "prob_sell": 0.3369,
+    "prob_hold": 0.3484,
+    "prob_buy": 0.3147,
     "action": "HOLD",
-    "equity": 10041.12,
+    "equity": 9958.61,
     "data_source": "binance_rest",
     "external_sources": [
       "binance_futures_funding",
