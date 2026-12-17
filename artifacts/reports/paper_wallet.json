@@ -17,7 +17,7 @@
     "peak_price": 447.2,
     "entry_fee": 2.63393764474251,
     "confidence": 0.4274354841777097,
-    "last_price": 442.9,
+    "last_price": 443.7,
     "partial_tp_done": true
   },
   "trades": [
@@ -2067,9 +2067,156 @@
       "prob_buy": 0.4025,
       "action": "MAX_SAME_SIDE_LIMIT",
       "equity": 10101.62
+    },
+    {
+      "timestamp": "2026-12-17T22:46:57.875859+00:00",
+      "symbol": "BNB/USDT",
+      "price": 443.7,
+      "signal": "LONG",
+      "confidence": 0.4049,
+      "prob_sell": 0.3099,
+      "prob_hold": 0.2853,
+      "prob_buy": 0.4049,
+      "action": "HOLD",
+      "equity": 10106.51,
+      "data_source": "binance_rest",
+      "external_sources": [
+        "binance_futures_funding",
+        "fear_greed_index",
+        "yfinance_macro_extended",
+        "cross_crypto:ETH/USDT",
+        "cross_crypto:SOL/USDT",
+        "cross_crypto:XRP/USDT",
+        "crypto_news_lexicon"
+      ]
+    },
+    {
+      "timestamp": "2026-12-17T22:46:59.983980+00:00",
+      "symbol": "ATOM/USDT",
+      "price": 0.946,
+      "signal": "LONG",
+      "confidence": 0.4032,
+      "prob_sell": 0.3095,
+      "prob_hold": 0.2873,
+      "prob_buy": 0.4032,
+      "action": "HOLD",
+      "equity": 10108.64,
+      "data_source": "binance_rest",
+      "external_sources": [
+        "binance_futures_funding",
+        "fear_greed_index",
+        "yfinance_macro_extended",
+        "cross_crypto:ETH/USDT",
+        "cross_crypto:SOL/USDT",
+        "cross_crypto:BNB/USDT",
+        "cross_crypto:XRP/USDT",
+        "crypto_news_lexicon"
+      ]
+    },
+    {
+      "timestamp": "2026-12-17T22:47:01.188236+00:00",
+      "symbol": "BTC/USDT",
+      "price": 45782.82,
+      "signal": "FLAT",
+      "confidence": 0.3977,
+      "prob_sell": 0.3113,
+      "prob_hold": 0.291,
+      "prob_buy": 0.3977,
+      "action": "HOLD",
+      "equity": 10114.46,
+      "data_source": "binance_rest",
+      "external_sources": [
+        "binance_futures_funding",
+        "fear_greed_index",
+        "yfinance_macro_extended",
+        "cross_crypto:ETH/USDT",
+        "cross_crypto:SOL/USDT",
+        "cross_crypto:BNB/USDT",
+        "cross_crypto:XRP/USDT",
+        "crypto_news_lexicon"
+      ]
+    },
+    {
+      "timestamp": "2026-12-17T22:47:02.173312+00:00",
+      "symbol": "SOL/USDT",
+      "price": 57.39,
+      "signal": "LONG",
+      "confidence": 0.4102,
+      "prob_sell": 0.3039,
+      "prob_hold": 0.2859,
+      "prob_buy": 0.4102,
+      "action": "HOLD",
+      "equity": 10115.84,
+      "data_source": "binance_rest",
+      "external_sources": [
+        "binance_futures_funding",
+        "fear_greed_index",
+        "yfinance_macro_extended",
+        "cross_crypto:ETH/USDT",
+        "cross_crypto:BNB/USDT",
+        "cross_crypto:XRP/USDT",
+        "crypto_news_lexicon"
+      ]
+    },
+    {
+      "timestamp": "2026-12-17T22:47:08.030386+00:00",
+      "symbol": "DOGE/USDT",
+      "price": 0.04675,
+      "signal": "LONG",
+      "confidence": 0.4052,
+      "prob_sell": 0.3065,
+      "prob_hold": 0.2883,
+      "prob_buy": 0.4052,
+      "action": "MAX_SAME_SIDE_LIMIT",
+      "equity": 10115.84,
+      "data_source": "binance_rest",
+      "external_sources": [
+        "binance_futures_funding",
+        "fear_greed_index",
+        "yfinance_macro_extended",
+        "cross_crypto:ETH/USDT",
+        "cross_crypto:SOL/USDT",
+        "cross_crypto:BNB/USDT",
+        "cross_crypto:XRP/USDT",
+        "crypto_news_lexicon"
+      ]
+    },
+    {
+      "timestamp": "2026-12-17T22:47:05.136026+00:00",
+      "symbol": "XRP/USDT",
+      "price": 0.7743,
+      "signal": "LONG",
+      "confidence": 0.4052,
+      "prob_sell": 0.3043,
+      "prob_hold": 0.2906,
+      "prob_buy": 0.4052,
+      "action": "MAX_SAME_SIDE_LIMIT",
+      "equity": 10115.84,
+      "data_source": "binance_rest",
+      "external_sources": [
+        "binance_futures_funding",
+        "fear_greed_index",
+        "yfinance_macro_extended",
+        "cross_crypto:ETH/USDT",
+        "cross_crypto:SOL/USDT",
+        "cross_crypto:BNB/USDT",
+        "crypto_news_lexicon"
+      ]
+    },
+    {
+      "timestamp": "2026-12-17T22:47:12.761593+00:00",
+      "symbol": "LTC/USDT",
+      "price": 41.92,
+      "signal": "LONG",
+      "confidence": 0.4025,
+      "prob_sell": 0.2728,
+      "prob_hold": 0.3247,
+      "prob_buy": 0.4025,
+      "action": "MAX_SAME_SIDE_LIMIT",
+      "equity": 10115.84
     }
   ],
-  "updated_at": "2026-12-17T22:32:19.663042+00:00",
+  "updated_at": "2026-12-17T22:47:20.416560+00:00",
   "last_closed_candle": {},
   "positions": {
     "BNB/USDT": {
@@ -2085,7 +2232,7 @@
       "peak_price": 447.2,
       "entry_fee": 2.63393764474251,
       "confidence": 0.4274354841777097,
-      "last_price": 442.9,
+      "last_price": 443.7,
       "partial_tp_done": true
     },
     "ATOM/USDT": {
@@ -2093,7 +2240,7 @@
       "side": "LONG",
       "entry_time": "2026-12-17T19:47:03.733408+00:00",
       "entry_price": 0.9464729999999999,
-      "last_price": 0.945,
+      "last_price": 0.946,
       "qty": 2129.25874187056,
       "notional": 2015.2859091944542,
       "stop_loss": 0.9275435399999998,
@@ -2108,7 +2255,7 @@
       "side": "LONG",
       "entry_time": "2026-12-17T19:46:52.644736+00:00",
       "entry_price": 45992.374695,
-      "last_price": 45650.0,
+      "last_price": 45782.82,
       "qty": 0.04380906324960126,
       "notional": 2014.8828520126153,
       "stop_loss": 45072.5272011,
@@ -2123,7 +2270,7 @@
       "side": "LONG",
       "entry_time": "2026-12-17T20:17:31.171345+00:00",
       "entry_price": 58.028999999999996,
-      "last_price": 57.35,
+      "last_price": 57.39,
       "qty": 34.71505411849615,
       "notional": 2014.479875442213,
       "stop_loss": 56.86841999999999,
