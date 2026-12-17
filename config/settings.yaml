@@ -81,7 +81,7 @@ risk:
   confidence_threshold: 0.40 # Modelin işleme girmesi için minimum olasılık eşiği
   allow_short: true
   max_open_positions: 5
-  max_same_side_positions: 3
+  max_same_side_positions: 4
   enable_partial_tp: true
   partial_tp_trigger_pct: 0.02
   max_holding_hours: 72.0
