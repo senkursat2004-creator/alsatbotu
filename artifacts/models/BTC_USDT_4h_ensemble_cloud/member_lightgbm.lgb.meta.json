@@ -1,0 +1,17 @@
+{
+  "params": {
+    "n_estimators": 300,
+    "learning_rate": 0.03,
+    "num_leaves": 31,
+    "max_depth": 6,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8
+  },
+  "random_state": 42,
+  "lgb_model_file": "member_lightgbm.lgb.txt",
+  "classes": [
+    0,
+    1,
+    2
+  ]
+}

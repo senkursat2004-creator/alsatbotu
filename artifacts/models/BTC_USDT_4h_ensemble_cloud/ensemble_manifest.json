@@ -5,9 +5,9 @@
     "transformer"
   ],
   "weights": {
-    "lightgbm": 0.324,
-    "xgboost": 0.352,
-    "transformer": 0.324
+    "lightgbm": 0.3879,
+    "xgboost": 0.4026,
+    "transformer": 0.2095
   },
   "model_cfg": {
     "default_type": "lightgbm",
