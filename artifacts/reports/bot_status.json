@@ -31,27 +31,27 @@
   "daily_max_loss_pct": 0.03,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2026-12-17T08:19:03.458708+00:00",
+  "last_tick_utc": "2026-12-17T18:46:01.465258+00:00",
   "next_tick_utc": null,
   "scan_summary": [
     {
       "symbol": "BNB/USDT",
-      "price": 434.3,
+      "price": 444.5,
       "signal": "FLAT",
-      "confidence": 0.3707
+      "confidence": 0.3563
     }
   ],
   "last_event": {
-    "timestamp": "2026-12-17T08:19:08.190646+00:00",
+    "timestamp": "2026-12-17T18:46:07.271919+00:00",
     "symbol": "BNB/USDT",
-    "price": 434.3,
+    "price": 444.5,
     "signal": "FLAT",
-    "confidence": 0.3707,
-    "prob_sell": 0.3287,
-    "prob_hold": 0.3707,
-    "prob_buy": 0.3006,
-    "action": "HOLD",
-    "equity": 10035.49,
+    "confidence": 0.3563,
+    "prob_sell": 0.3554,
+    "prob_hold": 0.3563,
+    "prob_buy": 0.2883,
+    "action": "TRAIL_STOP_MOVED",
+    "equity": 10160.17,
     "data_source": "binance_rest",
     "external_sources": [
       "binance_futures_funding",
