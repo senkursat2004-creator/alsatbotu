@@ -209,6 +209,68 @@ class PaperTradingEngine:
             if exit_reason is None and sig.side != "FLAT" and sig.side != side:
                 exit_reason = "OPPOSITE_SIGNAL"
 
+            # 1b. Time-Stop: close stagnant non-trailing positions after max_holding_hours
+            if exit_reason is None and self.rm.cfg.max_holding_hours > 0 and not pos.get("trailing_active", False):
+                try:
+                    entry_dt = datetime.fromisoformat(str(pos["entry_time"]).replace("Z", "+00:00"))
+                    now_dt = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+                    held_hours = (now_dt - entry_dt).total_seconds() / 3600.0
+                    if held_hours >= self.rm.cfg.max_holding_hours:
+                        exit_reason = "TIME_STOP"
+                except Exception:
+                    pass
+
+            # 1c. Partial Take-Profit (50%): lock half the gain at +partial_tp_trigger_pct and move SL to breakeven
+            if (
+                exit_reason is None
+                and self.rm.cfg.enable_partial_tp
+                and not pos.get("partial_tp_done", False)
+            ):
+                cur_gain = (price - entry_p) / entry_p if side == "LONG" else (entry_p - price) / entry_p
+                if cur_gain >= self.rm.cfg.partial_tp_trigger_pct:
+                    half_qty = float(pos["qty"]) * 0.5
+                    exit_price = self.rm.apply_slippage(price, side, is_entry=False)
+                    exit_fee = self.rm.commission(half_qty * exit_price)
+                    gross_pnl = (
+                        (exit_price - entry_p) * half_qty
+                        if side == "LONG"
+                        else (entry_p - exit_price) * half_qty
+                    )
+                    half_entry_fee = float(pos["entry_fee"]) * 0.5
+                    self.state["cash"] = max(0.0, float(self.state["cash"]) + gross_pnl - exit_fee)
+                    net_pnl = gross_pnl - half_entry_fee - exit_fee
+                    self.state["trades"].append(
+                        {
+                            "symbol": symbol,
+                            "side": side,
+                            "entry_time": pos["entry_time"],
+                            "exit_time": ts,
+                            "entry_price": entry_p,
+                            "exit_price": exit_price,
+                            "qty": half_qty,
+                            "net_pnl": net_pnl,
+                            "exit_reason": "PARTIAL_TP_50",
+                        }
+                    )
+                    pos["qty"] = float(pos["qty"]) - half_qty
+                    pos["notional"] = float(pos["notional"]) * 0.5
+                    pos["entry_fee"] = float(pos["entry_fee"]) - half_entry_fee
+                    pos["partial_tp_done"] = True
+                    # Protect remaining 50% at breakeven
+                    if side == "LONG":
+                        be_sl = entry_p * (1.0 + (self.rm.cfg.commission_rate + self.rm.cfg.slippage_rate) * 2.0)
+                        if be_sl > float(pos["stop_loss"]):
+                            pos["stop_loss"] = be_sl
+                            pos["trailing_active"] = True
+                    else:
+                        be_sl = entry_p * (1.0 - (self.rm.cfg.commission_rate + self.rm.cfg.slippage_rate) * 2.0)
+                        if be_sl < float(pos["stop_loss"]):
+                            pos["stop_loss"] = be_sl
+                            pos["trailing_active"] = True
+                    action = f"PARTIAL_TP_{side}"
+                    if self.use_binance_testnet:
+                        self._try_testnet_order(symbol, "sell" if side == "LONG" else "buy", half_qty)
+
             if exit_reason is not None:
                 exit_price = self.rm.apply_slippage(price, side, is_entry=False)
                 qty = float(pos["qty"])
@@ -255,9 +317,13 @@ class PaperTradingEngine:
         has_slot = len(positions) < self.rm.cfg.max_open_positions
         if pos is None and has_slot and not block_reentry_this_tick and not same_candle_cooldown and sig.side in ("LONG", "SHORT"):
             allow = True
+            same_side_cnt = sum(1 for p in positions.values() if p.get("side") == sig.side)
             if cb_tripped:
                 allow = False
                 action = "CIRCUIT_BREAKER_HALT"
+            elif same_side_cnt >= self.rm.cfg.max_same_side_positions:
+                allow = False
+                action = "MAX_SAME_SIDE_LIMIT"
             elif self.rm.cfg.trend_filter_ema200 and ema_200 is not None and ema_200 > 0:
                 if sig.side == "LONG" and price < ema_200:
                     allow = False

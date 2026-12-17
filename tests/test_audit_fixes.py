@@ -300,4 +300,61 @@ def test_paper_engine_multi_position_portfolio_and_migration(tmp_path: Path) -> 
     assert eq > 10000.0
 
 
+def test_same_side_limit_partial_tp_and_time_stop(tmp_path: Path) -> None:
+    wallet = tmp_path / "paper_wallet.json"
+    cfg = RiskConfig(
+        initial_capital=10000.0,
+        confidence_threshold=0.40,
+        stop_loss_pct=0.05,
+        take_profit_pct=0.10,
+        use_atr_sl_tp=False,
+        trend_filter_ema200=False,
+        max_open_positions=5,
+        max_same_side_positions=2,
+        enable_partial_tp=True,
+        partial_tp_trigger_pct=0.02,
+        max_holding_hours=72.0,
+    )
+    eng = PaperTradingEngine(wallet_path=wallet, risk_cfg=cfg)
+
+    # 2 LONGs allowed, 3rd LONG blocked by max_same_side_positions=2
+    assert eng.step("BTC/USDT", 60000.0, (0.1, 0.2, 0.7), timestamp="2026-01-01T00:00:00+00:00")["action"] == "OPEN_LONG"
+    assert eng.step("ETH/USDT", 2500.0, (0.1, 0.2, 0.7), timestamp="2026-01-01T00:00:00+00:00")["action"] == "OPEN_LONG"
+    ev_blocked = eng.step("SOL/USDT", 150.0, (0.1, 0.2, 0.7), timestamp="2026-01-01T00:00:00+00:00")
+    assert ev_blocked["action"] == "MAX_SAME_SIDE_LIMIT"
+    assert "SOL/USDT" not in eng.state["positions"]
+
+    # Partial TP (+2.5% on BTC) sells 50% and keeps position open with partial_tp_done=True
+    orig_qty = eng.state["positions"]["BTC/USDT"]["qty"]
+    ev_ptp = eng.step("BTC/USDT", 61600.0, (0.1, 0.8, 0.1), timestamp="2026-01-01T08:00:00+00:00")
+    assert ev_ptp["action"] == "PARTIAL_TP_LONG"
+    assert eng.state["positions"]["BTC/USDT"]["partial_tp_done"] is True
+    assert abs(eng.state["positions"]["BTC/USDT"]["qty"] - orig_qty * 0.5) < 1e-8
+
+    # Time-Stop: ETH stays flat for 75 hours -> closed via TIME_STOP
+    ev_ts = eng.step("ETH/USDT", 2505.0, (0.1, 0.8, 0.1), timestamp="2026-01-04T03:00:00+00:00")
+    assert "TIME_STOP" in ev_ts["action"]
+    assert "ETH/USDT" not in eng.state["positions"]
+
+
+def test_notifier_daily_summary_and_partial_tp() -> None:
+    notifier = TelegramNotifier(bot_token="123:ABC", chat_id="999")
+    with patch("alsatbotu.trading.notifier.requests.post") as mock_post:
+        mock_post.return_value.raise_for_status.return_value = None
+        ok1 = notifier.notify_event(
+            {"action": "PARTIAL_TP_LONG", "symbol": "BNB/USDT", "price": 445.0, "equity": 10160.0, "confidence": 0.4},
+            position={"stop_loss": 432.5},
+        )
+        ok2 = notifier.notify_daily_summary(
+            equity=10160.0,
+            initial_capital=10000.0,
+            day_start_equity=10050.0,
+            positions={"BNB/USDT": {"side": "LONG", "entry_price": 430.97}},
+            total_trades=2,
+        )
+        assert ok1 is True and ok2 is True
+        assert mock_post.call_count == 2
+
+
+
 

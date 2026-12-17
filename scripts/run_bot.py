@@ -425,6 +425,10 @@ def main() -> None:
         confidence_threshold=args.confidence,
         allow_short=settings.risk.allow_short,
         max_open_positions=max(1, int(args.max_positions)),
+        max_same_side_positions=settings.risk.max_same_side_positions,
+        enable_partial_tp=settings.risk.enable_partial_tp,
+        partial_tp_trigger_pct=settings.risk.partial_tp_trigger_pct,
+        max_holding_hours=settings.risk.max_holding_hours,
     )
     engine = PaperTradingEngine(
         wallet_path=wallet_path,
@@ -474,6 +478,19 @@ def main() -> None:
                 event["equity"],
                 "TRIPPED" if engine.state.get("circuit_breaker_tripped") else "OK",
             )
+            # Send automated daily evening Telegram summary once per UTC day after 18:00 UTC (21:00 TR)
+            today_str = now.strftime("%Y-%m-%d")
+            if notifier.enabled and now.hour >= 18 and engine.state.get("last_daily_summary_day") != today_str:
+                sent = notifier.notify_daily_summary(
+                    equity=float(event["equity"]),
+                    initial_capital=float(engine.state.get("initial_capital", settings.risk.initial_capital)),
+                    day_start_equity=float(engine.state.get("day_start_equity", event["equity"])),
+                    positions=engine.state.get("positions") or {},
+                    total_trades=len(engine.state.get("trades") or []),
+                )
+                if sent:
+                    engine.state["last_daily_summary_day"] = today_str
+                    engine._save()
             next_run = (now + timedelta(seconds=args.interval)).isoformat() if not args.once else None
             _write_status(
                 status_path,

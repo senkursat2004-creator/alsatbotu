@@ -140,6 +140,10 @@ class RiskConfig(BaseModel):
     confidence_threshold: float = Field(default=0.60, ge=0.34, le=0.99)
     allow_short: bool = True
     max_open_positions: int = Field(default=1, ge=1)
+    max_same_side_positions: int = Field(default=3, ge=1)
+    enable_partial_tp: bool = False
+    partial_tp_trigger_pct: float = Field(default=0.02, gt=0.0)
+    max_holding_hours: float = Field(default=72.0, ge=0.0)
 
 
 class Settings(BaseModel):

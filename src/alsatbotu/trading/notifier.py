@@ -74,6 +74,17 @@ class TelegramNotifier:
             )
             return self.send(msg)
 
+        if action.startswith("PARTIAL_TP_"):
+            sl = float(position["stop_loss"]) if position else 0.0
+            msg = (
+                f"<b>AlSatBotu | KISMİ KÂR ALINDI (%50)</b>\n"
+                f"Parite: <code>{sym}</code>\n"
+                f"Fiyat: <b>{_fmt_price(price)}</b>\n"
+                f"Kalan %50 için yeni SL (Başabaş): {_fmt_price(sl)}\n"
+                f"Güncel Bakiye: <b>${equity:,.2f}</b>"
+            )
+            return self.send(msg)
+
         if action.startswith("CLOSE_"):
             msg = (
                 f"<b>AlSatBotu | {action}</b>\n"
@@ -97,3 +108,31 @@ class TelegramNotifier:
             return self.send(msg)
 
         return False
+
+    def notify_daily_summary(
+        self,
+        equity: float,
+        initial_capital: float,
+        day_start_equity: float,
+        positions: dict,
+        total_trades: int,
+    ) -> bool:
+        """Send a concise evening Turkish portfolio summary once per UTC day."""
+        if not self.enabled:
+            return False
+        total_pnl = equity - initial_capital
+        total_pct = (equity / initial_capital - 1.0) * 100.0 if initial_capital > 0 else 0.0
+        day_pnl = equity - day_start_equity
+        day_pct = (equity / day_start_equity - 1.0) * 100.0 if day_start_equity > 0 else 0.0
+        pos_lines = []
+        for sym, p in positions.items():
+            pos_lines.append(f"• <code>{sym}</code> ({p.get('side')}) @ {_fmt_price(float(p.get('entry_price', 0.0)))}")
+        pos_block = "\n".join(pos_lines) if pos_lines else "• Açık pozisyon yok (FLAT)"
+        msg = (
+            f"<b>AlSatBotu | GÜNLÜK PORTFÖY ÖZETİ</b>\n"
+            f"Toplam Bakiye: <b>${equity:,.2f}</b> ({total_pct:+.2f}% / ${total_pnl:+,.2f})\n"
+            f"Bugünkü Değişim: <b>{day_pct:+.2f}% (${day_pnl:+,.2f})</b>\n"
+            f"Tamamlanan İşlem: <b>{total_trades}</b>\n"
+            f"Açık Pozisyonlar ({len(positions)}):\n{pos_block}"
+        )
+        return self.send(msg)
