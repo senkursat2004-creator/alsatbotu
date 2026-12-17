@@ -164,6 +164,7 @@ class PaperTradingEngine:
         positions: dict[str, Any] = self.state["positions"]
         pos = positions.get(symbol)
         block_reentry_this_tick = False
+        last_trade_info: dict[str, Any] | None = None
 
         # 1. Check exit conditions & Trailing Stop on open position for this symbol
         if pos is not None:
@@ -248,10 +249,14 @@ class PaperTradingEngine:
                             "entry_price": entry_p,
                             "exit_price": exit_price,
                             "qty": half_qty,
+                            "notional": float(pos["notional"]) * 0.5,
+                            "fees": half_entry_fee + exit_fee,
                             "net_pnl": net_pnl,
+                            "return_pct": (net_pnl / max(float(pos["notional"]) * 0.5, 1e-9)) * 100.0,
                             "exit_reason": "PARTIAL_TP_50",
                         }
                     )
+                    last_trade_info = self.state["trades"][-1]
                     pos["qty"] = float(pos["qty"]) - half_qty
                     pos["notional"] = float(pos["notional"]) * 0.5
                     pos["entry_fee"] = float(pos["entry_fee"]) - half_entry_fee
@@ -291,10 +296,14 @@ class PaperTradingEngine:
                     "entry_price": pos["entry_price"],
                     "exit_price": exit_price,
                     "qty": qty,
+                    "notional": float(pos["notional"]),
+                    "fees": float(pos["entry_fee"]) + exit_fee,
                     "net_pnl": net_pnl,
+                    "return_pct": (net_pnl / max(float(pos["notional"]), 1e-9)) * 100.0,
                     "exit_reason": exit_reason,
                 }
                 self.state["trades"].append(trade_record)
+                last_trade_info = trade_record
                 positions.pop(symbol, None)
                 self._sync_legacy_position()
                 action = f"CLOSE_{side} ({exit_reason})"
@@ -377,7 +386,7 @@ class PaperTradingEngine:
                         self._try_testnet_order(symbol, "buy" if sig.side == "LONG" else "sell", qty)
 
         equity = self.current_equity(price, symbol=symbol)
-        event = {
+        event: dict[str, Any] = {
             "timestamp": ts,
             "symbol": symbol,
             "price": price,
@@ -389,6 +398,8 @@ class PaperTradingEngine:
             "action": action,
             "equity": round(equity, 2),
         }
+        if last_trade_info is not None:
+            event["trade"] = last_trade_info
         self.state["signals_log"].append(event)
         self.state["signals_log"] = self.state["signals_log"][-200:]
         self._save()

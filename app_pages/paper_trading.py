@@ -281,12 +281,36 @@ def render_live_wallet_panel() -> None:
 
     with c2:
         with st.container(border=True):
-            st.subheader("Kapanan sanal işlemler")
+            st.subheader("Kapanan sanal işlemler (Alış / Satış & Net Kâr)")
             trades = engine.state.get("trades", [])
             if trades:
-                st.dataframe(pd.DataFrame(trades[::-1]), hide_index=True, width="stretch", alt="Kapanan paper trading işlemleri")
+                t_rows = []
+                for tr in reversed(trades):
+                    ep = float(tr.get("entry_price", 0.0))
+                    xp = float(tr.get("exit_price", 0.0))
+                    qty = float(tr.get("qty", 0.0))
+                    notional = float(tr.get("notional", ep * qty))
+                    pnl = float(tr.get("net_pnl", 0.0))
+                    ret = float(tr.get("return_pct", (pnl / max(notional, 1e-9)) * 100.0))
+                    t_rows.append(
+                        {
+                            "Parite": tr.get("symbol", "-"),
+                            "Yön": tr.get("side", "-"),
+                            "Yatırılan ($)": round(notional, 2),
+                            "Alış": round(ep, 4),
+                            "Satış": round(xp, 4),
+                            "Net Kâr/Zarar ($)": round(pnl, 2),
+                            "Getiri (%)": round(ret, 2),
+                            "Neden": tr.get("exit_reason", "-"),
+                            "Zaman": str(tr.get("exit_time", ""))[:16],
+                        }
+                    )
+                tot_realized = sum(float(t.get("net_pnl", 0.0)) for t in trades)
+                win_rate = (sum(1 for t in trades if float(t.get("net_pnl", 0.0)) > 0) / len(trades)) * 100.0
+                st.caption(f"Gerçekleşen Toplam Net Kâr/Zarar: **${tot_realized:+,.2f}** · Kazanma Oranı: **%{win_rate:.1f}**")
+                st.dataframe(pd.DataFrame(t_rows), hide_index=True, width="stretch", alt="Kapanan paper trading işlemleri")
             else:
-                st.caption("Henüz kapanan işlem yok.")
+                st.caption("Henüz kapanan işlem yok — açık pozisyonlar kapandığında alış/satış ve net kâr burada görünür.")
 
 
 render_live_wallet_panel()

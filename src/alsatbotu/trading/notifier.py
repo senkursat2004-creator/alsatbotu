@@ -65,31 +65,60 @@ class TelegramNotifier:
         if action.startswith("OPEN_"):
             sl = float(position["stop_loss"]) if position else 0.0
             tp = float(position["take_profit"]) if position else 0.0
+            notional = float(position.get("notional", 0.0)) if position else 0.0
+            qty = float(position.get("qty", 0.0)) if position else 0.0
+            entry_p = float(position.get("entry_price", price)) if position else price
             msg = (
                 f"<b>AlSatBotu | {action}</b>\n"
                 f"Parite: <code>{sym}</code>\n"
-                f"Fiyat: <b>{_fmt_price(price)}</b> (Güven: %{conf:.1f})\n"
+                f"Yatırılan Tutar: <b>${notional:,.2f}</b> ({qty:.4f} adet)\n"
+                f"Alış Fiyatı: <b>{_fmt_price(entry_p)}</b> (Güven: %{conf:.1f})\n"
                 f"SL: {_fmt_price(sl)} | TP: {_fmt_price(tp)}\n"
-                f"Sanal Bakiye: <b>${equity:,.2f}</b>"
+                f"Toplam Sanal Bakiye: <b>${equity:,.2f}</b>"
             )
             return self.send(msg)
 
         if action.startswith("PARTIAL_TP_"):
             sl = float(position["stop_loss"]) if position else 0.0
+            tr = event.get("trade") or {}
+            entry_p = float(tr.get("entry_price", 0.0))
+            exit_p = float(tr.get("exit_price", price))
+            notional = float(tr.get("notional", 0.0))
+            net_pnl = float(tr.get("net_pnl", 0.0))
+            ret_pct = float(tr.get("return_pct", 0.0))
+            pnl_icon = "🟢" if net_pnl >= 0 else "🔴"
             msg = (
                 f"<b>AlSatBotu | KISMİ KÂR ALINDI (%50)</b>\n"
                 f"Parite: <code>{sym}</code>\n"
-                f"Fiyat: <b>{_fmt_price(price)}</b>\n"
-                f"Kalan %50 için yeni SL (Başabaş): {_fmt_price(sl)}\n"
-                f"Güncel Bakiye: <b>${equity:,.2f}</b>"
+                f"Satılan Tutar: <b>${notional:,.2f}</b>\n"
+                f"Alış → Satış: <b>{_fmt_price(entry_p)} → {_fmt_price(exit_p)}</b>\n"
+                f"{pnl_icon} Net Kâr/Zarar: <b>${net_pnl:+,.2f} ({ret_pct:+.2f}%)</b>\n"
+                f"Kalan %50 için Yeni SL (Başabaş): {_fmt_price(sl)}\n"
+                f"Toplam Sanal Bakiye: <b>${equity:,.2f}</b>"
             )
             return self.send(msg)
 
         if action.startswith("CLOSE_"):
+            tr = event.get("trade") or {}
+            entry_p = float(tr.get("entry_price", 0.0))
+            exit_p = float(tr.get("exit_price", price))
+            notional = float(tr.get("notional", 0.0))
+            qty = float(tr.get("qty", 0.0))
+            net_pnl = float(tr.get("net_pnl", 0.0))
+            ret_pct = float(tr.get("return_pct", 0.0))
+            fees = float(tr.get("fees", 0.0))
+            pnl_icon = "🟢" if net_pnl >= 0 else "🔴"
+            details = (
+                f"Yatırılan: <b>${notional:,.2f}</b> ({qty:.4f} adet)\n"
+                f"Alış → Satış: <b>{_fmt_price(entry_p)} → {_fmt_price(exit_p)}</b>\n"
+                f"{pnl_icon} Net Kâr/Zarar: <b>${net_pnl:+,.2f} ({ret_pct:+.2f}%)</b> (Komisyon: ${fees:,.2f})\n"
+                if tr
+                else f"Çıkış Fiyatı: <b>{_fmt_price(price)}</b>\n"
+            )
             msg = (
                 f"<b>AlSatBotu | {action}</b>\n"
                 f"Parite: <code>{sym}</code>\n"
-                f"Çıkış Fiyatı: <b>{_fmt_price(price)}</b>\n"
+                f"{details}"
                 f"Yeni Sanal Bakiye: <b>${equity:,.2f}</b>"
             )
             return self.send(msg)
