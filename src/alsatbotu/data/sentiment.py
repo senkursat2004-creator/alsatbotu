@@ -19,14 +19,44 @@ DEFAULT_CRYPTO_RSS_FEEDS: list[tuple[str, str]] = [
     ("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"),
     ("Cointelegraph", "https://cointelegraph.com/rss"),
     ("Decrypt", "https://decrypt.co/feed"),
+    ("BitcoinMagazine", "https://bitcoinmagazine.com/.rss/full/"),
 ]
 
-# Lightweight zero-dependency financial/crypto lexicon for fast CPU / offline scoring
+# Coin keyword aliases for asset-specific breaking news sentiment
+COIN_KEYWORDS: dict[str, set[str]] = {
+    "BTC": {"btc", "bitcoin"},
+    "ETH": {"eth", "ethereum", "ether"},
+    "SOL": {"sol", "solana"},
+    "BNB": {"bnb", "binance"},
+    "XRP": {"xrp", "ripple"},
+    "AVAX": {"avax", "avalanche"},
+    "ADA": {"ada", "cardano"},
+    "DOGE": {"doge", "dogecoin"},
+    "LINK": {"link", "chainlink"},
+    "SUI": {"sui"},
+    "DOT": {"dot", "polkadot"},
+    "LTC": {"ltc", "litecoin"},
+    "UNI": {"uni", "uniswap"},
+    "ATOM": {"atom", "cosmos"},
+    "NEAR": {"near"},
+    "APT": {"apt", "aptos"},
+    "ARB": {"arb", "arbitrum"},
+    "OP": {"op", "optimism"},
+    "FIL": {"fil", "filecoin"},
+    "INJ": {"inj", "injective"},
+}
+
+# Lightweight zero-dependency financial/crypto + Turkish KAP disclosure lexicon
 BULLISH_WORDS: set[str] = {
     "surge", "surges", "rally", "rallies", "bull", "bullish", "breakout", "gain", "gains",
     "soar", "soars", "record", "high", "ath", "approval", "approved", "inflow",
     "inflows", "adoption", "institutional", "upgrade", "partnership", "rebound", "growth",
     "accumulate", "accumulation", "buy", "outperform", "recover", "recovery", "boost",
+    "listing", "listed", "launch", "launched", "burn", "staking", "treasury",
+    # Turkish KAP / BIST positive corporate disclosure terms
+    "ihale", "sözleşme", "sozlesme", "anlaşma", "anlasma", "temettü", "temettu",
+    "bedelsiz", "kar", "kâr", "artış", "artis", "büyüme", "buyume", "teşvik", "tesvik",
+    "geri-alim", "gerialım", "yatırım", "yatirim", "onay", "onaylandı", "rekor", "kazanç",
 }
 BEARISH_WORDS: set[str] = {
     "crash", "crashes", "plunge", "plunges", "bear", "bearish", "drop", "drops", "fall",
@@ -34,12 +64,19 @@ BEARISH_WORDS: set[str] = {
     "outflow", "outflows", "liquidation", "liquidations", "bankruptcy", "collapse",
     "fraud", "warning", "selloff", "sell-off", "dump", "decline", "fear", "recession",
     "inflation", "hawkish", "downgrade", "fine", "fined", "default", "rejected", "reject",
+    "delist", "delisted", "delisting", "insolvent", "freeze", "frozen", "halted",
+    # Turkish KAP / BIST negative corporate disclosure terms
+    "zarar", "dava", "ceza", "iptal", "iflas", "konkordato", "durdurma", "durduruldu",
+    "düşüş", "dusus", "azalış", "azalis", "uyarı", "uyari", "soruşturma", "sorusturma",
+    "red", "reddedildi", "fesih", "feshedildi", "borç", "borc", "kayıp", "kayip",
 }
 NEGATION_WORDS: set[str] = {
     "not", "no", "never", "without", "unlikely", "fails", "failed", "denies", "denied", "against",
+    "değil", "degil", "yok", "olmadı", "olmadi",
 }
 POST_NEGATION_WORDS: set[str] = {
     "rejected", "reject", "denied", "fails", "failed", "halted", "canceled", "cancelled", "delayed",
+    "iptal", "reddedildi", "durduruldu", "ertelendi", "feshedildi",
 }
 _FINBERT_CACHE: dict[str, Any] = {}
 
@@ -52,8 +89,8 @@ class NewsSentimentResult:
 
 
 def score_text_lexicon(text: str) -> float:
-    """Fast negation-aware rule-based financial sentiment score in [-1.0, +1.0]."""
-    tokens = re.findall(r"[a-zA-Z0-9\-]+", text.lower())
+    """Fast negation-aware rule-based financial/crypto/KAP sentiment score in [-1.0, +1.0]."""
+    tokens = re.findall(r"[a-zA-Z0-9çğıöşüÇĞİÖŞÜ\-]+", text.lower())
     if not tokens:
         return 0.0
     pos = 0
@@ -191,22 +228,38 @@ def fetch_crypto_news_rss(
     return NewsSentimentResult(articles=df, scorer_used=scorer_used, mean_score=mean_score)
 
 
-def merge_news_sentiment_asof(ohlcv_df: pd.DataFrame, articles_df: pd.DataFrame) -> pd.DataFrame:
-    """Attach strictly backward-looking rolling news sentiment (`feat_ext_news_sent_24h`) to OHLCV."""
+def merge_news_sentiment_asof(
+    ohlcv_df: pd.DataFrame,
+    articles_df: pd.DataFrame,
+    symbol: str | None = None,
+) -> pd.DataFrame:
+    """Attach strictly backward-looking news sentiment, breaking-news shock, volume burst,
+    and optional coin-specific sentiment (`feat_ext_news_*`) to OHLCV."""
     out = ohlcv_df.sort_values("timestamp").reset_index(drop=True).copy()
     if articles_df.empty:
         out["feat_ext_news_sent_24h"] = 0.0
+        out["feat_ext_news_sent_4h"] = 0.0
+        out["feat_ext_news_shock"] = 0.0
+        out["feat_ext_news_volume_4h"] = 0.0
+        out["feat_ext_coin_news_sent"] = 0.0
         return out
 
-    hourly = (
-        articles_df.set_index("timestamp")["sentiment"]
-        .resample("1h")
-        .mean()
-        .rolling(24, min_periods=1)
-        .mean()
-        .reset_index()
-        .rename(columns={"sentiment": "feat_ext_news_sent_24h"})
+    idx_df = articles_df.set_index("timestamp").sort_index()
+    sent_1h = idx_df["sentiment"].resample("1h").mean()
+    cnt_1h = idx_df["sentiment"].resample("1h").count().fillna(0.0)
+
+    hourly = pd.DataFrame(
+        {
+            "timestamp": sent_1h.index,
+            "feat_ext_news_sent_24h": sent_1h.rolling(24, min_periods=1).mean().to_numpy(),
+            "feat_ext_news_sent_4h": sent_1h.rolling(4, min_periods=1).mean().to_numpy(),
+            "feat_ext_news_volume_4h": np.log1p(cnt_1h.rolling(4, min_periods=1).sum().to_numpy()),
+        }
     )
+    hourly["feat_ext_news_shock"] = (
+        hourly["feat_ext_news_sent_4h"].fillna(0.0) - hourly["feat_ext_news_sent_24h"].fillna(0.0)
+    )
+
     out = pd.merge_asof(
         out,
         hourly,
@@ -214,5 +267,36 @@ def merge_news_sentiment_asof(ohlcv_df: pd.DataFrame, articles_df: pd.DataFrame)
         direction="backward",
         tolerance=pd.Timedelta("24h"),
     )
-    out["feat_ext_news_sent_24h"] = out["feat_ext_news_sent_24h"].fillna(0.0)
+    for col in ("feat_ext_news_sent_24h", "feat_ext_news_sent_4h", "feat_ext_news_shock", "feat_ext_news_volume_4h"):
+        out[col] = out[col].fillna(0.0)
+
+    # Asset-specific breaking news sentiment (e.g. headlines mentioning SOL/Solana, BNB/Binance, BTC/Bitcoin)
+    out["feat_ext_coin_news_sent"] = 0.0
+    if symbol and "title" in articles_df.columns:
+        base_coin = symbol.split("/")[0].upper()
+        kws = COIN_KEYWORDS.get(base_coin, {base_coin.lower()})
+        mask = articles_df["title"].astype(str).str.lower().apply(
+            lambda t: any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in kws)
+        )
+        coin_articles = articles_df[mask]
+        if not coin_articles.empty:
+            coin_hourly = (
+                coin_articles.set_index("timestamp")["sentiment"]
+                .resample("1h")
+                .mean()
+                .rolling(12, min_periods=1)
+                .mean()
+                .reset_index()
+                .rename(columns={"sentiment": "_coin_sent"})
+            )
+            out = pd.merge_asof(
+                out,
+                coin_hourly,
+                on="timestamp",
+                direction="backward",
+                tolerance=pd.Timedelta("24h"),
+            )
+            out["feat_ext_coin_news_sent"] = out["_coin_sent"].fillna(0.0)
+            out = out.drop(columns=["_coin_sent"])
+
     return out

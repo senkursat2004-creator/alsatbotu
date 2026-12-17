@@ -249,3 +249,26 @@ def test_package_for_colab_excludes_env_and_zips(tmp_path: Path) -> None:
         assert not any(Path(n).name.startswith(".env") for n in names)
         assert not any(n.endswith(".zip") for n in names)
 
+
+def test_turkish_kap_and_coin_specific_news_shock() -> None:
+    # Turkish KAP positive & negative corporate disclosure headlines
+    assert score_text_lexicon("Şirket yeni ihale ve büyük sözleşme imzaladı, kâr artışı ve temettü onaylandı") > 0.5
+    assert score_text_lexicon("Şirket hakkında dava ve ceza soruşturması, sözleşme iptal edildi") < -0.5
+
+    ohlcv = generate_synthetic_ohlcv(n_candles=60, timeframe="1h", seed=5)
+    t_mid = ohlcv["timestamp"].iloc[30]
+    articles = pd.DataFrame(
+        {
+            "timestamp": [t_mid],
+            "title": ["Solana major institutional partnership and record inflows"],
+            "sentiment": [0.9],
+        }
+    )
+    merged_sol = merge_news_sentiment_asof(ohlcv, articles, symbol="SOL/USDT")
+    merged_btc = merge_news_sentiment_asof(ohlcv, articles, symbol="BTC/USDT")
+    for col in ("feat_ext_news_sent_24h", "feat_ext_news_sent_4h", "feat_ext_news_shock", "feat_ext_news_volume_4h", "feat_ext_coin_news_sent"):
+        assert col in merged_sol.columns
+    assert merged_sol.loc[31, "feat_ext_coin_news_sent"] > 0.5
+    assert merged_btc.loc[31, "feat_ext_coin_news_sent"] == 0.0
+
+

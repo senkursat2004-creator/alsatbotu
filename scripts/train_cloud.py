@@ -77,7 +77,10 @@ def main() -> None:
     parser.add_argument("--timeframe", default="4h")
     parser.add_argument("--model", choices=["ensemble", "transformer", "lightgbm", "xgboost", "lstm"], default="ensemble")
     parser.add_argument("--preset", choices=["small", "medium", "large"], default="medium")
-    parser.add_argument("--months", type=int, default=48, help="Months of historical data to pull")
+    parser.add_argument("--months", type=int, default=36, help="Months of historical data to pull (default: 36 = 3 years)")
+    parser.add_argument("--train-ratio", type=float, default=0.78, help="Chronological train split ratio (default: 0.78)")
+    parser.add_argument("--val-ratio", type=float, default=0.16, help="Chronological validation split ratio (default: 0.16)")
+    parser.add_argument("--test-ratio", type=float, default=0.06, help="Chronological recent holdout test ratio (default: 0.06 ~= last 1-2 months)")
     parser.add_argument("--labeling", choices=["triple_barrier", "atr_adaptive", "fixed"], default="triple_barrier")
     parser.add_argument("--horizon", type=int, default=12, help="Labeling horizon in candles")
     parser.add_argument("--no-external", action="store_true", help="Disable external Futures/Macro/Sentiment enrichment")
@@ -87,8 +90,9 @@ def main() -> None:
 
     device_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
     print(
-        f"=== AlSatBotu Cloud Trainer v3 | Device: {device_name} | "
-        f"TF: {args.timeframe} | Model: {args.model} ({args.preset}) | Labeling: {args.labeling} ==="
+        f"=== AlSatBotu Cloud Trainer v5 | Device: {device_name} | "
+        f"TF: {args.timeframe} | Model: {args.model} ({args.preset}) | Labeling: {args.labeling} | "
+        f"Split: {args.train_ratio:.2f}/{args.val_ratio:.2f}/{args.test_ratio:.2f} ==="
     )
 
     settings = load_settings()
@@ -96,6 +100,10 @@ def main() -> None:
     settings.data.timeframe = args.timeframe
     settings.labeling.method = args.labeling
     settings.labeling.prediction_horizon = args.horizon
+    ratio_sum = args.train_ratio + args.val_ratio + args.test_ratio
+    settings.labeling.train_ratio = args.train_ratio / ratio_sum
+    settings.labeling.val_ratio = args.val_ratio / ratio_sum
+    settings.labeling.test_ratio = args.test_ratio / ratio_sum
     settings.risk.use_atr_sl_tp = True
     settings.risk.sl_atr_mult = settings.labeling.tb_sl_atr_mult
     settings.risk.tp_atr_mult = settings.labeling.tb_tp_atr_mult

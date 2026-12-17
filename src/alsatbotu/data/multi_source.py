@@ -450,9 +450,17 @@ def enrich_with_external_sources(
             if news_res is None:
                 news_res = _cache_set(news_key, fetch_crypto_news_rss(use_finbert=use_finbert))
             if not news_res.articles.empty:
-                out = merge_news_sentiment_asof(out, news_res.articles)
+                out = merge_news_sentiment_asof(out, news_res.articles, symbol=symbol)
                 report.sources_used.append(f"crypto_news_{news_res.scorer_used}")
-                report.added_features.append("feat_ext_news_sent_24h")
+                report.added_features.extend(
+                    [
+                        "feat_ext_news_sent_24h",
+                        "feat_ext_news_sent_4h",
+                        "feat_ext_news_shock",
+                        "feat_ext_news_volume_4h",
+                        "feat_ext_coin_news_sent",
+                    ]
+                )
         except Exception as exc:
             report.sources_failed["crypto_news"] = str(exc)
 

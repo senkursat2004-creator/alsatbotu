@@ -2,8 +2,8 @@ name: AlSatBotu 7/24 Paper Trading Bot
 
 on:
   schedule:
-    # Runs every 30 minutes (48x/day -> ~500 min/month, well within GitHub's 2,000 free private minutes)
-    - cron: "*/30 * * * *"
+    # Off-peak minutes (17, 47) avoid GitHub's :00/:30 global cron queue delays
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 
 permissions:
