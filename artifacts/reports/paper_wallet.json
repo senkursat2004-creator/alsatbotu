@@ -11,12 +11,13 @@
     "entry_price": 430.965375,
     "qty": 12.22343045420997,
     "notional": 5267.8752894850195,
-    "stop_loss": 437.8325,
+    "stop_loss": 438.0295,
     "take_profit": 447.327393890623,
     "trailing_active": true,
-    "peak_price": 444.5,
+    "peak_price": 444.7,
     "entry_fee": 5.26787528948502,
-    "confidence": 0.4274354841777097
+    "confidence": 0.4274354841777097,
+    "last_price": 444.7
   },
   "trades": [],
   "signals_log": [
@@ -331,8 +332,37 @@
       "prob_buy": 0.2883,
       "action": "TRAIL_STOP_MOVED",
       "equity": 10160.17
+    },
+    {
+      "timestamp": "2026-12-17T19:02:25.464418+00:00",
+      "symbol": "BNB/USDT",
+      "price": 444.7,
+      "signal": "FLAT",
+      "confidence": 0.369,
+      "prob_sell": 0.3335,
+      "prob_hold": 0.369,
+      "prob_buy": 0.2975,
+      "action": "TRAIL_STOP_MOVED",
+      "equity": 10162.62
     }
   ],
-  "updated_at": "2026-12-17T18:46:07.272235+00:00",
-  "last_closed_candle": {}
+  "updated_at": "2026-12-17T19:02:46.042103+00:00",
+  "last_closed_candle": {},
+  "positions": {
+    "BNB/USDT": {
+      "symbol": "BNB/USDT",
+      "side": "LONG",
+      "entry_time": "2026-12-16T18:57:03.404476+00:00",
+      "entry_price": 430.965375,
+      "qty": 12.22343045420997,
+      "notional": 5267.8752894850195,
+      "stop_loss": 438.0295,
+      "take_profit": 447.327393890623,
+      "trailing_active": true,
+      "peak_price": 444.7,
+      "entry_fee": 5.26787528948502,
+      "confidence": 0.4274354841777097,
+      "last_price": 444.7
+    }
+  }
 }
