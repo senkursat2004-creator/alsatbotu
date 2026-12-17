@@ -80,4 +80,4 @@ risk:
   risk_per_trade_pct: 0.015  # İşlem başına maksimum kasa riski %1.5
   confidence_threshold: 0.40 # Modelin işleme girmesi için minimum olasılık eşiği
   allow_short: true
-  max_open_positions: 1
+  max_open_positions: 5

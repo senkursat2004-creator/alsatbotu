@@ -272,3 +272,32 @@ def test_turkish_kap_and_coin_specific_news_shock() -> None:
     assert merged_btc.loc[31, "feat_ext_coin_news_sent"] == 0.0
 
 
+def test_paper_engine_multi_position_portfolio_and_migration(tmp_path: Path) -> None:
+    wallet = tmp_path / "paper_wallet.json"
+    cfg = RiskConfig(
+        initial_capital=10000.0,
+        confidence_threshold=0.40,
+        stop_loss_pct=0.02,
+        use_atr_sl_tp=False,
+        trend_filter_ema200=False,
+        max_open_positions=5,
+    )
+    eng = PaperTradingEngine(wallet_path=wallet, risk_cfg=cfg)
+
+    ev1 = eng.step("BNB/USDT", 440.0, (0.10, 0.20, 0.70))
+    ev2 = eng.step("SOL/USDT", 150.0, (0.10, 0.20, 0.70))
+    ev3 = eng.step("ETH/USDT", 2500.0, (0.70, 0.20, 0.10))
+
+    assert ev1["action"] == "OPEN_LONG"
+    assert ev2["action"] == "OPEN_LONG"
+    assert ev3["action"] == "OPEN_SHORT"
+    assert len(eng.state["positions"]) == 3
+    assert eng.locked_margin() <= 10000.0
+    assert eng.free_cash() > 0.0
+
+    # Portfolio equity reflects unrealized PnL across all 3 coins simultaneously
+    eq = eng.portfolio_equity({"BNB/USDT": 450.0, "SOL/USDT": 160.0, "ETH/USDT": 2400.0})
+    assert eq > 10000.0
+
+
+

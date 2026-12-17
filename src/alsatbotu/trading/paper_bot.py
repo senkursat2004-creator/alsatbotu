@@ -38,19 +38,45 @@ class PaperTradingEngine:
             "day_start_equity": self.rm.cfg.initial_capital,
             "circuit_breaker_tripped": False,
             "last_closed_candle": {},
+            "positions": {},
             "position": None,
             "trades": [],
             "signals_log": [],
             "updated_at": datetime.now(timezone.utc).isoformat(),
         }
 
+    @staticmethod
+    def _normalize_positions(data: dict[str, Any]) -> dict[str, Any]:
+        """Migrate legacy single `position` into multi-symbol `positions` dict seamlessly."""
+        positions = data.get("positions")
+        if not isinstance(positions, dict):
+            positions = {}
+        legacy_pos = data.get("position")
+        if isinstance(legacy_pos, dict) and legacy_pos.get("symbol"):
+            sym = str(legacy_pos["symbol"])
+            positions.setdefault(sym, legacy_pos)
+        data["positions"] = positions
+        data["position"] = next(iter(positions.values()), None)
+        data.setdefault("last_closed_candle", {})
+        return data
+
+    def _sync_legacy_position(self) -> None:
+        positions: dict[str, Any] = self.state.setdefault("positions", {})
+        self.state["position"] = next(iter(positions.values()), None)
+
+    def locked_margin(self) -> float:
+        positions: dict[str, Any] = self.state.get("positions") or {}
+        return float(sum(float(p.get("notional", 0.0)) for p in positions.values()))
+
+    def free_cash(self) -> float:
+        return max(0.0, float(self.state.get("cash", 0.0)) - self.locked_margin())
+
     def _load_or_init(self) -> dict[str, Any]:
         if self.wallet_path.exists():
             try:
                 data = json.loads(self.wallet_path.read_text(encoding="utf-8"))
                 self._last_mtime_ns = self.wallet_path.stat().st_mtime_ns
-                data.setdefault("last_closed_candle", {})
-                return data
+                return self._normalize_positions(data)
             except (json.JSONDecodeError, OSError) as exc:
                 logger.error("Corrupted wallet file %s (%s); attempting backup recovery.", self.wallet_path, exc)
                 corrupt_copy = self.wallet_path.with_suffix(".corrupt.json")
@@ -61,8 +87,7 @@ class PaperTradingEngine:
                 bak_path = self.wallet_path.with_suffix(".json.bak")
                 if bak_path.exists():
                     try:
-                        data = json.loads(bak_path.read_text(encoding="utf-8"))
-                        data.setdefault("last_closed_candle", {})
+                        data = self._normalize_positions(json.loads(bak_path.read_text(encoding="utf-8")))
                         self._save(data)
                         return data
                     except Exception:
@@ -132,14 +157,17 @@ class PaperTradingEngine:
     ) -> dict[str, Any]:
         """Process latest market tick and model probabilities, updating virtual wallet."""
         self._sync_if_modified_externally()
+        self._normalize_positions(self.state)
         ts = timestamp or datetime.now(timezone.utc).isoformat()
         sig = self.rm.evaluate_signal(probs)
         action = "HOLD"
-        pos = self.state.get("position")
+        positions: dict[str, Any] = self.state["positions"]
+        pos = positions.get(symbol)
         block_reentry_this_tick = False
 
-        # 1. Check exit conditions & Trailing Stop on open position (matching symbol)
-        if pos is not None and pos.get("symbol", symbol) == symbol:
+        # 1. Check exit conditions & Trailing Stop on open position for this symbol
+        if pos is not None:
+            pos["last_price"] = float(price)
             side = pos["side"]
             entry_p = float(pos["entry_price"])
             sl = float(pos["stop_loss"])
@@ -205,7 +233,8 @@ class PaperTradingEngine:
                     "exit_reason": exit_reason,
                 }
                 self.state["trades"].append(trade_record)
-                self.state["position"] = None
+                positions.pop(symbol, None)
+                self._sync_legacy_position()
                 action = f"CLOSE_{side} ({exit_reason})"
                 if exit_reason in ("STOP_LOSS", "TRAILING_STOP", "TAKE_PROFIT"):
                     # Prevent immediate same-candle stop-out churning!
@@ -219,11 +248,12 @@ class PaperTradingEngine:
         # Refresh daily circuit breaker before opening any new position (symbol-safe!)
         cb_tripped = self._refresh_daily_circuit_breaker(price, symbol=symbol)
 
-        # 2. Open new position if flat and signal passes confidence, cooldown, circuit breaker & 200 EMA filter
+        # 2. Open new position if symbol is flat, slot & free cash available, and signal passes filters
         same_candle_cooldown = bool(
             candle_time and self.state.get("last_closed_candle", {}).get(symbol) == candle_time
         )
-        if pos is None and not block_reentry_this_tick and not same_candle_cooldown and sig.side in ("LONG", "SHORT"):
+        has_slot = len(positions) < self.rm.cfg.max_open_positions
+        if pos is None and has_slot and not block_reentry_this_tick and not same_candle_cooldown and sig.side in ("LONG", "SHORT"):
             allow = True
             if cb_tripped:
                 allow = False
@@ -237,6 +267,11 @@ class PaperTradingEngine:
                     action = "FILTERED_BY_EMA200"
 
             if allow:
+                avail_cash = self.free_cash()
+                total_cash = float(self.state["cash"])
+                max_slots = max(1, int(self.rm.cfg.max_open_positions))
+                # Cap per-coin notional when multi-position is enabled so multiple coins share the wallet
+                per_coin_cap = (total_cash * 0.98) if max_slots == 1 else (total_cash / min(max_slots, 5))
                 entry_price = self.rm.apply_slippage(price, sig.side, is_entry=True)
                 if self.rm.cfg.use_atr_sl_tp and atr is not None and atr > 0:
                     sl_pct = min(max((self.rm.cfg.sl_atr_mult * atr) / entry_price, 0.008), 0.08)
@@ -245,20 +280,22 @@ class PaperTradingEngine:
                         sl, tp = entry_price * (1.0 - sl_pct), entry_price * (1.0 + tp_pct)
                     else:
                         sl, tp = entry_price * (1.0 + sl_pct), entry_price * (1.0 - tp_pct)
-                    notional = min((float(self.state["cash"]) * self.rm.cfg.risk_per_trade_pct) / max(sl_pct, 1e-4), float(self.state["cash"]) * 0.98)
+                    risk_notional = self.rm.calculate_position_notional(total_cash, stop_loss_pct=sl_pct)
                 else:
-                    notional = self.rm.calculate_position_notional(float(self.state["cash"]))
+                    risk_notional = self.rm.calculate_position_notional(total_cash)
                     sl, tp = self.rm.stop_and_target(entry_price, sig.side)
 
+                notional = min(risk_notional, per_coin_cap, avail_cash * 0.98)
                 if notional > 10.0:
                     entry_fee = self.rm.commission(notional)
                     self.state["cash"] -= entry_fee
                     qty = notional / entry_price
-                    self.state["position"] = {
+                    positions[symbol] = {
                         "symbol": symbol,
                         "side": sig.side,
                         "entry_time": ts,
                         "entry_price": entry_price,
+                        "last_price": float(price),
                         "qty": qty,
                         "notional": notional,
                         "stop_loss": sl,
@@ -268,6 +305,7 @@ class PaperTradingEngine:
                         "entry_fee": entry_fee,
                         "confidence": sig.confidence,
                     }
+                    self._sync_legacy_position()
                     action = f"OPEN_{sig.side}"
                     if self.use_binance_testnet:
                         self._try_testnet_order(symbol, "buy" if sig.side == "LONG" else "sell", qty)
@@ -290,18 +328,33 @@ class PaperTradingEngine:
         self._save()
         return event
 
-    def current_equity(self, mark_price: float, symbol: str | None = None) -> float:
+    def portfolio_equity(self, mark_prices: dict[str, float] | None = None) -> float:
+        """Compute total portfolio equity across all open positions using each symbol's mark price."""
         cash = float(self.state["cash"])
+        positions: dict[str, Any] = self.state.get("positions") or {}
+        if not positions and self.state.get("position"):
+            pos = self.state["position"]
+            positions = {str(pos.get("symbol", "")): pos}
+        prices = mark_prices or {}
+        total_unrealized = 0.0
+        for sym, pos in positions.items():
+            mp = float(prices.get(sym, pos.get("last_price", pos["entry_price"])))
+            qty = float(pos["qty"])
+            entry = float(pos["entry_price"])
+            total_unrealized += (mp - entry) * qty if pos["side"] == "LONG" else (entry - mp) * qty
+        return cash + total_unrealized
+
+    def current_equity(self, mark_price: float, symbol: str | None = None) -> float:
+        positions: dict[str, Any] = self.state.get("positions") or {}
+        if not positions and self.state.get("position") is None:
+            return float(self.state["cash"])
+        if symbol is not None:
+            return self.portfolio_equity({symbol: float(mark_price)})
+        # Legacy single-position call without symbol
         pos = self.state.get("position")
         if pos is None:
-            return cash
-        if symbol is not None and pos.get("symbol") and pos.get("symbol") != symbol:
-            # Never multiply another symbol's price against an open position's quantity
-            return cash
-        qty = float(pos["qty"])
-        entry = float(pos["entry_price"])
-        unrealized = (mark_price - entry) * qty if pos["side"] == "LONG" else (entry - mark_price) * qty
-        return cash + unrealized
+            return float(self.state["cash"])
+        return self.portfolio_equity({str(pos.get("symbol", "")): float(mark_price)})
 
     def _try_testnet_order(self, symbol: str, side: str, amount: float) -> None:
         """Optional Binance Spot Testnet order execution via CCXT when credentials exist."""

@@ -257,39 +257,22 @@ def run_multi_symbol_tick(
     timeframe: str,
     use_external: bool,
     trend_ema_period: int = 50,
+    notifier: TelegramNotifier | None = None,
 ) -> tuple[dict, list[dict]]:
-    """Manage open position if any, otherwise scan all symbols and pick best valid opportunity."""
-    pos = engine.state.get("position")
+    """Scan ALL symbols every tick: manage all open positions AND open new high-confidence setups while free cash & slots allow."""
+    engine._normalize_positions(engine.state)
+    open_positions: dict = engine.state.get("positions") or {}
     scan_summary: list[dict] = []
-
-    if pos is not None:
-        active_sym = str(pos.get("symbol", symbols[0]))
-        ev = _evaluate_symbol(
-            model, scaler, meta, settings, active_sym, timeframe, use_external, trend_ema_period=trend_ema_period
-        )
-        sig = engine.rm.evaluate_signal(ev["probs"])
-        scan_summary.append(
-            {"symbol": active_sym, "price": _round_price(ev["price"]), "signal": sig.side, "confidence": round(sig.confidence, 4)}
-        )
-        event = engine.step(
-            symbol=active_sym,
-            price=ev["price"],
-            probs=ev["probs"],
-            timestamp=ev["timestamp"],
-            atr=ev["atr"],
-            ema_200=ev["ema_trend"],
-            candle_time=ev["candle_time"],
-        )
-        event["data_source"] = ev["data_source"]
-        event["external_sources"] = ev["external_sources"]
-        return event, scan_summary
-
-    # Flat: evaluate every symbol and choose the highest-confidence tradeable candidate
+    evals_by_sym: dict[str, dict] = {}
     candidates: list[tuple[float, dict]] = []
     fallback_ev: dict | None = None
     best_raw_conf = -1.0
 
-    for sym in symbols:
+    # Ensure any currently open symbol is included even if not in default symbols list
+    scan_list = list(dict.fromkeys(list(open_positions.keys()) + list(symbols)))
+
+    # 1. Evaluate ALL symbols simultaneously
+    for sym in scan_list:
         try:
             ev = _evaluate_symbol(
                 model, scaler, meta, settings, sym, timeframe, use_external, trend_ema_period=trend_ema_period
@@ -302,6 +285,7 @@ def run_multi_symbol_tick(
                 elif sig.side == "SHORT" and ev["price"] > ev["ema_trend"]:
                     trend_ok = False
 
+            evals_by_sym[sym] = ev
             scan_summary.append(
                 {
                     "symbol": sym,
@@ -309,32 +293,89 @@ def run_multi_symbol_tick(
                     "signal": sig.side,
                     "confidence": round(sig.confidence, 4),
                     "trend_ok": trend_ok,
+                    "status": f"OPEN ({open_positions[sym]['side']})" if sym in open_positions else "WATCH",
                 }
             )
             if sig.confidence > best_raw_conf:
                 best_raw_conf = sig.confidence
                 fallback_ev = ev
-            if sig.side in ("LONG", "SHORT") and trend_ok:
+            if sym not in open_positions and sig.side in ("LONG", "SHORT") and trend_ok:
                 candidates.append((sig.confidence, ev))
         except Exception as exc:
             logger.warning("Symbol scan failed for %s: %s", sym, exc)
 
-    chosen = max(candidates, key=lambda x: x[0])[1] if candidates else fallback_ev
-    if chosen is None:
+    if not evals_by_sym:
         raise RuntimeError("No symbols could be evaluated in this tick.")
 
-    event = engine.step(
-        symbol=chosen["symbol"],
-        price=chosen["price"],
-        probs=chosen["probs"],
-        timestamp=chosen["timestamp"],
-        atr=chosen["atr"],
-        ema_200=chosen["ema_trend"],
-        candle_time=chosen["candle_time"],
-    )
-    event["data_source"] = chosen["data_source"]
-    event["external_sources"] = chosen["external_sources"]
-    return event, scan_summary
+    events_emitted: list[dict] = []
+
+    # 2. First update ALL open positions (SL / TP / Trailing Stop / Opposite Signal)
+    for sym in list(open_positions.keys()):
+        ev = evals_by_sym.get(sym)
+        if ev is None:
+            continue
+        event = engine.step(
+            symbol=sym,
+            price=ev["price"],
+            probs=ev["probs"],
+            timestamp=ev["timestamp"],
+            atr=ev["atr"],
+            ema_200=ev["ema_trend"],
+            candle_time=ev["candle_time"],
+        )
+        event["data_source"] = ev["data_source"]
+        event["external_sources"] = ev["external_sources"]
+        events_emitted.append(event)
+        if notifier is not None:
+            notifier.notify_event(event, position=(engine.state.get("positions") or {}).get(sym))
+
+    # 3. Open new positions for top-confidence valid candidates while slots & free cash remain
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    for _conf, ev in candidates:
+        cur_positions = engine.state.get("positions") or {}
+        if len(cur_positions) >= engine.rm.cfg.max_open_positions or engine.free_cash() < 25.0:
+            break
+        sym = ev["symbol"]
+        if sym in cur_positions:
+            continue
+        event = engine.step(
+            symbol=sym,
+            price=ev["price"],
+            probs=ev["probs"],
+            timestamp=ev["timestamp"],
+            atr=ev["atr"],
+            ema_200=ev["ema_trend"],
+            candle_time=ev["candle_time"],
+        )
+        event["data_source"] = ev["data_source"]
+        event["external_sources"] = ev["external_sources"]
+        events_emitted.append(event)
+        if notifier is not None:
+            notifier.notify_event(event, position=(engine.state.get("positions") or {}).get(sym))
+
+    # 4. If no positions were open and no candidates fired, record the top-confidence observation
+    if not events_emitted and fallback_ev is not None:
+        event = engine.step(
+            symbol=fallback_ev["symbol"],
+            price=fallback_ev["price"],
+            probs=fallback_ev["probs"],
+            timestamp=fallback_ev["timestamp"],
+            atr=fallback_ev["atr"],
+            ema_200=fallback_ev["ema_trend"],
+            candle_time=fallback_ev["candle_time"],
+        )
+        event["data_source"] = fallback_ev["data_source"]
+        event["external_sources"] = fallback_ev["external_sources"]
+        events_emitted.append(event)
+
+    # Return the most actionable event (OPEN/CLOSE/TRAIL first, otherwise last event) with full portfolio equity
+    mark_prices = {s: e["price"] for s, e in evals_by_sym.items()}
+    port_eq = round(engine.portfolio_equity(mark_prices), 2)
+    actionable = [e for e in events_emitted if e.get("action") not in ("HOLD", "FILTERED_BY_EMA200")]
+    primary_event = actionable[-1] if actionable else events_emitted[-1]
+    primary_event["equity"] = port_eq
+    primary_event["open_positions_count"] = len(engine.state.get("positions") or {})
+    return primary_event, scan_summary
 
 
 def main() -> None:
@@ -349,6 +390,7 @@ def main() -> None:
     parser.add_argument("--confidence", type=float, default=0.40, help="Minimum signal confidence threshold")
     parser.add_argument("--trend-ema", type=int, default=0, choices=[0, 21, 50, 200], help="Trend filter EMA period (0 disables)")
     parser.add_argument("--daily-max-loss", type=float, default=0.03, help="Daily circuit breaker max loss (0.03 = 3%)")
+    parser.add_argument("--max-positions", type=int, default=5, help="Max simultaneous open positions across symbols (default: 5)")
     parser.add_argument("--no-external", action="store_true", help="Disable external Futures/Macro/News enrichment")
     parser.add_argument("--testnet", action="store_true", help="Also mirror orders to Binance Spot Testnet")
     parser.add_argument("--once", action="store_true", help="Run a single evaluation tick and exit")
@@ -382,6 +424,7 @@ def main() -> None:
         risk_per_trade_pct=settings.risk.risk_per_trade_pct,
         confidence_threshold=args.confidence,
         allow_short=settings.risk.allow_short,
+        max_open_positions=max(1, int(args.max_positions)),
     )
     engine = PaperTradingEngine(
         wallet_path=wallet_path,
@@ -416,16 +459,18 @@ def main() -> None:
                 timeframe=timeframe,
                 use_external=not args.no_external,
                 trend_ema_period=args.trend_ema,
+                notifier=notifier,
             )
-            notifier.notify_event(event, position=engine.state.get("position"))
 
             logger.info(
-                "Tick OK | %s @ $%.2f | Signal: %s (%.1f%%) | Action: %s | Equity: $%.2f | CB: %s",
+                "Tick OK | %s @ $%.2f | Signal: %s (%.1f%%) | Action: %s | Open: %d/%d | Equity: $%.2f | CB: %s",
                 event["symbol"],
                 event["price"],
                 event["signal"],
                 event["confidence"] * 100.0,
                 event["action"],
+                len(engine.state.get("positions") or {}),
+                risk_cfg.max_open_positions,
                 event["equity"],
                 "TRIPPED" if engine.state.get("circuit_breaker_tripped") else "OK",
             )

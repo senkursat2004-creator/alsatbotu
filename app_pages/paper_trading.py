@@ -30,27 +30,18 @@ def render_live_wallet_panel() -> None:
     engine = PaperTradingEngine(wallet_path=wallet_path, risk_cfg=settings.risk)
     latest_row = featured_df.iloc[-1]
     latest_price = float(latest_row["close"])
-    mark_price = latest_price
-    mark_symbol = settings.data.symbol
+    mark_prices: dict[str, float] = {settings.data.symbol: latest_price}
 
     # Show 7/24 autonomous bot heartbeat if present
     if status_path.exists():
         try:
             bot_status = json.loads(status_path.read_text(encoding="utf-8"))
             last_ev = bot_status.get("last_event") or {}
-            open_pos_tmp = engine.state.get("position")
-            if open_pos_tmp:
-                pos_sym = open_pos_tmp.get("symbol")
-                if last_ev.get("symbol") == pos_sym and last_ev.get("price"):
-                    mark_price = float(last_ev["price"])
-                    mark_symbol = str(pos_sym)
-                else:
-                    # Search scan_summary for open position's own symbol price
-                    for srow in bot_status.get("scan_summary") or []:
-                        if srow.get("symbol") == pos_sym and srow.get("price"):
-                            mark_price = float(srow["price"])
-                            mark_symbol = str(pos_sym)
-                            break
+            if last_ev.get("symbol") and last_ev.get("price"):
+                mark_prices[str(last_ev["symbol"])] = float(last_ev["price"])
+            for srow in bot_status.get("scan_summary") or []:
+                if srow.get("symbol") and srow.get("price"):
+                    mark_prices[str(srow["symbol"])] = float(srow["price"])
             mode = bot_status.get("mode", "VIRTUAL_WALLET_ONLY")
             model_name = bot_status.get("model_name", "-")
             last_tick = bot_status.get("last_tick_utc", "-")
@@ -86,13 +77,20 @@ def render_live_wallet_panel() -> None:
             title="Otonom bot henüz başlatılmadı",
         )
 
-    equity = engine.current_equity(mark_price, symbol=mark_symbol)
+    equity = engine.portfolio_equity(mark_prices)
     initial_cap = float(engine.state["initial_capital"])
     pnl_pct = (equity / initial_cap - 1.0) * 100.0
     pnl_usd = equity - initial_cap
-    open_pos = engine.state.get("position")
-    locked_margin = float(open_pos["notional"]) if open_pos else 0.0
-    free_cash = max(0.0, float(engine.state["cash"]) - locked_margin)
+    open_positions_map: dict = engine.state.get("positions") or {}
+    locked_margin = engine.locked_margin()
+    free_cash = engine.free_cash()
+    if len(open_positions_map) == 0:
+        pos_label = "FLAT"
+    elif len(open_positions_map) == 1:
+        p0 = next(iter(open_positions_map.values()))
+        pos_label = f"{p0['symbol']} ({p0['side']})"
+    else:
+        pos_label = f"{len(open_positions_map)} Coin Açık"
 
     logs = engine.state.get("signals_log", [])
     eq_spark = [float(item["equity"]) for item in logs[-24:]] if len(logs) >= 2 else None
@@ -108,7 +106,7 @@ def render_live_wallet_panel() -> None:
         )
         st.metric("Serbest nakit", f"${free_cash:,.2f}", border=True)
         st.metric("Kilitli teminat", f"${locked_margin:,.2f}", border=True)
-        st.metric("Açık pozisyon", f"{open_pos['symbol']} ({open_pos['side']})" if open_pos else "FLAT", border=True)
+        st.metric("Açık pozisyon", pos_label, border=True)
         st.metric("Tamamlanan işlem", f"{len(engine.state['trades'])}", border=True)
 
     # Live Equity Curve & Model Confidence chart
@@ -247,10 +245,29 @@ def render_live_wallet_panel() -> None:
                 )
                 st.rerun()
 
-    if open_pos is not None:
+    if open_positions_map:
         with st.container(border=True):
-            st.subheader("Aktif pozisyon detayı")
-            st.dataframe(pd.DataFrame([open_pos]), hide_index=True, width="stretch", alt="Açık paper trading pozisyonu")
+            st.subheader(f"Aktif pozisyonlar ({len(open_positions_map)} coin)")
+            pos_rows = []
+            for sym, p in open_positions_map.items():
+                mp = float(mark_prices.get(sym, p.get("last_price", p["entry_price"])))
+                qty = float(p["qty"])
+                ep = float(p["entry_price"])
+                unrl = (mp - ep) * qty if p["side"] == "LONG" else (ep - mp) * qty
+                pos_rows.append(
+                    {
+                        "Parite": sym,
+                        "Yön": p["side"],
+                        "Giriş": round(ep, 4),
+                        "Güncel": round(mp, 4),
+                        "Kâr/Zarar ($)": round(unrl, 2),
+                        "SL": round(float(p["stop_loss"]), 4),
+                        "TP": round(float(p["take_profit"]), 4),
+                        "Trailing": "Aktif" if p.get("trailing_active") else "Bekliyor",
+                        "Teminat ($)": round(float(p["notional"]), 2),
+                    }
+                )
+            st.dataframe(pd.DataFrame(pos_rows), hide_index=True, width="stretch", alt="Açık çoklu paper trading pozisyonları")
 
     c1, c2 = st.columns(2)
     with c1:
