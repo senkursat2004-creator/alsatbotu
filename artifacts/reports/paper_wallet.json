@@ -307,8 +307,20 @@
       "prob_buy": 0.3216,
       "action": "HOLD",
       "equity": 10054.19
+    },
+    {
+      "timestamp": "2026-12-17T08:19:08.190646+00:00",
+      "symbol": "BNB/USDT",
+      "price": 434.3,
+      "signal": "FLAT",
+      "confidence": 0.3707,
+      "prob_sell": 0.3287,
+      "prob_hold": 0.3707,
+      "prob_buy": 0.3006,
+      "action": "HOLD",
+      "equity": 10035.49
     }
   ],
-  "updated_at": "2026-12-17T01:45:41.917694+00:00",
+  "updated_at": "2026-12-17T08:19:08.190989+00:00",
   "last_closed_candle": {}
 }
