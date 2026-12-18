@@ -31,12 +31,12 @@
   "daily_max_loss_pct": 0.03,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2026-12-18T08:01:59.985956+00:00",
+  "last_tick_utc": "2026-12-18T08:16:40.712188+00:00",
   "next_tick_utc": null,
   "scan_summary": [
     {
       "symbol": "DOGE/USDT",
-      "price": 0.046,
+      "price": 0.04604,
       "signal": "FLAT",
       "confidence": 0.4088,
       "trend_ok": true,
@@ -44,7 +44,7 @@
     },
     {
       "symbol": "XRP/USDT",
-      "price": 0.7605,
+      "price": 0.7598,
       "signal": "LONG",
       "confidence": 0.4219,
       "trend_ok": false,
@@ -52,7 +52,7 @@
     },
     {
       "symbol": "LTC/USDT",
-      "price": 40.62,
+      "price": 40.47,
       "signal": "FLAT",
       "confidence": 0.4238,
       "trend_ok": true,
@@ -60,7 +60,7 @@
     },
     {
       "symbol": "BTC/USDT",
-      "price": 44837.24,
+      "price": 44787.51,
       "signal": "LONG",
       "confidence": 0.4318,
       "trend_ok": false,
@@ -68,7 +68,7 @@
     },
     {
       "symbol": "ETH/USDT",
-      "price": 1433.34,
+      "price": 1431.0,
       "signal": "FLAT",
       "confidence": 0.3947,
       "trend_ok": true,
@@ -76,7 +76,7 @@
     },
     {
       "symbol": "SOL/USDT",
-      "price": 55.67,
+      "price": 55.49,
       "signal": "LONG",
       "confidence": 0.427,
       "trend_ok": false,
@@ -84,7 +84,7 @@
     },
     {
       "symbol": "BNB/USDT",
-      "price": 432.2,
+      "price": 432.3,
       "signal": "FLAT",
       "confidence": 0.4164,
       "trend_ok": true,
@@ -92,7 +92,7 @@
     },
     {
       "symbol": "AVAX/USDT",
-      "price": 5.926,
+      "price": 5.917,
       "signal": "FLAT",
       "confidence": 0.3906,
       "trend_ok": true,
@@ -100,7 +100,7 @@
     },
     {
       "symbol": "ADA/USDT",
-      "price": 0.1271,
+      "price": 0.1269,
       "signal": "FLAT",
       "confidence": 0.4191,
       "trend_ok": true,
@@ -108,7 +108,7 @@
     },
     {
       "symbol": "LINK/USDT",
-      "price": 7.61,
+      "price": 7.579,
       "signal": "FLAT",
       "confidence": 0.4037,
       "trend_ok": true,
@@ -116,7 +116,7 @@
     },
     {
       "symbol": "SUI/USDT",
-      "price": 0.5647,
+      "price": 0.5632,
       "signal": "FLAT",
       "confidence": 0.4154,
       "trend_ok": true,
@@ -124,7 +124,7 @@
     },
     {
       "symbol": "DOT/USDT",
-      "price": 0.578,
+      "price": 0.577,
       "signal": "FLAT",
       "confidence": 0.3848,
       "trend_ok": true,
@@ -132,7 +132,7 @@
     },
     {
       "symbol": "UNI/USDT",
-      "price": 4.016,
+      "price": 4.007,
       "signal": "FLAT",
       "confidence": 0.4035,
       "trend_ok": true,
@@ -148,7 +148,7 @@
     },
     {
       "symbol": "NEAR/USDT",
-      "price": 2.271,
+      "price": 2.258,
       "signal": "LONG",
       "confidence": 0.4357,
       "trend_ok": false,
@@ -156,7 +156,7 @@
     },
     {
       "symbol": "APT/USDT",
-      "price": 0.3448,
+      "price": 0.344,
       "signal": "LONG",
       "confidence": 0.4205,
       "trend_ok": false,
@@ -164,7 +164,7 @@
     },
     {
       "symbol": "ARB/USDT",
-      "price": 0.1057,
+      "price": 0.1053,
       "signal": "FLAT",
       "confidence": 0.3979,
       "trend_ok": true,
@@ -172,7 +172,7 @@
     },
     {
       "symbol": "OP/USDT",
-      "price": 0.0646,
+      "price": 0.0645,
       "signal": "FLAT",
       "confidence": 0.4053,
       "trend_ok": true,
@@ -180,7 +180,7 @@
     },
     {
       "symbol": "FIL/USDT",
-      "price": 0.4285,
+      "price": 0.4274,
       "signal": "FLAT",
       "confidence": 0.4018,
       "trend_ok": true,
@@ -188,7 +188,7 @@
     },
     {
       "symbol": "INJ/USDT",
-      "price": 4.776,
+      "price": 4.766,
       "signal": "FLAT",
       "confidence": 0.4093,
       "trend_ok": true,
@@ -196,16 +196,16 @@
     }
   ],
   "last_event": {
-    "timestamp": "2026-12-18T08:02:10.694682+00:00",
+    "timestamp": "2026-12-18T08:16:50.306363+00:00",
     "symbol": "BTC/USDT",
-    "price": 44837.24,
+    "price": 44787.51,
     "signal": "LONG",
     "confidence": 0.4318,
     "prob_sell": 0.2079,
     "prob_hold": 0.3603,
     "prob_buy": 0.4318,
     "action": "HOLD",
-    "equity": 9912.59,
+    "equity": 9902.99,
     "data_source": "binance_rest",
     "external_sources": [
       "binance_futures_funding",
