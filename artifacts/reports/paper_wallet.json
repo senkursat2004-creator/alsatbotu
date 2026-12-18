@@ -9,6 +9,19 @@
   "positions": {},
   "position": null,
   "trades": [],
-  "signals_log": [],
-  "updated_at": "2026-12-18T13:12:47.415782+00:00"
+  "signals_log": [
+    {
+      "timestamp": "2026-12-18T13:16:24.708603+00:00",
+      "symbol": "ETH/USDT",
+      "price": 1427.87,
+      "signal": "FLAT",
+      "confidence": 0.4667,
+      "prob_sell": 0.2601,
+      "prob_hold": 0.4667,
+      "prob_buy": 0.2732,
+      "action": "HOLD",
+      "equity": 10000.0
+    }
+  ],
+  "updated_at": "2026-12-18T13:16:33.349357+00:00"
 }
