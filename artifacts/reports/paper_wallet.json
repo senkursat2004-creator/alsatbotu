@@ -33,7 +33,19 @@
       "prob_buy": 0.2732,
       "action": "HOLD",
       "equity": 10000.0
+    },
+    {
+      "timestamp": "2026-12-18T13:46:08.537267+00:00",
+      "symbol": "ETH/USDT",
+      "price": 1427.67,
+      "signal": "FLAT",
+      "confidence": 0.4667,
+      "prob_sell": 0.2601,
+      "prob_hold": 0.4667,
+      "prob_buy": 0.2732,
+      "action": "HOLD",
+      "equity": 10000.0
     }
   ],
-  "updated_at": "2026-12-18T13:31:29.987993+00:00"
+  "updated_at": "2026-12-18T13:46:18.301598+00:00"
 }
