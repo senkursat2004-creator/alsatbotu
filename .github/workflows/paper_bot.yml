@@ -50,7 +50,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          ~/.alsatbotu-venv/bin/python scripts/run_bot.py --once --daily-max-loss 0.03 --max-positions 5
+          ~/.alsatbotu-venv/bin/python scripts/run_bot.py --once --interval 900 --daily-max-loss 0.03 --max-positions 5
 
       - name: Persist updated virtual wallet state
         run: |
@@ -59,11 +59,20 @@ jobs:
           git add -f artifacts/reports/paper_wallet.json artifacts/reports/bot_status.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(bot): update virtual wallet state [skip ci]"
+            pushed=0
             for attempt in 1 2 3; do
-              git pull --rebase --autostash origin main && git push origin main && break
+              if git pull --rebase --autostash origin main && git push origin main; then
+                pushed=1
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
               echo "Push attempt $attempt failed, retrying..."
-              sleep 2
+              sleep 3
             done
+            if [ "$pushed" -ne 1 ]; then
+              echo "ERROR: Failed to push updated wallet state after 3 attempts."
+              exit 1
+            fi
           else
             echo "No wallet changes to commit."
           fi
