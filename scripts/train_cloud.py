@@ -306,17 +306,18 @@ def main() -> None:
     else:
         cal_df, cal_probs = splits.df_val, val_probs
 
-    best_conf = 0.50
+    best_conf = 0.44
     best_trend = True
     best_score = -1e9
+    min_cal_trades = max(8, len(cal_df) // 90)
     for use_tf in [True, False]:
-        for cand_conf in [0.42, 0.46, 0.50, 0.54, 0.58, 0.62, 0.66]:
+        for cand_conf in [0.42, 0.44, 0.46, 0.48, 0.50, 0.54, 0.58]:
             cand_risk = settings.risk.model_copy(
                 update={"confidence_threshold": cand_conf, "trend_filter_ema200": use_tf}
             )
             val_bt = run_backtest(cal_df, cal_probs, risk_cfg=cand_risk, periods_per_year=periods_per_year)
             trades = val_bt.metrics["total_trades"]
-            if trades >= 5:
+            if trades >= min_cal_trades:
                 score = val_bt.metrics["sharpe_ratio"] + 0.05 * val_bt.metrics["total_return_pct"]
                 if score > best_score:
                     best_score = score

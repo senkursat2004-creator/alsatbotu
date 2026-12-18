@@ -81,7 +81,7 @@ risk:
   sl_atr_mult: 1.60          # 1.60 x 4h ATR Stop-Loss
   tp_atr_mult: 2.80          # 2.80 x 4h ATR Take-Profit (1 : 1.75 pozitif Risk/Ödül asimetrisi)
   risk_per_trade_pct: 0.015  # İşlem başına maksimum kasa riski %1.5
-  confidence_threshold: 0.46 # v6 modelin kalibre olasılık eşiği (metadata.json: 0.46)
+  confidence_threshold: 0.44 # 10-Coin v6 modelin kalibre olasılık eşiği (Sharpe 3.14, %97.5 dilim)
   trend_filter_ema200: true  # EMA200 trend filtresi (düşüş trendinde LONG, yükselişte SHORT engeller)
   allow_short: true
   max_open_positions: 5

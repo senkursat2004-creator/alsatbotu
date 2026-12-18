@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import logging
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
@@ -187,7 +188,7 @@ def fetch_binance_vision_monthly(
     months = months or [1, 2, 3]
     frames: list[pd.DataFrame] = []
 
-    for month in months:
+    def _download_one_month(month: int) -> pd.DataFrame | None:
         ym = f"{year}-{month:02d}"
         filename = f"{binance_symbol}-{timeframe}-{ym}"
         url = (
@@ -197,7 +198,7 @@ def fetch_binance_vision_monthly(
         resp = requests.get(url, timeout=timeout)
         if resp.status_code != 200:
             logger.warning("Binance Data Vision archive missing: %s (HTTP %s)", url, resp.status_code)
-            continue
+            return None
         with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
             csv_name = zf.namelist()[0]
             with zf.open(csv_name) as csv_file:
@@ -208,11 +209,18 @@ def fetch_binance_vision_monthly(
         part["timestamp"] = pd.to_numeric(part["timestamp"], errors="coerce")
         part = part.dropna(subset=["timestamp"]).reset_index(drop=True)
         if part.empty:
-            continue
+            return None
         # Handle microsecond timestamps introduced by Binance Data Vision in 2025+
         if float(part["timestamp"].iloc[0]) > 1e14:
             part["timestamp"] = part["timestamp"] // 1000
-        frames.append(part)
+        return part
+
+    if len(months) <= 1:
+        results = [_download_one_month(m) for m in months]
+    else:
+        with ThreadPoolExecutor(max_workers=min(6, len(months))) as pool:
+            results = list(pool.map(_download_one_month, months))
+    frames = [p for p in results if p is not None]
 
     if not frames:
         raise RuntimeError(f"No Binance Data Vision archives downloaded for {symbol} {year} {months}")

@@ -5,9 +5,9 @@
     "transformer"
   ],
   "weights": {
-    "lightgbm": 0.3149,
-    "xgboost": 0.3221,
-    "transformer": 0.363
+    "lightgbm": 0.3171,
+    "xgboost": 0.3071,
+    "transformer": 0.3758
   },
   "model_cfg": {
     "default_type": "lightgbm",
@@ -18,7 +18,7 @@
       "learning_rate": 0.03,
       "num_leaves": 15,
       "max_depth": 4,
-      "min_child_samples": 75,
+      "min_child_samples": 150,
       "reg_lambda": 2.0,
       "subsample": 0.8,
       "colsample_bytree": 0.55
@@ -27,7 +27,7 @@
       "n_estimators": 300,
       "learning_rate": 0.03,
       "max_depth": 4,
-      "min_child_weight": 15.0,
+      "min_child_weight": 30.0,
       "reg_lambda": 2.0,
       "subsample": 0.8,
       "colsample_bytree": 0.55

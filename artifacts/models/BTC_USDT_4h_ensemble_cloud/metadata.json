@@ -43,69 +43,69 @@
     "feat_volume_ratio"
   ],
   "val_metrics": {
-    "accuracy": 0.39428026692087703,
-    "macro_f1": 0.3929919033633052,
-    "weighted_f1": 0.39278801272226527,
-    "macro_precision": 0.3988237928860135,
-    "macro_recall": 0.392935742949269
+    "accuracy": 0.390467111534795,
+    "macro_f1": 0.3899437829381925,
+    "weighted_f1": 0.38953326721817333,
+    "macro_precision": 0.3985853588271258,
+    "macro_recall": 0.3895099643194153
   },
   "test_metrics": {
-    "accuracy": 0.46984924623115576,
-    "macro_f1": 0.4530198112046447,
-    "weighted_f1": 0.4867231009138055,
-    "macro_precision": 0.4694212464301289,
-    "macro_recall": 0.45406338536448737
+    "accuracy": 0.4020100502512563,
+    "macro_f1": 0.4042143449939552,
+    "weighted_f1": 0.39308467714365264,
+    "macro_precision": 0.4573774114104378,
+    "macro_recall": 0.45171632787167804
   },
   "confusion_matrix": [
     [
-      99,
-      23,
-      72
+      41,
+      36,
+      117
     ],
     [
-      27,
-      54,
-      35
+      12,
+      76,
+      28
     ],
     [
-      28,
-      26,
-      34
+      14,
+      31,
+      43
     ]
   ],
   "history_summary": {
     "weights": {
-      "lightgbm": 0.3149,
-      "xgboost": 0.3221,
-      "transformer": 0.363
+      "lightgbm": 0.3171,
+      "xgboost": 0.3071,
+      "transformer": 0.3758
     },
     "member_val_f1": {
-      "lightgbm": 0.365,
-      "xgboost": 0.3665,
-      "transformer": 0.375
+      "lightgbm": 0.3753,
+      "xgboost": 0.3729,
+      "transformer": 0.3892
     },
     "member_val_logloss": {
-      "lightgbm": 1.0851,
-      "xgboost": 1.0849,
-      "transformer": 1.1042
+      "lightgbm": 1.0838,
+      "xgboost": 1.0843,
+      "transformer": 1.0844
     },
     "member_histories": {
       "lightgbm": {
-        "best_iteration": 67
+        "best_iteration": 122
       },
       "xgboost": {
-        "best_iteration": 74
+        "best_iteration": 123
       },
       "transformer": {
         "device": "cuda",
         "amp_enabled": true,
         "parameters": 111364,
         "lookback_window": 60,
-        "best_val_loss": 1.1207271123414089
+        "best_val_loss": 1.0882847609182802
       }
     }
   },
-  "trained_at_utc": "2026-12-18T08:45:21.915873+00:00",
+  "trained_at_utc": "2026-12-18T08:58:25.280673+00:00",
   "labeling": {
     "method": "triple_barrier",
     "prediction_horizon": 12,
@@ -118,6 +118,19 @@
     "val_ratio": 0.16,
     "test_ratio": 0.06
   },
-  "calibrated_confidence_threshold": 0.46,
-  "calibrated_trend_filter_ema200": true
+  "calibrated_confidence_threshold": 0.44,
+  "calibrated_trend_filter_ema200": true,
+  "panel_assets": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT",
+    "BNB/USDT",
+    "XRP/USDT",
+    "AVAX/USDT",
+    "ADA/USDT",
+    "DOGE/USDT",
+    "LINK/USDT",
+    "LTC/USDT"
+  ],
+  "panel_candles": 66810
 }

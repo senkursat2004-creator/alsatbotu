@@ -4,7 +4,7 @@
     "learning_rate": 0.03,
     "num_leaves": 15,
     "max_depth": 4,
-    "min_child_samples": 75,
+    "min_child_samples": 150,
     "reg_lambda": 2.0,
     "subsample": 0.8,
     "colsample_bytree": 0.55
