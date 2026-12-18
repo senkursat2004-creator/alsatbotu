@@ -12,7 +12,7 @@ Bu dosya `alsatbotu` deposundaki tüm sohbet ve alt ajanlar için otomatik yükl
 4. **Windows & LightGBM Güvenliği:**
    - `.lgb.txt` modelleri Git CRLF satır sonlarından etkilenmemesi için daima UTF-8 metin okuyup `lgb.Booster(model_str=...)` ile yüklenmelidir (`.gitattributes` içinde `*.lgb.txt text eol=lf` korunmalıdır).
 5. **GitHub Actions 7/24 Botu (`.github/workflows/paper_bot.yml`):**
-   - Harici 15 dk `workflow_dispatch` (`:00`, `:15`, `:30`, `:45`) ile dönüşümlü olarak `:08`, `:23`, `:38`, `:53` dakikalarında `--once` ile (~7.5 dk etkin aralıkla) çalışır ve `artifacts/models/BTC_USDT_4h_ensemble_cloud` içindeki kalibre eşikleri (`metadata.json`) otomatik okur.
+   - Her 5 dakikada bir (`*/5 * * * *` ve harici 5 dk `workflow_dispatch`) `--once --interval 300` ile çalışır ve `artifacts/models/BTC_USDT_4h_ensemble_cloud` içindeki kalibre eşikleri (`metadata.json`) otomatik okur.
    - `git push` öncesi mutlaka `git pull --rebase --autostash origin main` yapılmalıdır.
 
 ## Doğrulama Komutları
