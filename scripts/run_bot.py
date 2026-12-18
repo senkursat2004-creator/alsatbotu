@@ -510,7 +510,7 @@ def main() -> None:
         default="BTC/USDT,ETH/USDT,SOL/USDT,BNB/USDT,XRP/USDT,AVAX/USDT,ADA/USDT,DOGE/USDT,LINK/USDT,SUI/USDT,DOT/USDT,LTC/USDT,ATOM/USDT,NEAR/USDT,APT/USDT,ARB/USDT,OP/USDT,FIL/USDT",
         help="Comma-separated symbols to scan",
     )
-    parser.add_argument("--interval", type=int, default=300, help="Seconds between ticks (default: 300s = 5m)")
+    parser.add_argument("--interval", type=int, default=900, help="Seconds between ticks (default: 900s = 15m)")
     parser.add_argument("--confidence", type=float, default=None, help="Minimum signal confidence threshold (defaults to model's calibrated threshold)")
     parser.add_argument("--trend-ema", type=int, default=None, choices=[0, 21, 50, 200], help="Trend filter EMA period (defaults to model's calibrated trend filter)")
     parser.add_argument("--daily-max-loss", type=float, default=0.03, help="Daily circuit breaker max loss (0.03 = 3%%)")

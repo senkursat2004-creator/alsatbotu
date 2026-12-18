@@ -2,8 +2,8 @@ name: AlSatBotu 7/24 Paper Trading Bot
 
 on:
   schedule:
-    # Every 5 minutes (fallback alongside external 5-min workflow_dispatch)
-    - cron: "*/5 * * * *"
+    # 15-min backup offset midway between external 15-min workflow_dispatch (:00,:15,:30,:45)
+    - cron: "8,23,38,53 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          ~/.alsatbotu-venv/bin/python scripts/run_bot.py --once --interval 300 --daily-max-loss 0.03 --max-positions 5
+          ~/.alsatbotu-venv/bin/python scripts/run_bot.py --once --interval 900 --daily-max-loss 0.03 --max-positions 5
 
       - name: Persist updated virtual wallet state
         run: |
