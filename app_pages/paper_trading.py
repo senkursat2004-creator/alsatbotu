@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from alsatbotu.analytics import summarize_signals, summarize_trades
 from alsatbotu.config import Settings
 from alsatbotu.features import get_feature_columns
 from alsatbotu.models import load_trained_artifact
@@ -328,3 +329,103 @@ def render_live_wallet_panel() -> None:
 
 
 render_live_wallet_panel()
+
+# Post-trade calibration & 20-coin universe analysis (read from persisted reports)
+st.divider()
+st.subheader("Derin analiz ve işlem kalibrasyonu")
+try:
+    wallet_data = json.loads(wallet_path.read_text(encoding="utf-8")) if wallet_path.exists() else {}
+    t_sum = summarize_trades(wallet_data.get("trades") or [])
+    s_sum = summarize_signals(wallet_data.get("signals_log") or [], threshold=settings.risk.confidence_threshold)
+
+    a1, a2 = st.columns(2)
+    with a1:
+        with st.container(border=True):
+            st.markdown("**Pozisyon bazlı çıkış analizi (canlı cüzdan)**")
+            ov = t_sum.get("overall") or {}
+            if ov.get("positions", 0) > 0:
+                st.caption(
+                    f"Round-trip pozisyon: **{ov['positions']}** · Pozisyon win rate: **%{ov['win_rate_pct']:.1f}** · "
+                    f"Beklenti: **${ov['expectancy']:+,.2f}** · PF: **{ov['profit_factor']:.2f}**"
+                )
+                exit_rows = [
+                    {
+                        "Çıkış nedeni": k,
+                        "Pozisyon": v["positions"],
+                        "Win %": v["win_rate_pct"],
+                        "Net PnL ($)": v["net_pnl"],
+                        "Ort. süre (s)": v["avg_hold_hours"],
+                    }
+                    for k, v in (t_sum.get("by_exit_reason") or {}).items()
+                ]
+                if exit_rows:
+                    st.dataframe(
+                        pd.DataFrame(exit_rows),
+                        hide_index=True,
+                        width="stretch",
+                        alt="Çıkış nedenine göre canlı pozisyon özeti",
+                    )
+            else:
+                st.caption("Henüz kapanmış pozisyon yok.")
+
+    with a2:
+        with st.container(border=True):
+            st.markdown("**Sinyal ve filtre karar dağılımı**")
+            if s_sum.get("events", 0) > 0:
+                st.caption(
+                    f"Toplam olay: **{s_sum['events']}** · Yönlü sinyal: **{s_sum['directional_signals']}** · "
+                    f"Açılan: **{s_sum['opened']}** · Eşiğe yakın kaçan: **{s_sum['near_miss_count']}**"
+                )
+                blocked = s_sum.get("blocked_by_reason") or {}
+                if blocked:
+                    b_df = pd.DataFrame([{"Filtre / neden": k, "Adet": v} for k, v in blocked.items()])
+                    st.dataframe(
+                        b_df,
+                        hide_index=True,
+                        width="stretch",
+                        alt="Sinyal filtre engelleme dağılımı",
+                    )
+                else:
+                    st.caption("Engellenen yönlü sinyal kaydı yok.")
+            else:
+                st.caption("Henüz sinyal günlüğü kaydı yok.")
+
+    universe_path = reports_dir / "universe_analysis.json"
+    if universe_path.exists():
+        uni = json.loads(universe_path.read_text(encoding="utf-8"))
+        uni_rows = uni.get("results") or []
+        if uni_rows:
+            with st.container(border=True):
+                u_sum = uni.get("summary") or {}
+                ip = u_sum.get("in_panel") or {}
+                op = u_sum.get("out_of_panel") or {}
+                st.markdown("**20-coin derin tarama ve backtest matrisi**")
+                st.caption(
+                    f"Panel içi ({ip.get('count', 0)} coin): **{ip.get('avg_return_pct', 0):+.2f}%** (PF {ip.get('avg_profit_factor', 0):.2f}) · "
+                    f"Panel dışı ({op.get('count', 0)} coin): **{op.get('avg_return_pct', 0):+.2f}%** (PF {op.get('avg_profit_factor', 0):.2f}) · "
+                    f"Güncelleme: `{str(uni.get('generated_at_utc', ''))[:16]}`"
+                )
+                tbl = pd.DataFrame(
+                    [
+                        {
+                            "Sembol": r["symbol"],
+                            "Panel": "Evet" if r.get("in_panel") else "Hayır",
+                            "Getiri %": r["total_return_pct"],
+                            "Sharpe": r["sharpe_ratio"],
+                            "PF": r["profit_factor"],
+                            "Win %": r["win_rate_pct"],
+                            "İşlem": r["total_trades"],
+                            "Max DD %": r["max_drawdown_pct"],
+                            "Öneri": r["recommendation"],
+                        }
+                        for r in uni_rows
+                    ]
+                )
+                st.dataframe(
+                    tbl,
+                    hide_index=True,
+                    width="stretch",
+                    alt="20 coinlik backtest ve öneri matrisi",
+                )
+except Exception as exc:
+    st.warning(f"Analiz verisi okunamadı: {exc}", title="Analiz uyarısı")

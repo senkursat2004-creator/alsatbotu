@@ -149,6 +149,17 @@ class RiskConfig(BaseModel):
     enable_partial_tp: bool = False
     partial_tp_trigger_pct: float = Field(default=0.02, gt=0.0)
     max_holding_hours: float = Field(default=72.0, ge=0.0)
+    # Market-regime entry filters (shared by backtest engine & live bot via trading/regime.py)
+    htf_trend_filter: bool = False             # Require price on the right side of ~daily EMA-50
+    htf_ema_days: int = Field(default=50, ge=5, le=200)
+    max_entry_extension_atr: float = Field(default=0.0, ge=0.0)  # 0 = off; block if |close-EMA21| > k*ATR
+    btc_shock_pct: float = Field(default=0.0, ge=0.0, le=0.5)    # 0 = off; block LONG on BTC 24h crash
+    btc_ema200_align: bool = False             # Alt LONG only when BTC > EMA200 (SHORT when below)
+    # Live-only execution & portfolio guards (no historical data available for backtest parity)
+    max_correlation: float = Field(default=0.0, ge=0.0, le=1.0)  # 0 = off; skip candidates too correlated with same-side open positions
+    max_spread_pct: float = Field(default=0.0, ge=0.0)           # 0 = off; skip if bid-ask spread too wide
+    max_abs_funding_rate: float = Field(default=0.0, ge=0.0)     # 0 = off; skip crowded side (perp funding)
+    use_intrabar_sl_tp: bool = False           # Check SL/TP against high/low since last tick (wick guard)
 
 
 class Settings(BaseModel):

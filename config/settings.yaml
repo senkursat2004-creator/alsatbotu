@@ -90,3 +90,14 @@ risk:
   enable_partial_tp: true
   partial_tp_trigger_pct: 0.025
   max_holding_hours: 72.0
+  # Piyasa rejimi giriş filtreleri (Backtest + Canlı Bot birebir eşit, trading/regime.py)
+  htf_trend_filter: false           # Günlük EMA-50 yön filtresi (ablasyonda ek kısıtlama; isteğe bağlı)
+  htf_ema_days: 50
+  max_entry_extension_atr: 2.5      # 20-coin ablasyonunda PF 1.75->2.01 (panel dışı 1.31->1.49), DD -5.89%->-5.22%
+  btc_shock_pct: 0.0                # 0 = kapalı (isteğe bağlı: 0.04 = BTC 24s %4 şok kilidi)
+  btc_ema200_align: false           # İsteğe bağlı: Altcoin yönünü BTC EMA200 ile hizala
+  # Canlı işlem yürütme & portföy korumaları (fail-open, trading/execution.py)
+  max_correlation: 0.85             # Aynı yönde >0.85 korelasyonlu ikinci coini engelle
+  max_spread_pct: 0.0025            # %0.25 üzeri bid-ask spread varsa girişi atla
+  max_abs_funding_rate: 0.0008      # Aşırı kalabalık futures funding (%0.08/8s) yönünde girişi atla
+  use_intrabar_sl_tp: true          # 5m alt-mum high/low ile 30 dk cron arası iğne SL/TP koruması

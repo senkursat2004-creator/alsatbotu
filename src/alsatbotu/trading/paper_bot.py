@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from alsatbotu.config import RiskConfig
+from alsatbotu.trading.regime import regime_block_reason
 from alsatbotu.trading.risk import RiskManager
 
 logger = logging.getLogger(__name__)
@@ -172,8 +173,17 @@ class PaperTradingEngine:
         candle_time: str | None = None,
         candle_close: float | None = None,
         mark_prices: dict[str, float] | None = None,
+        regime: dict[str, Any] | None = None,
+        intrabar_high: float | None = None,
+        intrabar_low: float | None = None,
     ) -> dict[str, Any]:
-        """Process latest market tick and model probabilities, updating virtual wallet."""
+        """Process latest market tick and model probabilities, updating virtual wallet.
+
+        `regime` carries closed-candle regime values (htf_ema, ext_atr, btc_ret_24h, btc_above_ema200)
+        evaluated with the same `regime_block_reason` used by the backtest engine.
+        `intrabar_high` / `intrabar_low` (when `use_intrabar_sl_tp` is on) are the extreme prices seen
+        since the last tick, so wicks between cron runs still trigger SL/TP like the backtest does.
+        """
         self._sync_if_modified_externally()
         self._normalize_positions(self.state)
         ts = timestamp or datetime.now(timezone.utc).isoformat()
@@ -196,13 +206,28 @@ class PaperTradingEngine:
             sl = float(pos["stop_loss"])
             tp = float(pos["take_profit"])
             exit_reason: str | None = None
+            exit_raw = float(price)
+            use_ib = bool(self.rm.cfg.use_intrabar_sl_tp)
+            hi = float(price)
+            lo = float(price)
+            if use_ib:
+                try:
+                    if intrabar_high is not None and float(intrabar_high) > 0:
+                        hi = max(hi, float(intrabar_high))
+                    if intrabar_low is not None and float(intrabar_low) > 0:
+                        lo = min(lo, float(intrabar_low))
+                except (TypeError, ValueError):
+                    hi = lo = float(price)
+                pos["ib_checked_until"] = ts
             if side == "LONG":
-                if price <= sl:
+                if lo <= sl:
                     exit_reason = "TRAILING_STOP" if pos.get("trailing_active") else "STOP_LOSS"
-                elif price >= tp:
+                    exit_raw = min(float(price), sl) if use_ib else float(price)
+                elif hi >= tp:
                     exit_reason = "TAKE_PROFIT"
+                    exit_raw = tp if (use_ib and price < tp) else float(price)
                 elif self.rm.cfg.enable_trailing_stop:
-                    peak = max(float(pos.get("peak_price", entry_p)), price)
+                    peak = max(float(pos.get("peak_price", entry_p)), hi)
                     pos["peak_price"] = peak
                     if (peak - entry_p) / entry_p >= self.rm.cfg.breakeven_trigger_pct:
                         be_sl = entry_p * (1.0 + (self.rm.cfg.commission_rate + self.rm.cfg.slippage_rate) * 2.0)
@@ -213,12 +238,14 @@ class PaperTradingEngine:
                             pos["trailing_active"] = True
                             action = "TRAIL_STOP_MOVED"
             else:
-                if price >= sl:
+                if hi >= sl:
                     exit_reason = "TRAILING_STOP" if pos.get("trailing_active") else "STOP_LOSS"
-                elif price <= tp:
+                    exit_raw = max(float(price), sl) if use_ib else float(price)
+                elif lo <= tp:
                     exit_reason = "TAKE_PROFIT"
+                    exit_raw = tp if (use_ib and price > tp) else float(price)
                 elif self.rm.cfg.enable_trailing_stop:
-                    trough = min(float(pos.get("peak_price", entry_p)), price)
+                    trough = min(float(pos.get("peak_price", entry_p)), lo)
                     pos["peak_price"] = trough
                     if (entry_p - trough) / entry_p >= self.rm.cfg.breakeven_trigger_pct:
                         be_sl = entry_p * (1.0 - (self.rm.cfg.commission_rate + self.rm.cfg.slippage_rate) * 2.0)
@@ -231,6 +258,7 @@ class PaperTradingEngine:
 
             if exit_reason is None and sig.side != "FLAT" and sig.side != side:
                 exit_reason = "OPPOSITE_SIGNAL"
+                exit_raw = float(price)
 
             # 1b. Time-Stop: close stagnant non-trailing positions after max_holding_hours
             if exit_reason is None and self.rm.cfg.max_holding_hours > 0 and not pos.get("trailing_active", False):
@@ -240,6 +268,7 @@ class PaperTradingEngine:
                     held_hours = (now_dt - entry_dt).total_seconds() / 3600.0
                     if held_hours >= self.rm.cfg.max_holding_hours:
                         exit_reason = "TIME_STOP"
+                        exit_raw = float(price)
                 except Exception:
                     pass
 
@@ -249,10 +278,19 @@ class PaperTradingEngine:
                 and self.rm.cfg.enable_partial_tp
                 and not pos.get("partial_tp_done", False)
             ):
-                cur_gain = (price - entry_p) / entry_p if side == "LONG" else (entry_p - price) / entry_p
+                best = hi if side == "LONG" else lo
+                cur_gain = (best - entry_p) / entry_p if side == "LONG" else (entry_p - best) / entry_p
                 if cur_gain >= self.rm.cfg.partial_tp_trigger_pct:
                     half_qty = float(pos["qty"]) * 0.5
-                    exit_price = self.rm.apply_slippage(price, side, is_entry=False)
+                    now_gain = (price - entry_p) / entry_p if side == "LONG" else (entry_p - price) / entry_p
+                    ptp_raw = float(price)
+                    if use_ib and now_gain < self.rm.cfg.partial_tp_trigger_pct:
+                        ptp_raw = (
+                            entry_p * (1.0 + self.rm.cfg.partial_tp_trigger_pct)
+                            if side == "LONG"
+                            else entry_p * (1.0 - self.rm.cfg.partial_tp_trigger_pct)
+                        )
+                    exit_price = self.rm.apply_slippage(ptp_raw, side, is_entry=False)
                     exit_fee = self.rm.commission(half_qty * exit_price)
                     gross_pnl = (
                         (exit_price - entry_p) * half_qty
@@ -275,6 +313,7 @@ class PaperTradingEngine:
                             "fees": half_entry_fee + exit_fee,
                             "net_pnl": net_pnl,
                             "return_pct": (net_pnl / max(float(pos["notional"]) * 0.5, 1e-9)) * 100.0,
+                            "confidence": float(pos.get("confidence", 0.0) or 0.0),
                             "exit_reason": "PARTIAL_TP_50",
                         }
                     )
@@ -299,7 +338,7 @@ class PaperTradingEngine:
                         self._try_testnet_order(symbol, "sell" if side == "LONG" else "buy", half_qty, is_short_leg=(side == "SHORT"))
 
             if exit_reason is not None:
-                exit_price = self.rm.apply_slippage(price, side, is_entry=False)
+                exit_price = self.rm.apply_slippage(exit_raw, side, is_entry=False)
                 qty = float(pos["qty"])
                 exit_fee = self.rm.commission(qty * exit_price)
                 gross_pnl = (
@@ -322,6 +361,7 @@ class PaperTradingEngine:
                     "fees": float(pos["entry_fee"]) + exit_fee,
                     "net_pnl": net_pnl,
                     "return_pct": (net_pnl / max(float(pos["notional"]), 1e-9)) * 100.0,
+                    "confidence": float(pos.get("confidence", 0.0) or 0.0),
                     "exit_reason": exit_reason,
                 }
                 self.state["trades"].append(trade_record)
@@ -380,6 +420,21 @@ class PaperTradingEngine:
                 elif sig.side == "SHORT" and price > ema_200:
                     allow = False
                     action = "FILTERED_BY_EMA200"
+
+            # Shared market-regime filters (identical function to backtest engine)
+            if allow and regime:
+                reason = regime_block_reason(
+                    sig.side,
+                    float(price),
+                    self.rm.cfg,
+                    htf_ema=regime.get("htf_ema"),
+                    ext_atr=regime.get("ext_atr"),
+                    btc_ret_24h=regime.get("btc_ret_24h"),
+                    btc_above_ema200=regime.get("btc_above_ema200"),
+                )
+                if reason is not None:
+                    allow = False
+                    action = reason
 
             # Guard against stale mid-candle entries (e.g. 3.5h after a 4h candle closed when price already crashed/ran away)
             if allow and candle_close is not None and candle_close > 0:

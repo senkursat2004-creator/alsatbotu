@@ -51,6 +51,15 @@ from alsatbotu.data import enrich_with_external_sources, fetch_ohlcv
 from alsatbotu.features import add_technical_features
 from alsatbotu.models import load_trained_artifact
 from alsatbotu.trading import PaperTradingEngine, TelegramNotifier
+from alsatbotu.trading.execution import (
+    candidate_score,
+    execution_block_reason,
+    fetch_funding_rate,
+    fetch_intrabar_range,
+    fetch_spread_pct,
+    max_correlation_with,
+)
+from alsatbotu.trading.regime import latest_btc_snapshot, latest_regime_snapshot, regime_block_reason
 
 _LOG_DIR = ROOT / "artifacts" / "reports"
 _LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -256,6 +265,9 @@ def _evaluate_symbol(
             featured_df[col] = neutral_val
 
     lookback = max(settings.model.lookback_window, 60)
+    regime = latest_regime_snapshot(featured_df, timeframe, htf_ema_days=settings.risk.htf_ema_days)
+    btc_regime = latest_btc_snapshot(featured_df, timeframe) if symbol.upper().startswith("BTC/") else None
+    log_rets = np.log(closed_df["close"].astype(float)).diff().tail(60).to_numpy(dtype=float)
     clean_feat = featured_df.dropna(subset=req_cols).tail(lookback + 5)
     X_scaled = scaler.transform(clean_feat[req_cols].to_numpy(dtype=np.float32))
     probs = model.predict_proba(X_scaled)[-1]
@@ -275,6 +287,9 @@ def _evaluate_symbol(
         "ema_trend": float(latest_closed[ema_col]) if ema_col in latest_closed and np.isfinite(latest_closed[ema_col]) else None,
         "data_source": data_source,
         "external_sources": ext_sources,
+        "regime": regime,
+        "btc_regime": btc_regime,
+        "returns": log_rets,
     }
 
 
@@ -303,6 +318,7 @@ def run_multi_symbol_tick(
     scan_list = list(dict.fromkeys(list(open_positions.keys()) + list(symbols)))
 
     # 1. Evaluate ALL symbols simultaneously
+    raw_signals: dict[str, object] = {}
     for sym in scan_list:
         try:
             ev = _evaluate_symbol(
@@ -317,26 +333,52 @@ def run_multi_symbol_tick(
                     trend_ok = False
 
             evals_by_sym[sym] = ev
-            scan_summary.append(
-                {
-                    "symbol": sym,
-                    "price": _round_price(ev["price"]),
-                    "signal": sig.side,
-                    "confidence": round(sig.confidence, 4),
-                    "trend_ok": trend_ok,
-                    "status": f"OPEN ({open_positions[sym]['side']})" if sym in open_positions else "WATCH",
-                }
-            )
-            if sig.confidence > best_raw_conf:
-                best_raw_conf = sig.confidence
-                fallback_ev = ev
-            if sym not in open_positions and sig.side in ("LONG", "SHORT") and trend_ok:
-                candidates.append((sig.confidence, ev))
+            raw_signals[sym] = (sig, trend_ok)
         except Exception as exc:
             logger.warning("Symbol scan failed for %s: %s", sym, exc)
 
     if not evals_by_sym:
         raise RuntimeError("No symbols could be evaluated in this tick.")
+
+    # 1b. Merge BTC market regime into every symbol's closed-candle regime snapshot (fail-open if BTC missing)
+    btc_snap = next(
+        (e.get("btc_regime") for s, e in evals_by_sym.items() if s.upper().startswith("BTC/") and e.get("btc_regime")),
+        None,
+    ) or {}
+    for sym, ev in evals_by_sym.items():
+        ev["regime"] = {**(ev.get("regime") or {}), **btc_snap}
+        sig, trend_ok = raw_signals[sym]  # type: ignore[misc]
+        regime_reason = (
+            regime_block_reason(
+                sig.side,
+                float(ev["price"]),
+                engine.rm.cfg,
+                htf_ema=ev["regime"].get("htf_ema"),
+                ext_atr=ev["regime"].get("ext_atr"),
+                btc_ret_24h=ev["regime"].get("btc_ret_24h"),
+                btc_above_ema200=ev["regime"].get("btc_above_ema200"),
+            )
+            if sig.side in ("LONG", "SHORT")
+            else None
+        )
+        score = candidate_score(ev["probs"], sig.side, ev["regime"].get("ext_atr"))
+        scan_summary.append(
+            {
+                "symbol": sym,
+                "price": _round_price(ev["price"]),
+                "signal": sig.side,
+                "confidence": round(sig.confidence, 4),
+                "score": round(score, 4),
+                "trend_ok": trend_ok,
+                "regime_block": regime_reason,
+                "status": f"OPEN ({open_positions[sym]['side']})" if sym in open_positions else "WATCH",
+            }
+        )
+        if sig.confidence > best_raw_conf:
+            best_raw_conf = sig.confidence
+            fallback_ev = ev
+        if sym not in open_positions and sig.side in ("LONG", "SHORT") and trend_ok and regime_reason is None:
+            candidates.append((score, ev))
 
     events_emitted: list[dict] = []
     mark_prices = {s: e["price"] for s, e in evals_by_sym.items()}
@@ -348,6 +390,12 @@ def run_multi_symbol_tick(
         ev = evals_by_sym.get(sym)
         if ev is None:
             continue
+        ib_high = ib_low = None
+        if engine.rm.cfg.use_intrabar_sl_tp:
+            pos_now = open_positions.get(sym) or {}
+            ib_high, ib_low = fetch_intrabar_range(
+                sym, pos_now.get("entry_time"), pos_now.get("ib_checked_until")
+            )
         event = engine.step(
             symbol=sym,
             price=ev["price"],
@@ -358,6 +406,9 @@ def run_multi_symbol_tick(
             candle_time=ev["candle_time"],
             candle_close=ev.get("candle_close"),
             mark_prices=mark_prices,
+            regime=ev.get("regime"),
+            intrabar_high=ib_high,
+            intrabar_low=ib_low,
         )
         event["data_source"] = ev["data_source"]
         event["external_sources"] = ev["external_sources"]
@@ -377,6 +428,28 @@ def run_multi_symbol_tick(
         sym = ev["symbol"]
         if sym in cur_positions:
             continue
+        cand_side = engine.rm.evaluate_signal(ev["probs"]).side
+        gate_reason: str | None = None
+        cfg = engine.rm.cfg
+        if cfg.max_correlation > 0:
+            same_side_rets = [
+                evals_by_sym[s]["returns"]
+                for s, p in cur_positions.items()
+                if p.get("side") == cand_side and s in evals_by_sym and evals_by_sym[s].get("returns") is not None
+            ]
+            corr = max_correlation_with(ev.get("returns"), same_side_rets)
+            if corr > cfg.max_correlation:
+                gate_reason = f"FILTERED_BY_CORRELATION ({corr:.2f})"
+        if gate_reason is None and (cfg.max_spread_pct > 0 or cfg.max_abs_funding_rate > 0):
+            spread = fetch_spread_pct(sym) if cfg.max_spread_pct > 0 else None
+            funding = fetch_funding_rate(sym) if cfg.max_abs_funding_rate > 0 else None
+            gate_reason = execution_block_reason(cand_side, cfg, spread_pct=spread, funding_rate=funding)
+        if gate_reason is not None:
+            logger.info("Candidate %s %s skipped: %s", sym, cand_side, gate_reason)
+            for row in scan_summary:
+                if row["symbol"] == sym:
+                    row["regime_block"] = gate_reason
+            continue
         event = engine.step(
             symbol=sym,
             price=ev["price"],
@@ -387,6 +460,7 @@ def run_multi_symbol_tick(
             candle_time=ev["candle_time"],
             candle_close=ev.get("candle_close"),
             mark_prices=mark_prices,
+            regime=ev.get("regime"),
         )
         event["data_source"] = ev["data_source"]
         event["external_sources"] = ev["external_sources"]
@@ -409,6 +483,7 @@ def run_multi_symbol_tick(
             candle_time=fallback_ev["candle_time"],
             candle_close=fallback_ev.get("candle_close"),
             mark_prices=mark_prices,
+            regime=fallback_ev.get("regime"),
         )
         event["data_source"] = fallback_ev["data_source"]
         event["external_sources"] = fallback_ev["external_sources"]
@@ -416,8 +491,11 @@ def run_multi_symbol_tick(
 
     # Return the most actionable event (OPEN/CLOSE/TRAIL first, otherwise last event) with full portfolio equity
     port_eq = round(engine.portfolio_equity(mark_prices), 2)
-    non_actionable = ("HOLD", "FILTERED_BY_EMA200", "SL_SIDE_COOLDOWN", "STALE_CANDLE_PRICE_DRIFT", "MAX_SAME_SIDE_LIMIT")
-    actionable = [e for e in events_emitted if e.get("action") not in non_actionable]
+    non_actionable = ("HOLD", "SL_SIDE_COOLDOWN", "STALE_CANDLE_PRICE_DRIFT", "MAX_SAME_SIDE_LIMIT")
+    actionable = [
+        e for e in events_emitted
+        if e.get("action") not in non_actionable and not str(e.get("action", "")).startswith("FILTERED_BY_")
+    ]
     primary_event = actionable[-1] if actionable else events_emitted[-1]
     primary_event["equity"] = port_eq
     primary_event["open_positions_count"] = len(engine.state.get("positions") or {})
@@ -429,13 +507,13 @@ def main() -> None:
     parser.add_argument("--model-dir", default=None, help="Path to trained model artifact directory")
     parser.add_argument(
         "--symbols",
-        default="BTC/USDT,ETH/USDT,SOL/USDT,BNB/USDT,XRP/USDT,AVAX/USDT,ADA/USDT,DOGE/USDT,LINK/USDT,SUI/USDT,DOT/USDT,LTC/USDT,UNI/USDT,ATOM/USDT,NEAR/USDT,APT/USDT,ARB/USDT,OP/USDT,FIL/USDT,INJ/USDT",
+        default="BTC/USDT,ETH/USDT,SOL/USDT,BNB/USDT,XRP/USDT,AVAX/USDT,ADA/USDT,DOGE/USDT,LINK/USDT,SUI/USDT,DOT/USDT,LTC/USDT,ATOM/USDT,NEAR/USDT,APT/USDT,ARB/USDT,OP/USDT,FIL/USDT",
         help="Comma-separated symbols to scan",
     )
     parser.add_argument("--interval", type=int, default=300, help="Seconds between ticks (default: 300s = 5m)")
     parser.add_argument("--confidence", type=float, default=None, help="Minimum signal confidence threshold (defaults to model's calibrated threshold)")
     parser.add_argument("--trend-ema", type=int, default=None, choices=[0, 21, 50, 200], help="Trend filter EMA period (defaults to model's calibrated trend filter)")
-    parser.add_argument("--daily-max-loss", type=float, default=0.03, help="Daily circuit breaker max loss (0.03 = 3%)")
+    parser.add_argument("--daily-max-loss", type=float, default=0.03, help="Daily circuit breaker max loss (0.03 = 3%%)")
     parser.add_argument("--max-positions", type=int, default=5, help="Max simultaneous open positions across symbols (default: 5)")
     parser.add_argument("--no-external", action="store_true", help="Disable external Futures/Macro/News enrichment")
     parser.add_argument("--testnet", action="store_true", help="Also mirror orders to Binance Spot Testnet")
@@ -466,28 +544,16 @@ def main() -> None:
         use_cal_tf = bool(meta.get("calibrated_trend_filter_ema200", settings.risk.trend_filter_ema200))
         eff_trend_ema = 200 if use_cal_tf else 0
 
-    risk_cfg = RiskConfig(
-        initial_capital=settings.risk.initial_capital,
-        commission_rate=settings.risk.commission_rate,
-        slippage_rate=settings.risk.slippage_rate,
-        stop_loss_pct=settings.risk.stop_loss_pct,
-        take_profit_pct=settings.risk.take_profit_pct,
-        use_atr_sl_tp=settings.risk.use_atr_sl_tp,
-        sl_atr_mult=settings.risk.sl_atr_mult,
-        tp_atr_mult=settings.risk.tp_atr_mult,
-        trend_filter_ema200=(eff_trend_ema > 0),
-        enable_trailing_stop=settings.risk.enable_trailing_stop,
-        daily_max_loss_pct=args.daily_max_loss,
-        risk_per_trade_pct=settings.risk.risk_per_trade_pct,
-        confidence_threshold=eff_confidence,
-        allow_short=settings.risk.allow_short,
-        max_open_positions=max(1, int(args.max_positions)),
-        max_same_side_positions=settings.risk.max_same_side_positions,
-        post_sl_side_cooldown_hours=settings.risk.post_sl_side_cooldown_hours,
-        enable_partial_tp=settings.risk.enable_partial_tp,
-        partial_tp_trigger_pct=settings.risk.partial_tp_trigger_pct,
-        max_holding_hours=settings.risk.max_holding_hours,
+    # Carry EVERY risk setting from settings.yaml (incl. regime / execution guards), overriding only CLI/meta values
+    risk_cfg = settings.risk.model_copy(
+        update={
+            "trend_filter_ema200": (eff_trend_ema > 0),
+            "daily_max_loss_pct": args.daily_max_loss,
+            "confidence_threshold": eff_confidence,
+            "max_open_positions": max(1, int(args.max_positions)),
+        }
     )
+    risk_cfg = RiskConfig.model_validate(risk_cfg.model_dump())
     engine = PaperTradingEngine(
         wallet_path=wallet_path,
         risk_cfg=risk_cfg,

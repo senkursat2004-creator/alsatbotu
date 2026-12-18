@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from alsatbotu.config import RiskConfig
+from alsatbotu.trading.regime import regime_block_reason
 from alsatbotu.trading.risk import RiskManager
 
 
@@ -60,6 +61,15 @@ def run_backtest(
     closes = df["close"].to_numpy(dtype=float)
     atrs = df["atr"].to_numpy(dtype=float) if "atr" in df.columns else np.full(len(df), np.nan)
     ema200s = df["ema_200"].to_numpy(dtype=float) if "ema_200" in df.columns else np.full(len(df), np.nan)
+
+    def _opt_col(name: str) -> np.ndarray:
+        return pd.to_numeric(df[name], errors="coerce").to_numpy(dtype=float) if name in df.columns else np.full(len(df), np.nan)
+
+    htf_emas = _opt_col("htf_ema")
+    ext_atrs = _opt_col("ext_atr")
+    btc_rets = _opt_col("btc_ret_24h")
+    btc_aboves = _opt_col("btc_above_ema200")
+    filter_counts: dict[str, int] = {}
 
     for i in range(len(df)):
         ts = timestamps[i]
@@ -308,6 +318,19 @@ def run_backtest(
                     elif sig.side == "SHORT" and c > ema200s[i]:
                         allow = False
                 if allow:
+                    reason = regime_block_reason(
+                        sig.side,
+                        c,
+                        cfg,
+                        htf_ema=htf_emas[i],
+                        ext_atr=ext_atrs[i],
+                        btc_ret_24h=btc_rets[i],
+                        btc_above_ema200=btc_aboves[i],
+                    )
+                    if reason is not None:
+                        allow = False
+                        filter_counts[reason] = filter_counts.get(reason, 0) + 1
+                if allow:
                     pending_side = sig.side
                     pending_conf = sig.confidence
 
@@ -334,6 +357,8 @@ def run_backtest(
         total_commission=total_commission,
         periods_per_year=periods_per_year,
     )
+    for reason, cnt in filter_counts.items():
+        metrics[f"blocked_{reason.lower()}"] = float(cnt)
     return BacktestResult(equity_curve=equity_df, trades=trades_df, metrics=metrics)
 
 
