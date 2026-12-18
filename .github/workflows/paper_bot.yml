@@ -2,8 +2,8 @@ name: AlSatBotu 7/24 Paper Trading Bot
 
 on:
   schedule:
-    # Off-peak minutes (17, 47) avoid GitHub's :00/:30 global cron queue delays
-    - cron: "17,47 * * * *"
+    # Every 15 minutes at off-peak minutes (02, 17, 32, 47) to avoid :00/:15/:30/:45 GitHub cron queue spikes
+    - cron: "2,17,32,47 * * * *"
   workflow_dispatch:
 
 permissions:
