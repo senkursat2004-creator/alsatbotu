@@ -26,186 +26,186 @@
   "model_name": "BTC_USDT_4h_ensemble_cloud",
   "timeframe": "4h",
   "interval_seconds": 300,
-  "confidence_threshold": 0.46,
+  "confidence_threshold": 0.44,
   "trailing_stop_enabled": true,
   "daily_max_loss_pct": 0.03,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2026-12-18T08:53:36.402860+00:00",
+  "last_tick_utc": "2026-12-18T09:16:04.956369+00:00",
   "next_tick_utc": null,
   "scan_summary": [
     {
       "symbol": "DOGE/USDT",
-      "price": 0.04598,
+      "price": 0.04585,
       "signal": "FLAT",
-      "confidence": 0.3598,
+      "confidence": 0.4358,
       "trend_ok": true,
       "status": "OPEN (LONG)"
     },
     {
       "symbol": "XRP/USDT",
-      "price": 0.7586,
+      "price": 0.7569,
       "signal": "FLAT",
-      "confidence": 0.4001,
+      "confidence": 0.3779,
       "trend_ok": true,
       "status": "OPEN (LONG)"
     },
     {
       "symbol": "LTC/USDT",
-      "price": 40.45,
+      "price": 40.3,
       "signal": "FLAT",
-      "confidence": 0.4325,
+      "confidence": 0.4606,
       "trend_ok": true,
       "status": "OPEN (LONG)"
     },
     {
       "symbol": "BTC/USDT",
-      "price": 44783.02,
+      "price": 44636.04,
       "signal": "FLAT",
-      "confidence": 0.3785,
+      "confidence": 0.4024,
       "trend_ok": true,
       "status": "OPEN (LONG)"
     },
     {
+      "symbol": "DOT/USDT",
+      "price": 0.569,
+      "signal": "FLAT",
+      "confidence": 0.4313,
+      "trend_ok": true,
+      "status": "OPEN (SHORT)"
+    },
+    {
       "symbol": "ETH/USDT",
-      "price": 1435.56,
+      "price": 1430.86,
+      "signal": "FLAT",
+      "confidence": 0.4678,
+      "trend_ok": true,
+      "status": "WATCH"
+    },
+    {
+      "symbol": "SOL/USDT",
+      "price": 55.32,
+      "signal": "FLAT",
+      "confidence": 0.3892,
+      "trend_ok": true,
+      "status": "WATCH"
+    },
+    {
+      "symbol": "BNB/USDT",
+      "price": 432.5,
       "signal": "FLAT",
       "confidence": 0.395,
       "trend_ok": true,
       "status": "WATCH"
     },
     {
-      "symbol": "SOL/USDT",
-      "price": 55.46,
-      "signal": "FLAT",
-      "confidence": 0.3965,
-      "trend_ok": true,
-      "status": "WATCH"
-    },
-    {
-      "symbol": "BNB/USDT",
-      "price": 433.6,
-      "signal": "FLAT",
-      "confidence": 0.3782,
-      "trend_ok": true,
-      "status": "WATCH"
-    },
-    {
       "symbol": "AVAX/USDT",
-      "price": 5.912,
+      "price": 5.885,
       "signal": "FLAT",
-      "confidence": 0.45,
+      "confidence": 0.414,
       "trend_ok": true,
       "status": "WATCH"
     },
     {
       "symbol": "ADA/USDT",
-      "price": 0.127,
+      "price": 0.1262,
       "signal": "FLAT",
-      "confidence": 0.4113,
+      "confidence": 0.3667,
       "trend_ok": true,
       "status": "WATCH"
     },
     {
       "symbol": "LINK/USDT",
-      "price": 7.578,
+      "price": 7.557,
       "signal": "FLAT",
-      "confidence": 0.4551,
+      "confidence": 0.3692,
       "trend_ok": true,
       "status": "WATCH"
     },
     {
       "symbol": "SUI/USDT",
-      "price": 0.5615,
+      "price": 0.5596,
       "signal": "FLAT",
-      "confidence": 0.4056,
-      "trend_ok": true,
-      "status": "WATCH"
-    },
-    {
-      "symbol": "DOT/USDT",
-      "price": 0.577,
-      "signal": "SHORT",
-      "confidence": 0.5168,
+      "confidence": 0.4216,
       "trend_ok": true,
       "status": "WATCH"
     },
     {
       "symbol": "UNI/USDT",
-      "price": 4.007,
-      "signal": "SHORT",
-      "confidence": 0.4718,
+      "price": 3.989,
+      "signal": "FLAT",
+      "confidence": 0.3718,
       "trend_ok": true,
       "status": "WATCH"
     },
     {
       "symbol": "ATOM/USDT",
-      "price": 0.929,
-      "signal": "FLAT",
-      "confidence": 0.4184,
-      "trend_ok": true,
+      "price": 0.924,
+      "signal": "LONG",
+      "confidence": 0.4505,
+      "trend_ok": false,
       "status": "WATCH"
     },
     {
       "symbol": "NEAR/USDT",
-      "price": 2.253,
+      "price": 2.243,
       "signal": "FLAT",
-      "confidence": 0.4253,
+      "confidence": 0.4862,
       "trend_ok": true,
       "status": "WATCH"
     },
     {
       "symbol": "APT/USDT",
-      "price": 0.3429,
+      "price": 0.3414,
       "signal": "FLAT",
-      "confidence": 0.4375,
+      "confidence": 0.3627,
       "trend_ok": true,
       "status": "WATCH"
     },
     {
       "symbol": "ARB/USDT",
-      "price": 0.105,
-      "signal": "SHORT",
-      "confidence": 0.4654,
+      "price": 0.1043,
+      "signal": "FLAT",
+      "confidence": 0.396,
       "trend_ok": true,
       "status": "WATCH"
     },
     {
       "symbol": "OP/USDT",
-      "price": 0.0643,
+      "price": 0.0639,
       "signal": "FLAT",
-      "confidence": 0.4392,
+      "confidence": 0.3894,
       "trend_ok": true,
       "status": "WATCH"
     },
     {
       "symbol": "FIL/USDT",
-      "price": 0.428,
+      "price": 0.427,
       "signal": "SHORT",
-      "confidence": 0.4643,
+      "confidence": 0.4599,
       "trend_ok": true,
       "status": "WATCH"
     },
     {
       "symbol": "INJ/USDT",
-      "price": 4.753,
+      "price": 4.739,
       "signal": "FLAT",
-      "confidence": 0.4225,
+      "confidence": 0.4044,
       "trend_ok": true,
       "status": "WATCH"
     }
   ],
   "last_event": {
-    "timestamp": "2026-12-18T08:53:43.391607+00:00",
+    "timestamp": "2026-12-18T09:16:07.961380+00:00",
     "symbol": "DOT/USDT",
-    "price": 0.577,
-    "signal": "SHORT",
-    "confidence": 0.5168,
-    "prob_sell": 0.5168,
-    "prob_hold": 0.259,
-    "prob_buy": 0.2242,
-    "action": "OPEN_SHORT",
-    "equity": 9893.2,
+    "price": 0.569,
+    "signal": "FLAT",
+    "confidence": 0.4313,
+    "prob_sell": 0.4313,
+    "prob_hold": 0.3219,
+    "prob_buy": 0.2468,
+    "action": "TRAIL_STOP_MOVED",
+    "equity": 9895.5,
     "data_source": "binance_rest",
     "external_sources": [],
     "open_positions_count": 5
