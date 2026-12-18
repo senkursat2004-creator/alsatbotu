@@ -40,6 +40,8 @@ class LightGBMTradingModel(BaseTradingModel):
             learning_rate=self.params.learning_rate,
             num_leaves=self.params.num_leaves,
             max_depth=self.params.max_depth,
+            min_child_samples=self.params.min_child_samples,
+            reg_lambda=self.params.reg_lambda,
             subsample=self.params.subsample,
             colsample_bytree=self.params.colsample_bytree,
             class_weight="balanced",
@@ -133,7 +135,9 @@ class LightGBMTradingModel(BaseTradingModel):
 
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
             inst = cls(params=LightGBMParams(**meta["params"]), random_state=meta["random_state"])
-            inst.estimator = lgb.Booster(model_file=str(path.parent / meta["lgb_model_file"]))
+            # Load via UTF-8 text (`model_str`) so Windows Git CRLF line endings never trigger LightGBM C++ fatal crashes
+            model_txt = (path.parent / meta["lgb_model_file"]).read_text(encoding="utf-8")
+            inst.estimator = lgb.Booster(model_str=model_txt)
             inst._loaded_classes = np.array(meta.get("classes", [0, 1, 2]))
             return inst
 
@@ -175,6 +179,8 @@ class XGBoostTradingModel(BaseTradingModel):
             n_estimators=self.params.n_estimators,
             learning_rate=self.params.learning_rate,
             max_depth=self.params.max_depth,
+            min_child_weight=self.params.min_child_weight,
+            reg_lambda=self.params.reg_lambda,
             subsample=self.params.subsample,
             colsample_bytree=self.params.colsample_bytree,
             eval_metric="mlogloss",

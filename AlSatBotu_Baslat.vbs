@@ -5,7 +5,7 @@ sh.CurrentDirectory = baseDir
 
 ' 1. Start 7/24 virtual-wallet bot completely hidden (0 = hidden, False = don't wait)
 '    PID lock inside run_bot.py prevents duplicates automatically.
-botCmd = "pythonw """ & baseDir & "\scripts\run_bot.py"" --interval 300 --confidence 0.40 --trend-ema 0 --daily-max-loss 0.03"
+botCmd = "pythonw """ & baseDir & "\scripts\run_bot.py"" --interval 300 --daily-max-loss 0.03"
 sh.Run botCmd, 0, False
 
 ' 2. Check if Streamlit is already listening on port 8501; if not, start it hidden

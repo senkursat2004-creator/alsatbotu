@@ -1,16 +1,16 @@
 {
   "params": {
-    "d_model": 256,
-    "nhead": 8,
-    "num_layers": 6,
-    "dim_feedforward": 1024,
+    "d_model": 64,
+    "nhead": 4,
+    "num_layers": 2,
+    "dim_feedforward": 256,
     "dropout": 0.15,
-    "epochs": 40,
-    "batch_size": 128,
+    "epochs": 10,
+    "batch_size": 64,
     "learning_rate": 0.0005,
     "use_amp": true
   },
   "lookback_window": 60,
   "random_state": 42,
-  "input_size": 79
+  "input_size": 38
 }

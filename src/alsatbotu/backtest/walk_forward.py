@@ -12,7 +12,7 @@ from alsatbotu.backtest.engine import run_backtest
 from alsatbotu.config import RiskConfig, Settings
 from alsatbotu.features.indicators import get_feature_columns
 from alsatbotu.features.labeling import create_classification_target, create_triple_barrier_target
-from alsatbotu.models.trainer import _build_model, compute_classification_metrics
+from alsatbotu.models.trainer import _build_model, compute_classification_metrics, predict_proba_with_context
 
 
 @dataclass
@@ -101,7 +101,7 @@ def run_walk_forward_validation(
 
         model = _build_model(model_type, settings)
         model.fit(X_tr, y_tr, X_va, y_va)
-        probs = model.predict_proba(X_te)
+        probs = predict_proba_with_context(model, X_te, X_context=X_va)
 
         cls_m = compute_classification_metrics(y_te, probs)
         bt = run_backtest(df_te, probs, risk_cfg=rcfg, periods_per_year=periods_per_year)

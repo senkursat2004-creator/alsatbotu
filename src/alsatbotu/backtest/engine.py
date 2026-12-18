@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import timedelta
 
 import numpy as np
 import pandas as pd
@@ -40,9 +41,10 @@ def run_backtest(
     cfg = rm.cfg
 
     cash = cfg.initial_capital
-    position: dict[str, float | str | pd.Timestamp] | None = None
+    position: dict[str, float | str | bool | pd.Timestamp] | None = None
     pending_side: str | None = None
     pending_conf: float = 0.0
+    side_sl_cooldown_until: dict[str, pd.Timestamp] = {}
 
     trades: list[dict[str, object]] = []
     equity_rows: list[dict[str, object]] = []
@@ -106,6 +108,7 @@ def run_backtest(
                     "stop_loss": sl,
                     "take_profit": tp,
                     "trailing_active": False,
+                    "partial_tp_done": False,
                     "peak_price": entry_price,
                     "entry_fee": entry_fee,
                     "confidence": pending_conf,
@@ -165,6 +168,70 @@ def run_backtest(
                 exit_reason = "OPPOSITE_SIGNAL"
                 raw_exit_price = c
 
+            # Time-Stop: close stagnant non-trailing positions after max_holding_hours (live parity)
+            if (
+                exit_reason is None
+                and cfg.max_holding_hours > 0
+                and not bool(position.get("trailing_active", False))
+            ):
+                try:
+                    held_h = (pd.Timestamp(ts) - pd.Timestamp(position["entry_time"])).total_seconds() / 3600.0
+                    if held_h >= cfg.max_holding_hours:
+                        exit_reason = "TIME_STOP"
+                        raw_exit_price = c
+                except Exception:
+                    pass
+
+            # Partial Take-Profit (50%): lock half at +partial_tp_trigger_pct & move SL to breakeven (live parity)
+            if (
+                exit_reason is None
+                and cfg.enable_partial_tp
+                and not bool(position.get("partial_tp_done", False))
+            ):
+                best_intrabar = h if side == "LONG" else l
+                cur_gain = (best_intrabar - entry_p) / entry_p if side == "LONG" else (entry_p - best_intrabar) / entry_p
+                if cur_gain >= cfg.partial_tp_trigger_pct:
+                    ptp_raw = entry_p * (1.0 + cfg.partial_tp_trigger_pct) if side == "LONG" else entry_p * (1.0 - cfg.partial_tp_trigger_pct)
+                    ptp_exit = rm.apply_slippage(ptp_raw, side, is_entry=False)
+                    half_qty = float(position["qty"]) * 0.5
+                    half_fee = rm.commission(half_qty * ptp_exit)
+                    total_commission += half_fee
+                    half_gross = (ptp_exit - entry_p) * half_qty if side == "LONG" else (entry_p - ptp_exit) * half_qty
+                    half_entry_fee = float(position["entry_fee"]) * 0.5
+                    cash = max(0.0, cash + half_gross - half_fee)
+                    half_net = half_gross - half_entry_fee - half_fee
+                    half_notional = max(float(position["notional"]) * 0.5, 1e-9)
+                    trades.append(
+                        {
+                            "entry_time": position["entry_time"],
+                            "exit_time": ts,
+                            "side": side,
+                            "entry_price": entry_p,
+                            "exit_price": ptp_exit,
+                            "qty": half_qty,
+                            "confidence": float(position["confidence"]),
+                            "gross_pnl": half_gross,
+                            "fees": half_entry_fee + half_fee,
+                            "net_pnl": half_net,
+                            "return_pct": (half_net / half_notional) * 100.0,
+                            "exit_reason": "PARTIAL_TP_50",
+                        }
+                    )
+                    position["qty"] = float(position["qty"]) - half_qty
+                    position["notional"] = float(position["notional"]) * 0.5
+                    position["entry_fee"] = float(position["entry_fee"]) - half_entry_fee
+                    position["partial_tp_done"] = True
+                    if side == "LONG":
+                        be_sl = entry_p * (1.0 + (cfg.commission_rate + cfg.slippage_rate) * 2.0)
+                        if be_sl > float(position["stop_loss"]):
+                            position["stop_loss"] = be_sl
+                            position["trailing_active"] = True
+                    else:
+                        be_sl = entry_p * (1.0 - (cfg.commission_rate + cfg.slippage_rate) * 2.0)
+                        if be_sl < float(position["stop_loss"]):
+                            position["stop_loss"] = be_sl
+                            position["trailing_active"] = True
+
             # Force close on final candle
             if exit_reason is None and i == len(df) - 1:
                 exit_reason = "END_OF_DATA"
@@ -203,6 +270,11 @@ def run_backtest(
                         "exit_reason": exit_reason,
                     }
                 )
+                if exit_reason == "STOP_LOSS" and cfg.post_sl_side_cooldown_hours > 0:
+                    try:
+                        side_sl_cooldown_until[side] = pd.Timestamp(ts) + timedelta(hours=cfg.post_sl_side_cooldown_hours)
+                    except Exception:
+                        pass
                 position = None
 
         # Mark-to-market unrealized PnL and daily circuit breaker check (includes open drawdown)
@@ -224,7 +296,13 @@ def run_backtest(
             sig = rm.evaluate_signal(probabilities[i])
             if sig.side in ("LONG", "SHORT"):
                 allow = True
-                if cfg.trend_filter_ema200 and np.isfinite(ema200s[i]):
+                if cfg.post_sl_side_cooldown_hours > 0 and sig.side in side_sl_cooldown_until:
+                    try:
+                        if pd.Timestamp(ts) < side_sl_cooldown_until[sig.side]:
+                            allow = False
+                    except Exception:
+                        pass
+                if allow and cfg.trend_filter_ema200 and np.isfinite(ema200s[i]):
                     if sig.side == "LONG" and c < ema200s[i]:
                         allow = False
                     elif sig.side == "SHORT" and c > ema200s[i]:

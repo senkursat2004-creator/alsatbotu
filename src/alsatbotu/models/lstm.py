@@ -186,13 +186,19 @@ class LSTMTradingModel(BaseTradingModel):
             "val_losses": val_losses,
         }
 
-    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+    def predict_proba(self, X: np.ndarray, group_ids: np.ndarray | None = None) -> np.ndarray:
         if self.net is None:
             raise RuntimeError("LSTM model has not been fitted yet.")
         n = len(X)
         # Neutral HOLD probabilities for initial warmup candles shorter than lookback_window
         probs = np.zeros((n, 3), dtype=np.float64)
         probs[:, 1] = 1.0
+        if group_ids is not None:
+            for gid in pd.unique(group_ids):
+                idx = np.flatnonzero(group_ids == gid)
+                if len(idx) >= self.lookback_window:
+                    probs[idx] = self.predict_proba(X[idx], group_ids=None)
+            return probs
         if n < self.lookback_window:
             return probs
 

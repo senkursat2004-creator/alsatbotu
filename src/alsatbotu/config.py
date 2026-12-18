@@ -71,6 +71,8 @@ class LightGBMParams(BaseModel):
     learning_rate: float = 0.03
     num_leaves: int = 31
     max_depth: int = 6
+    min_child_samples: int = 40
+    reg_lambda: float = 1.0
     subsample: float = 0.8
     colsample_bytree: float = 0.8
 
@@ -79,6 +81,8 @@ class XGBoostParams(BaseModel):
     n_estimators: int = 300
     learning_rate: float = 0.03
     max_depth: int = 6
+    min_child_weight: float = 5.0
+    reg_lambda: float = 1.0
     subsample: float = 0.8
     colsample_bytree: float = 0.8
 

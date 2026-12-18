@@ -49,7 +49,7 @@ def load_market_data(symbol: str, timeframe: str, limit: int, source: str, use_e
 
     work_df = raw_df
     ext_sources: list[str] = []
-    if use_external:
+    if use_external and actual_source != "synthetic":
         work_df, report = enrich_with_external_sources(
             base_df=raw_df,
             symbol=symbol,

@@ -24,6 +24,7 @@ from alsatbotu.config import load_settings
 from alsatbotu.data import enrich_with_external_sources, fetch_binance_vision_monthly, fetch_ohlcv
 from alsatbotu.features import add_technical_features, prepare_datasets
 from alsatbotu.models import export_artifact_zip, train_and_evaluate
+from alsatbotu.models.trainer import predict_proba_with_context
 
 TRANSFORMER_PRESETS = {
     "small": {"d_model": 64, "nhead": 4, "num_layers": 2, "dim_feedforward": 256, "epochs": 10, "batch_size": 64},
@@ -76,7 +77,7 @@ def main() -> None:
     )
     parser.add_argument("--timeframe", default="4h")
     parser.add_argument("--model", choices=["ensemble", "transformer", "lightgbm", "xgboost", "lstm"], default="ensemble")
-    parser.add_argument("--preset", choices=["small", "medium", "large"], default="medium")
+    parser.add_argument("--preset", choices=["small", "medium", "large"], default="small")
     parser.add_argument("--months", type=int, default=36, help="Months of historical data to pull (default: 36 = 3 years)")
     parser.add_argument("--train-ratio", type=float, default=0.78, help="Chronological train split ratio (default: 0.78)")
     parser.add_argument("--val-ratio", type=float, default=0.16, help="Chronological validation split ratio (default: 0.16)")
@@ -105,8 +106,8 @@ def main() -> None:
     settings.labeling.val_ratio = args.val_ratio / ratio_sum
     settings.labeling.test_ratio = args.test_ratio / ratio_sum
     settings.risk.use_atr_sl_tp = True
-    settings.risk.sl_atr_mult = settings.labeling.tb_sl_atr_mult
-    settings.risk.tp_atr_mult = settings.labeling.tb_tp_atr_mult
+    settings.risk.sl_atr_mult = 1.60
+    settings.risk.tp_atr_mult = 2.80
     settings.risk.trend_filter_ema200 = True
 
     if args.model in ("transformer", "ensemble"):
@@ -139,8 +140,8 @@ def main() -> None:
                     include_funding=True,
                     include_fear_greed=True,
                     include_macro=True,
-                    include_news=True,
-                    use_finbert=args.use_finbert,
+                    include_news=False,
+                    use_finbert=False,
                     cross_symbols=["ETH/USDT", "SOL/USDT", "BNB/USDT", "XRP/USDT"],
                 )
                 ext_used = sorted(set(ext_used) | set(rep.sources_used))
@@ -165,8 +166,22 @@ def main() -> None:
             panel_frames.append(ldf)
             print(f"Prepared panel asset {sym}: {len(ldf):,} labeled rows")
 
-        # Align exact common feature columns across all panel assets
-        common_feats = sorted(set.intersection(*(set(get_feature_columns(f)) for f in panel_frames)))
+        # Align common stationary features across panel assets, excluding weekday memorization features (`feat_dow_*`)
+        panel_exclude = {"feat_dow_sin", "feat_dow_cos"}
+        common_feats = sorted(
+            set.intersection(*(set(get_feature_columns(f)) for f in panel_frames)) - panel_exclude
+        )
+        # Regularize GBMs on correlated multi-asset panels so trees learn asset technicals instead of memorizing dates
+        n_assets = max(1, len(panel_symbols))
+        settings.model.lightgbm.max_depth = 4
+        settings.model.lightgbm.num_leaves = 15
+        settings.model.lightgbm.colsample_bytree = 0.55
+        settings.model.lightgbm.min_child_samples = max(60, n_assets * 15)
+        settings.model.lightgbm.reg_lambda = 2.0
+        settings.model.xgboost.max_depth = 4
+        settings.model.xgboost.colsample_bytree = 0.55
+        settings.model.xgboost.min_child_weight = float(max(10, n_assets * 3))
+        settings.model.xgboost.reg_lambda = 2.0
         all_panel = pd.concat(panel_frames, ignore_index=True)
         all_panel = (
             all_panel.replace([np.inf, -np.inf], np.nan)
@@ -208,6 +223,12 @@ def main() -> None:
         if len(df_test_primary) < 50:
             df_test_primary = df_test_all
 
+        # Prune zero-variance training columns before scaling
+        tr_stds = np.std(df_train[common_feats].to_numpy(dtype=np.float64), axis=0)
+        active_common = [c for c, s in zip(common_feats, tr_stds) if np.isfinite(s) and s > 1e-10]
+        if active_common:
+            common_feats = active_common
+
         scaler = StandardScaler()
         X_train = scaler.fit_transform(df_train[common_feats].to_numpy(dtype=np.float32))
         X_val = scaler.transform(df_val_eval[common_feats].to_numpy(dtype=np.float32))
@@ -242,8 +263,8 @@ def main() -> None:
                 include_funding=True,
                 include_fear_greed=True,
                 include_macro=True,
-                include_news=True,
-                use_finbert=args.use_finbert,
+                include_news=False,
+                use_finbert=False,
                 cross_symbols=["ETH/USDT", "SOL/USDT", "BNB/USDT", "XRP/USDT"],
             )
             ext_used = report.sources_used
@@ -266,7 +287,15 @@ def main() -> None:
     tf_periods = {"15m": 35040, "1h": 8760, "4h": 2190, "1d": 365}
     periods_per_year = tf_periods.get(args.timeframe, 2190)
 
-    val_probs = training.model.predict_proba(splits.X_val)
+    train_groups = splits.df_train["asset_symbol"].to_numpy() if "asset_symbol" in splits.df_train.columns else None
+    val_groups = splits.df_val["asset_symbol"].to_numpy() if "asset_symbol" in splits.df_val.columns else None
+    val_probs = predict_proba_with_context(
+        training.model,
+        splits.X_val,
+        X_context=splits.X_train,
+        eval_groups=val_groups,
+        context_groups=train_groups,
+    )
     # If multi-asset validation panel, calibrate backtest strictly on primary symbol's contiguous slice
     if "asset_symbol" in splits.df_val.columns:
         prim_mask = (splits.df_val["asset_symbol"] == args.symbol).to_numpy()

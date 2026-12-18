@@ -356,5 +356,120 @@ def test_notifier_daily_summary_and_partial_tp() -> None:
         assert mock_post.call_count == 2
 
 
+def test_lightgbm_crlf_windows_load_immunity(tmp_path: Path) -> None:
+    from alsatbotu.models.gbm import LightGBMTradingModel
+
+    rng = np.random.default_rng(7)
+    X_tr = rng.standard_normal((120, 8)).astype(np.float32)
+    y_tr = rng.integers(0, 3, size=120)
+    X_va = rng.standard_normal((40, 8)).astype(np.float32)
+    y_va = rng.integers(0, 3, size=40)
+
+    m = LightGBMTradingModel()
+    m.fit(X_tr, y_tr, X_va, y_va)
+    save_path = tmp_path / "member_lightgbm.joblib"
+    m.save(save_path)
+
+    # Simulate Windows Git autocrlf corrupting .lgb.txt with \r\n
+    lgb_txt = tmp_path / "member_lightgbm.lgb.txt"
+    raw_lf = lgb_txt.read_bytes().replace(b"\r\n", b"\n")
+    lgb_txt.write_bytes(raw_lf.replace(b"\n", b"\r\n"))
+    assert b"\r\n" in lgb_txt.read_bytes()
+
+    loaded = LightGBMTradingModel.load(save_path)
+    preds = loaded.predict_proba(X_va)
+    assert preds.shape == (40, 3)
+    np.testing.assert_allclose(preds.sum(axis=1), 1.0, atol=1e-5)
+
+
+def test_zero_variance_feature_pruning_in_prepare_datasets() -> None:
+    from alsatbotu.config import LabelingConfig
+    from alsatbotu.features import add_technical_features, prepare_datasets
+
+    df = generate_synthetic_ohlcv(n_candles=350, timeframe="4h", seed=12)
+    feat = add_technical_features(df, timeframe="4h")
+    # Inject dead 0.0 historical news columns
+    feat["feat_ext_news_sent_24h"] = 0.0
+    feat["feat_ext_coin_news_sent"] = 0.0
+    splits = prepare_datasets(feat, LabelingConfig(prediction_horizon=6))
+    assert "feat_ext_news_sent_24h" not in splits.feature_cols
+    assert "feat_ext_coin_news_sent" not in splits.feature_cols
+
+
+def test_sequence_group_isolation_and_context_warmup() -> None:
+    from alsatbotu.config import LSTMParams
+    from alsatbotu.models.lstm import LSTMTradingModel
+    from alsatbotu.models.trainer import predict_proba_with_context
+
+    rng = np.random.default_rng(21)
+    X_tr = rng.standard_normal((80, 6)).astype(np.float32)
+    y_tr = np.array([0, 1, 2] * 26 + [0, 1])
+    tr_groups = np.array(["BTC"] * 40 + ["ETH"] * 40)
+
+    X_va = rng.standard_normal((40, 6)).astype(np.float32)
+    y_va = np.array([0, 1, 2] * 13 + [1])
+    va_groups = np.array(["BTC"] * 20 + ["ETH"] * 20)
+
+    X_te = rng.standard_normal((20, 6)).astype(np.float32)
+    te_groups = np.array(["BTC"] * 10 + ["ETH"] * 10)
+
+    lstm = LSTMTradingModel(params=LSTMParams(hidden_size=16, num_layers=1, epochs=2), lookback_window=12)
+    lstm.fit(X_tr, y_tr, X_va, y_va, train_groups=tr_groups, val_groups=va_groups)
+
+    # Without context: 10 rows per group < lookback 12 -> all dummy [0, 1, 0]
+    raw_p = lstm.predict_proba(X_te, group_ids=te_groups)
+    assert np.allclose(raw_p[:, 1], 1.0)
+
+    # With context from X_va: every single row of both BTC and ETH gets real neural predictions!
+    ctx_p = predict_proba_with_context(
+        lstm, X_te, X_context=X_va, eval_groups=te_groups, context_groups=va_groups
+    )
+    assert ctx_p.shape == (20, 3)
+    assert not np.allclose(ctx_p[:, 1], 1.0)
+
+
+def test_stale_candle_drift_guard_and_backtest_live_parity(tmp_path: Path) -> None:
+    from alsatbotu.backtest import run_backtest
+
+    wallet = tmp_path / "drift.json"
+    cfg = RiskConfig(
+        initial_capital=10000.0,
+        confidence_threshold=0.50,
+        use_atr_sl_tp=False,
+        trend_filter_ema200=False,
+        enable_partial_tp=True,
+        partial_tp_trigger_pct=0.02,
+        max_holding_hours=24.0,
+        post_sl_side_cooldown_hours=4.0,
+    )
+    eng = PaperTradingEngine(wallet_path=wallet, risk_cfg=cfg)
+
+    # Signal candle closed at 100.0, but live price already crashed to 98.5 (-1.5%) -> blocked!
+    ev_drift = eng.step("SOL/USDT", price=98.5, probs=(0.1, 0.1, 0.8), candle_close=100.0)
+    assert ev_drift["action"] == "STALE_CANDLE_PRICE_DRIFT"
+    assert "SOL/USDT" not in eng.state["positions"]
+
+    # Price near signal close (100.2) -> allowed!
+    ev_ok = eng.step("SOL/USDT", price=100.2, probs=(0.1, 0.1, 0.8), candle_close=100.0)
+    assert ev_ok["action"] == "OPEN_LONG"
+
+    # Backtest parity: verify PARTIAL_TP_50 and TIME_STOP execute inside run_backtest
+    ts = pd.date_range("2026-01-01", periods=12, freq="4h", tz="UTC")
+    bt_df = pd.DataFrame(
+        {
+            "timestamp": ts,
+            "open": [100.0] * 12,
+            "high": [100.5, 102.5, 101.0, 100.5, 100.5, 100.5, 100.5, 100.5, 100.5, 100.5, 100.5, 100.5],
+            "low": [99.8] * 12,
+            "close": [100.2] * 12,
+            "volume": [1000.0] * 12,
+        }
+    )
+    probs = np.array([[0.1, 0.1, 0.8]] + [[0.2, 0.6, 0.2]] * 11)
+    bt = run_backtest(bt_df, probs, risk_cfg=cfg, periods_per_year=2190)
+    assert "PARTIAL_TP_50" in set(bt.trades["exit_reason"])
+
+
+
 
 

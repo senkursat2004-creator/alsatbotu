@@ -8,7 +8,7 @@ data:
   models_dir: artifacts/models
   reports_dir: artifacts/reports
   external:
-    enabled: true              # true yapıldığında Futures Funding + Fear&Greed + Makro + Cross-Crypto çeker
+    enabled: false             # Saf kripto-teknik & rejim v6 modeli (makro rejim ayrışması gürültüsünü önler)
     include_funding: true
     include_fear_greed: true
     include_macro: true
@@ -75,15 +75,18 @@ risk:
   initial_capital: 10000.0
   commission_rate: 0.001     # %0.1 (binde 1) Binance spot taker/maker komisyonu
   slippage_rate: 0.0005      # %0.05 tahmini piyasa kayması
-  stop_loss_pct: 0.02        # %2 zarar durdur
-  take_profit_pct: 0.04      # %4 kâr al (1:2 Risk/Ödül)
+  stop_loss_pct: 0.02        # %2 yedek zarar durdur (ATR yokken)
+  take_profit_pct: 0.04      # %4 yedek kâr al (1:2 Risk/Ödül)
+  use_atr_sl_tp: true        # ATR dinamik SL/TP (altcoin normal oynaklığında erken stop olmayı önler)
+  sl_atr_mult: 1.60          # 1.60 x 4h ATR Stop-Loss
+  tp_atr_mult: 2.80          # 2.80 x 4h ATR Take-Profit (1 : 1.75 pozitif Risk/Ödül asimetrisi)
   risk_per_trade_pct: 0.015  # İşlem başına maksimum kasa riski %1.5
-  confidence_threshold: 0.42 # Modelin kalibre olasılık eşiği (metadata.json: 0.42)
-  trend_filter_ema200: true  # EMA200 trend filtresi (düşüş trendinde LONG açmayı engeller)
+  confidence_threshold: 0.46 # v6 modelin kalibre olasılık eşiği (metadata.json: 0.46)
+  trend_filter_ema200: true  # EMA200 trend filtresi (düşüş trendinde LONG, yükselişte SHORT engeller)
   allow_short: true
   max_open_positions: 5
   max_same_side_positions: 2 # Aynı yönde en fazla 2 pozisyon (korelasyon riskini sınırlar)
   post_sl_side_cooldown_hours: 2.0 # Stop-Loss sonrası aynı yönde 2 saat yeni işlem açma
   enable_partial_tp: true
-  partial_tp_trigger_pct: 0.02
+  partial_tp_trigger_pct: 0.025
   max_holding_hours: 72.0

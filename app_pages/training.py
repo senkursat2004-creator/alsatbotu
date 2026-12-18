@@ -17,7 +17,7 @@ from alsatbotu.models import (
     load_trained_artifact,
     train_and_evaluate,
 )
-from alsatbotu.models.trainer import compute_classification_metrics
+from alsatbotu.models.trainer import compute_classification_metrics, predict_proba_with_context
 from sklearn.metrics import confusion_matrix
 
 
@@ -77,13 +77,23 @@ if saved_model_dirs:
                 splits = prepare_datasets(featured_df, eval_label_cfg)
                 req_cols = meta["feature_cols"]
                 eval_df = splits.df_test.copy()
-                for col in req_cols:
+                val_df = splits.df_val.copy()
+                scaler_means = getattr(scaler, "mean_", None)
+                for idx, col in enumerate(req_cols):
+                    neutral_val = float(scaler_means[idx]) if (scaler_means is not None and idx < len(scaler_means)) else 0.0
                     if col not in eval_df.columns:
-                        eval_df[col] = 0.0
+                        eval_df[col] = neutral_val
+                    if col not in val_df.columns:
+                        val_df[col] = neutral_val
+                X_val_scaled = scaler.transform(val_df[req_cols].to_numpy(dtype=np.float32))
                 X_test_scaled = scaler.transform(eval_df[req_cols].to_numpy(dtype=np.float32))
-                test_probs = model.predict_proba(X_test_scaled)
+                test_probs = predict_proba_with_context(model, X_test_scaled, X_context=X_val_scaled)
                 test_metrics = compute_classification_metrics(splits.y_test, test_probs)
                 cm = confusion_matrix(splits.y_test, np.argmax(test_probs, axis=1), labels=[0, 1, 2]).tolist()
+                if "calibrated_confidence_threshold" in meta:
+                    settings.risk.confidence_threshold = float(meta["calibrated_confidence_threshold"])
+                if "calibrated_trend_filter_ema200" in meta:
+                    settings.risk.trend_filter_ema200 = bool(meta["calibrated_trend_filter_ema200"])
                 st.session_state.training_result = TrainingResult(
                     model_type=meta["model_type"],
                     symbol=meta.get("symbol", settings.data.symbol),
@@ -133,20 +143,31 @@ with st.container(border=True):
                 splits = prepare_datasets(featured_df, eval_label_cfg)
                 req_cols = meta["feature_cols"]
                 eval_df = splits.df_test.copy()
+                val_df = splits.df_val.copy()
+                scaler_means = getattr(scaler, "mean_", None)
                 missing = [c for c in req_cols if c not in eval_df.columns]
+                for idx, col in enumerate(req_cols):
+                    neutral_val = float(scaler_means[idx]) if (scaler_means is not None and idx < len(scaler_means)) else 0.0
+                    if col not in eval_df.columns:
+                        eval_df[col] = neutral_val
+                    if col not in val_df.columns:
+                        val_df[col] = neutral_val
                 if missing:
-                    for col in missing:
-                        eval_df[col] = 0.0
                     st.warning(
-                        f"{len(missing)} dış özellik sütunu canlı veride bulunamadığı için nötr (0.0) ile dolduruldu "
+                        f"{len(missing)} dış özellik sütunu canlı veride bulunamadığı için eğitim ortalaması ile dolduruldu "
                         f"(tam doğruluk için sol menüden **Çoklu dış veri** açıkken **Veriyi yenile** yapın).",
                         title="Bazı dış özellikler nötr dolduruldu",
                     )
 
+                X_val_scaled = scaler.transform(val_df[req_cols].to_numpy(dtype=np.float32))
                 X_test_scaled = scaler.transform(eval_df[req_cols].to_numpy(dtype=np.float32))
-                test_probs = model.predict_proba(X_test_scaled)
+                test_probs = predict_proba_with_context(model, X_test_scaled, X_context=X_val_scaled)
                 test_metrics = compute_classification_metrics(splits.y_test, test_probs)
                 cm = confusion_matrix(splits.y_test, np.argmax(test_probs, axis=1), labels=[0, 1, 2]).tolist()
+                if "calibrated_confidence_threshold" in meta:
+                    settings.risk.confidence_threshold = float(meta["calibrated_confidence_threshold"])
+                if "calibrated_trend_filter_ema200" in meta:
+                    settings.risk.trend_filter_ema200 = bool(meta["calibrated_trend_filter_ema200"])
                 st.session_state.training_result = TrainingResult(
                     model_type=meta["model_type"],
                     symbol=meta.get("symbol", settings.data.symbol),

@@ -10,6 +10,7 @@ from typing import Any
 
 import joblib
 import numpy as np
+import pandas as pd
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
 
 from alsatbotu.config import Settings
@@ -60,6 +61,45 @@ def compute_classification_metrics(y_true: np.ndarray, probs: np.ndarray) -> dic
     }
 
 
+def predict_proba_with_context(
+    model: BaseTradingModel,
+    X_eval: np.ndarray,
+    X_context: np.ndarray | None = None,
+    eval_groups: np.ndarray | None = None,
+    context_groups: np.ndarray | None = None,
+) -> np.ndarray:
+    """Predict probabilities on `X_eval`, prepending per-asset `lookback - 1` warmup context from `X_context`
+    so sequence models (LSTM/Transformer/Ensemble) never output dummy `[0, 1, 0]` HOLD pads at split boundaries."""
+    if len(X_eval) == 0:
+        return np.empty((0, 3), dtype=np.float64)
+    is_seq = getattr(model, "model_type", "") in ("lstm", "transformer", "ensemble")
+    lb = int(getattr(model, "lookback_window", 1)) if is_seq else 1
+    if not is_seq or lb <= 1:
+        return model.predict_proba(X_eval)
+
+    if eval_groups is None:
+        if X_context is not None and len(X_context) > 0:
+            tail = X_context[-(lb - 1) :]
+            ctx = np.vstack([tail, X_eval])
+            return model.predict_proba(ctx)[len(tail) :]
+        return model.predict_proba(X_eval)
+
+    out = np.zeros((len(X_eval), 3), dtype=np.float64)
+    for gid in pd.unique(eval_groups):
+        e_idx = np.flatnonzero(eval_groups == gid)
+        Xe = X_eval[e_idx]
+        Xc = np.empty((0, X_eval.shape[1]), dtype=X_eval.dtype)
+        if X_context is not None and context_groups is not None and len(X_context) > 0:
+            c_idx = np.flatnonzero(context_groups == gid)
+            if len(c_idx) > 0:
+                Xc = X_context[c_idx][-(lb - 1) :]
+        if len(Xc) > 0:
+            out[e_idx] = model.predict_proba(np.vstack([Xc, Xe]))[len(Xc) :]
+        else:
+            out[e_idx] = model.predict_proba(Xe)
+    return out
+
+
 def train_and_evaluate(
     splits: DatasetSplits,
     settings: Settings,
@@ -82,19 +122,23 @@ def train_and_evaluate(
     else:
         history = model.fit(splits.X_train, splits.y_train, splits.X_val, splits.y_val)
 
-    # Provide preceding split tail as sequence context so val/test don't waste the first `lookback - 1` bars
-    lb = int(getattr(model, "lookback_window", settings.model.lookback_window))
-    if chosen_type in ("lstm", "transformer", "ensemble") and lb > 1 and len(splits.X_train) >= lb - 1 and train_groups is None:
-        val_ctx = np.vstack([splits.X_train[-(lb - 1) :], splits.X_val])
-        val_probs = model.predict_proba(val_ctx)[lb - 1 :]
-        if len(splits.X_val) >= lb - 1:
-            test_ctx = np.vstack([splits.X_val[-(lb - 1) :], splits.X_test])
-            test_probs = model.predict_proba(test_ctx)[lb - 1 :]
-        else:
-            test_probs = model.predict_proba(splits.X_test)
-    else:
-        val_probs = model.predict_proba(splits.X_val)
-        test_probs = model.predict_proba(splits.X_test)
+    # Provide preceding split tail (grouped per asset when applicable) as sequence context
+    # so val/test never waste their first `lookback - 1` bars on dummy HOLD padding!
+    test_groups = splits.df_test["asset_symbol"].to_numpy() if "asset_symbol" in splits.df_test.columns else None
+    val_probs = predict_proba_with_context(
+        model,
+        splits.X_val,
+        X_context=splits.X_train,
+        eval_groups=val_groups,
+        context_groups=train_groups,
+    )
+    test_probs = predict_proba_with_context(
+        model,
+        splits.X_test,
+        X_context=splits.X_val,
+        eval_groups=test_groups,
+        context_groups=val_groups,
+    )
 
     val_metrics = compute_classification_metrics(splits.y_val, val_probs)
     test_metrics = compute_classification_metrics(splits.y_test, test_probs)

@@ -7,8 +7,6 @@
     "feat_bb_pct_b",
     "feat_bb_width",
     "feat_body_ratio",
-    "feat_dow_cos",
-    "feat_dow_sin",
     "feat_ema_21_50_ratio",
     "feat_ema_50_200_ratio",
     "feat_ema_9_21_ratio",
@@ -16,45 +14,6 @@
     "feat_ema_dist_21",
     "feat_ema_dist_50",
     "feat_ema_dist_9",
-    "feat_ext_altcoin_breadth_24h",
-    "feat_ext_bnb_log_ret_1",
-    "feat_ext_bnb_log_ret_24",
-    "feat_ext_coin_news_sent",
-    "feat_ext_coin_ret1d",
-    "feat_ext_coin_ret5d",
-    "feat_ext_dxy_ret1d",
-    "feat_ext_dxy_ret5d",
-    "feat_ext_eth_log_ret_1",
-    "feat_ext_eth_log_ret_24",
-    "feat_ext_fear_greed",
-    "feat_ext_fear_greed_chg7d",
-    "feat_ext_funding_bps",
-    "feat_ext_funding_ma168",
-    "feat_ext_funding_ma24",
-    "feat_ext_gold_ret1d",
-    "feat_ext_gold_ret5d",
-    "feat_ext_mstr_ret1d",
-    "feat_ext_mstr_ret5d",
-    "feat_ext_nasdaq_ret1d",
-    "feat_ext_nasdaq_ret5d",
-    "feat_ext_news_sent_24h",
-    "feat_ext_news_sent_4h",
-    "feat_ext_news_shock",
-    "feat_ext_news_volume_4h",
-    "feat_ext_oil_ret1d",
-    "feat_ext_oil_ret5d",
-    "feat_ext_rel_bnb_24h",
-    "feat_ext_rel_eth_24h",
-    "feat_ext_rel_sol_24h",
-    "feat_ext_rel_xrp_24h",
-    "feat_ext_sol_log_ret_1",
-    "feat_ext_sol_log_ret_24",
-    "feat_ext_sp500_ret1d",
-    "feat_ext_sp500_ret5d",
-    "feat_ext_us10y_chg5d",
-    "feat_ext_vix_norm",
-    "feat_ext_xrp_log_ret_1",
-    "feat_ext_xrp_log_ret_24",
     "feat_hl_range_pct",
     "feat_hour_cos",
     "feat_hour_sin",
@@ -84,64 +43,69 @@
     "feat_volume_ratio"
   ],
   "val_metrics": {
-    "accuracy": 0.3679694947569113,
-    "macro_f1": 0.36705502164183335,
-    "weighted_f1": 0.3670195675080292,
-    "macro_precision": 0.3801644544149676,
-    "macro_recall": 0.36491362805578526
+    "accuracy": 0.39428026692087703,
+    "macro_f1": 0.3929919033633052,
+    "weighted_f1": 0.39278801272226527,
+    "macro_precision": 0.3988237928860135,
+    "macro_recall": 0.392935742949269
   },
   "test_metrics": {
-    "accuracy": 0.36180904522613067,
-    "macro_f1": 0.3634697705473961,
-    "weighted_f1": 0.3727546983966066,
-    "macro_precision": 0.4006939533239038,
-    "macro_recall": 0.3850421588769046
+    "accuracy": 0.46984924623115576,
+    "macro_f1": 0.4530198112046447,
+    "weighted_f1": 0.4867231009138055,
+    "macro_precision": 0.4694212464301289,
+    "macro_recall": 0.45406338536448737
   },
   "confusion_matrix": [
     [
-      58,
-      39,
-      95
+      99,
+      23,
+      72
     ],
     [
-      21,
-      43,
-      54
+      27,
+      54,
+      35
     ],
     [
+      28,
       26,
-      19,
-      43
+      34
     ]
   ],
   "history_summary": {
     "weights": {
-      "lightgbm": 0.3879,
-      "xgboost": 0.4026,
-      "transformer": 0.2095
+      "lightgbm": 0.3149,
+      "xgboost": 0.3221,
+      "transformer": 0.363
     },
     "member_val_f1": {
-      "lightgbm": 0.3926,
-      "xgboost": 0.3961,
-      "transformer": 0.3368
+      "lightgbm": 0.365,
+      "xgboost": 0.3665,
+      "transformer": 0.375
+    },
+    "member_val_logloss": {
+      "lightgbm": 1.0851,
+      "xgboost": 1.0849,
+      "transformer": 1.1042
     },
     "member_histories": {
       "lightgbm": {
-        "best_iteration": 21
+        "best_iteration": 67
       },
       "xgboost": {
-        "best_iteration": 41
+        "best_iteration": 74
       },
       "transformer": {
         "device": "cuda",
         "amp_enabled": true,
-        "parameters": 4892932,
+        "parameters": 111364,
         "lookback_window": 60,
-        "best_val_loss": 1.3440132190723613
+        "best_val_loss": 1.1207271123414089
       }
     }
   },
-  "trained_at_utc": "2026-12-17T19:23:29.388901+00:00",
+  "trained_at_utc": "2026-12-18T08:45:21.915873+00:00",
   "labeling": {
     "method": "triple_barrier",
     "prediction_horizon": 12,
@@ -154,6 +118,6 @@
     "val_ratio": 0.16,
     "test_ratio": 0.06
   },
-  "calibrated_confidence_threshold": 0.42,
+  "calibrated_confidence_threshold": 0.46,
   "calibrated_trend_filter_ema200": true
 }

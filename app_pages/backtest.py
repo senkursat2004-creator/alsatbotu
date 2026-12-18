@@ -72,7 +72,7 @@ else:
         with c8:
             allow_short = st.toggle("Short işlemlere izin ver", value=settings.risk.allow_short, key="bt_short")
 
-        c9, c10, c11, c12 = st.columns(4, vertical_alignment="bottom")
+        c9, c10, c11, c12, c13 = st.columns(5, vertical_alignment="bottom")
         with c9:
             use_atr_sl_tp = st.toggle(
                 "ATR dinamik SL/TP",
@@ -87,11 +87,17 @@ else:
             )
         with c11:
             trailing_stop = st.toggle(
-                "Trailing Stop (iz süren + başabaş)",
+                "Trailing stop",
                 value=settings.risk.enable_trailing_stop,
                 key="bt_trailing_stop",
             )
         with c12:
+            partial_tp = st.toggle(
+                "Kısmi kâr al (%50)",
+                value=settings.risk.enable_partial_tp,
+                key="bt_partial_tp",
+            )
+        with c13:
             daily_max_loss = st.slider(
                 "Günlük zarar kilidi (%)",
                 min_value=1.0,
@@ -109,19 +115,23 @@ else:
         )
 
     if run_bt or st.session_state.backtest_result is None:
-        risk_cfg = RiskConfig(
-            initial_capital=float(initial_capital),
-            commission_rate=float(commission_pct) / 100.0,
-            slippage_rate=float(slippage_pct) / 100.0,
-            stop_loss_pct=float(sl_pct) / 100.0,
-            take_profit_pct=float(tp_pct) / 100.0,
-            use_atr_sl_tp=bool(use_atr_sl_tp),
-            trend_filter_ema200=bool(trend_filter),
-            enable_trailing_stop=bool(trailing_stop),
-            daily_max_loss_pct=float(daily_max_loss) / 100.0,
-            risk_per_trade_pct=float(risk_pct) / 100.0,
-            confidence_threshold=float(confidence),
-            allow_short=bool(allow_short),
+        # Use model_copy(update=...) so non-form RiskConfig fields (sl_atr_mult, max_open_positions, cooldowns) are never wiped!
+        risk_cfg = settings.risk.model_copy(
+            update={
+                "initial_capital": float(initial_capital),
+                "commission_rate": float(commission_pct) / 100.0,
+                "slippage_rate": float(slippage_pct) / 100.0,
+                "stop_loss_pct": float(sl_pct) / 100.0,
+                "take_profit_pct": float(tp_pct) / 100.0,
+                "use_atr_sl_tp": bool(use_atr_sl_tp),
+                "trend_filter_ema200": bool(trend_filter),
+                "enable_trailing_stop": bool(trailing_stop),
+                "enable_partial_tp": bool(partial_tp),
+                "daily_max_loss_pct": float(daily_max_loss) / 100.0,
+                "risk_per_trade_pct": float(risk_pct) / 100.0,
+                "confidence_threshold": float(confidence),
+                "allow_short": bool(allow_short),
+            }
         )
         settings.risk = risk_cfg
         tf_periods = {"1m": 525600, "5m": 105120, "15m": 35040, "30m": 17520, "1h": 8760, "4h": 2190, "1d": 365}

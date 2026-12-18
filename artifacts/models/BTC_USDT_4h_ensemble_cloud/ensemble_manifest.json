@@ -5,9 +5,9 @@
     "transformer"
   ],
   "weights": {
-    "lightgbm": 0.3879,
-    "xgboost": 0.4026,
-    "transformer": 0.2095
+    "lightgbm": 0.3149,
+    "xgboost": 0.3221,
+    "transformer": 0.363
   },
   "model_cfg": {
     "default_type": "lightgbm",
@@ -16,17 +16,21 @@
     "lightgbm": {
       "n_estimators": 300,
       "learning_rate": 0.03,
-      "num_leaves": 31,
-      "max_depth": 6,
+      "num_leaves": 15,
+      "max_depth": 4,
+      "min_child_samples": 75,
+      "reg_lambda": 2.0,
       "subsample": 0.8,
-      "colsample_bytree": 0.8
+      "colsample_bytree": 0.55
     },
     "xgboost": {
       "n_estimators": 300,
       "learning_rate": 0.03,
-      "max_depth": 6,
+      "max_depth": 4,
+      "min_child_weight": 15.0,
+      "reg_lambda": 2.0,
       "subsample": 0.8,
-      "colsample_bytree": 0.8
+      "colsample_bytree": 0.55
     },
     "lstm": {
       "hidden_size": 64,
@@ -37,13 +41,13 @@
       "learning_rate": 0.001
     },
     "transformer": {
-      "d_model": 256,
-      "nhead": 8,
-      "num_layers": 6,
-      "dim_feedforward": 1024,
+      "d_model": 64,
+      "nhead": 4,
+      "num_layers": 2,
+      "dim_feedforward": 256,
       "dropout": 0.15,
-      "epochs": 40,
-      "batch_size": 128,
+      "epochs": 10,
+      "batch_size": 64,
       "learning_rate": 0.0005,
       "use_amp": true
     }

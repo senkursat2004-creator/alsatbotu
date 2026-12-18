@@ -2,9 +2,11 @@
   "params": {
     "n_estimators": 300,
     "learning_rate": 0.03,
-    "max_depth": 6,
+    "max_depth": 4,
+    "min_child_weight": 15.0,
+    "reg_lambda": 2.0,
     "subsample": 0.8,
-    "colsample_bytree": 0.8
+    "colsample_bytree": 0.55
   },
   "random_state": 42,
   "xgb_model_file": "member_xgboost.xgb.json",

@@ -165,6 +165,13 @@ def prepare_datasets(
     df_val = clean.iloc[train_end : val_end - purge].reset_index(drop=True)
     df_test = clean.iloc[val_end:].reset_index(drop=True)
 
+    # Prune zero-variance training columns (e.g. 24h-only RSS news over multi-year history)
+    # so dead features never enter StandardScaler with scale=1.0 and cause live train-serve skew.
+    train_stds = np.std(df_train[feature_cols].to_numpy(dtype=np.float64), axis=0)
+    active_cols = [c for c, s in zip(feature_cols, train_stds) if np.isfinite(s) and s > 1e-10]
+    if active_cols:
+        feature_cols = active_cols
+
     # CRITICAL: Fit scaler strictly on training data to prevent data leakage!
     scaler = StandardScaler()
     X_train = scaler.fit_transform(df_train[feature_cols].to_numpy(dtype=np.float32))

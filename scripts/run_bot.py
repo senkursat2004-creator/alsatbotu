@@ -99,13 +99,16 @@ def _find_best_model_dir(models_dir: Path, explicit: str | None) -> Path:
             return p
         raise FileNotFoundError(f"Model metadata not found at {p}")
 
-    preferred = models_dir / "BTC_USDT_4h_ensemble_cloud"
-    if (preferred / "metadata.json").exists():
-        return preferred
+    def _model_sort_key(meta_path: Path) -> tuple[str, float]:
+        try:
+            trained_at = str(json.loads(meta_path.read_text(encoding="utf-8")).get("trained_at_utc", ""))
+        except Exception:
+            trained_at = ""
+        return (trained_at, meta_path.stat().st_mtime)
 
     candidates = sorted(
         models_dir.glob("*/metadata.json"),
-        key=lambda x: x.stat().st_mtime,
+        key=_model_sort_key,
         reverse=True,
     )
     if not candidates:
@@ -187,7 +190,8 @@ def _evaluate_symbol(
     trend_ema_period: int = 50,
 ) -> dict:
     bpd = {"1m": 1440, "5m": 288, "15m": 96, "30m": 48, "1h": 24, "4h": 6, "1d": 1}.get(timeframe, 24)
-    min_limit = min(1000, max(400, bpd * 7 + 250))
+    # Fetch >= 750 candles so EMA-200 has ~690 bars of warmup before the 60-bar sequence window (<0.1% drift)
+    min_limit = min(1000, max(750, bpd * 7 + 350))
     raw_df, data_source = fetch_ohlcv(
         symbol=symbol,
         timeframe=timeframe,
@@ -203,9 +207,12 @@ def _evaluate_symbol(
     live_price = float(raw_df.iloc[-1]["close"])
     closed_df = raw_df.iloc[:-1].reset_index(drop=True) if len(raw_df) > 100 else raw_df
 
+    req_cols: list[str] = meta["feature_cols"]
+    needs_ext = any(c.startswith("feat_ext_") for c in req_cols)
+    needs_news = any("news" in c for c in req_cols)
     work_df = closed_df
     ext_sources: list[str] = []
-    if use_external:
+    if use_external and needs_ext:
         work_df, report = enrich_with_external_sources(
             base_df=closed_df,
             symbol=symbol,
@@ -213,17 +220,20 @@ def _evaluate_symbol(
             include_funding=True,
             include_fear_greed=True,
             include_macro=True,
-            include_news=True,
+            include_news=needs_news,
             use_finbert=False,
             cross_symbols=["ETH/USDT", "SOL/USDT", "BNB/USDT", "XRP/USDT"],
         )
         ext_sources = report.sources_used
 
     featured_df = add_technical_features(work_df, settings.features, timeframe=timeframe)
-    req_cols: list[str] = meta["feature_cols"]
-    for col in req_cols:
+    scaler_means = getattr(scaler, "mean_", None)
+    for idx, col in enumerate(req_cols):
+        neutral_val = float(scaler_means[idx]) if (scaler_means is not None and idx < len(scaler_means)) else 0.0
         if col not in featured_df.columns:
-            featured_df[col] = 0.0
+            featured_df[col] = neutral_val
+        elif featured_df[col].isna().all():
+            featured_df[col] = neutral_val
 
     lookback = max(settings.model.lookback_window, 60)
     clean_feat = featured_df.dropna(subset=req_cols).tail(lookback + 5)
@@ -240,6 +250,7 @@ def _evaluate_symbol(
         "probs": (float(probs[0]), float(probs[1]), float(probs[2])),
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "candle_time": str(latest_closed["timestamp"]),
+        "candle_close": float(latest_closed["close"]),
         "atr": float(latest_closed["atr"]) if "atr" in latest_closed and np.isfinite(latest_closed["atr"]) else None,
         "ema_trend": float(latest_closed[ema_col]) if ema_col in latest_closed and np.isfinite(latest_closed[ema_col]) else None,
         "data_source": data_source,
@@ -308,6 +319,9 @@ def run_multi_symbol_tick(
         raise RuntimeError("No symbols could be evaluated in this tick.")
 
     events_emitted: list[dict] = []
+    mark_prices = {s: e["price"] for s, e in evals_by_sym.items()}
+    if notifier is not None and engine.state.get("last_cb_alert_day"):
+        notifier._last_cb_alert_day = str(engine.state["last_cb_alert_day"])
 
     # 2. First update ALL open positions (SL / TP / Trailing Stop / Opposite Signal)
     for sym in list(open_positions.keys()):
@@ -322,12 +336,17 @@ def run_multi_symbol_tick(
             atr=ev["atr"],
             ema_200=ev["ema_trend"],
             candle_time=ev["candle_time"],
+            candle_close=ev.get("candle_close"),
+            mark_prices=mark_prices,
         )
         event["data_source"] = ev["data_source"]
         event["external_sources"] = ev["external_sources"]
         events_emitted.append(event)
         if notifier is not None:
             notifier.notify_event(event, position=(engine.state.get("positions") or {}).get(sym))
+            if notifier._last_cb_alert_day and engine.state.get("last_cb_alert_day") != notifier._last_cb_alert_day:
+                engine.state["last_cb_alert_day"] = notifier._last_cb_alert_day
+                engine._save()
 
     # 3. Open new positions for top-confidence valid candidates while slots & free cash remain
     candidates.sort(key=lambda x: x[0], reverse=True)
@@ -346,12 +365,17 @@ def run_multi_symbol_tick(
             atr=ev["atr"],
             ema_200=ev["ema_trend"],
             candle_time=ev["candle_time"],
+            candle_close=ev.get("candle_close"),
+            mark_prices=mark_prices,
         )
         event["data_source"] = ev["data_source"]
         event["external_sources"] = ev["external_sources"]
         events_emitted.append(event)
         if notifier is not None:
             notifier.notify_event(event, position=(engine.state.get("positions") or {}).get(sym))
+            if notifier._last_cb_alert_day and engine.state.get("last_cb_alert_day") != notifier._last_cb_alert_day:
+                engine.state["last_cb_alert_day"] = notifier._last_cb_alert_day
+                engine._save()
 
     # 4. If no positions were open and no candidates fired, record the top-confidence observation
     if not events_emitted and fallback_ev is not None:
@@ -363,15 +387,17 @@ def run_multi_symbol_tick(
             atr=fallback_ev["atr"],
             ema_200=fallback_ev["ema_trend"],
             candle_time=fallback_ev["candle_time"],
+            candle_close=fallback_ev.get("candle_close"),
+            mark_prices=mark_prices,
         )
         event["data_source"] = fallback_ev["data_source"]
         event["external_sources"] = fallback_ev["external_sources"]
         events_emitted.append(event)
 
     # Return the most actionable event (OPEN/CLOSE/TRAIL first, otherwise last event) with full portfolio equity
-    mark_prices = {s: e["price"] for s, e in evals_by_sym.items()}
     port_eq = round(engine.portfolio_equity(mark_prices), 2)
-    actionable = [e for e in events_emitted if e.get("action") not in ("HOLD", "FILTERED_BY_EMA200", "SL_SIDE_COOLDOWN")]
+    non_actionable = ("HOLD", "FILTERED_BY_EMA200", "SL_SIDE_COOLDOWN", "STALE_CANDLE_PRICE_DRIFT", "MAX_SAME_SIDE_LIMIT")
+    actionable = [e for e in events_emitted if e.get("action") not in non_actionable]
     primary_event = actionable[-1] if actionable else events_emitted[-1]
     primary_event["equity"] = port_eq
     primary_event["open_positions_count"] = len(engine.state.get("positions") or {})
@@ -387,8 +413,8 @@ def main() -> None:
         help="Comma-separated symbols to scan",
     )
     parser.add_argument("--interval", type=int, default=300, help="Seconds between ticks (default: 300s = 5m)")
-    parser.add_argument("--confidence", type=float, default=0.42, help="Minimum signal confidence threshold")
-    parser.add_argument("--trend-ema", type=int, default=200, choices=[0, 21, 50, 200], help="Trend filter EMA period (0 disables)")
+    parser.add_argument("--confidence", type=float, default=None, help="Minimum signal confidence threshold (defaults to model's calibrated threshold)")
+    parser.add_argument("--trend-ema", type=int, default=None, choices=[0, 21, 50, 200], help="Trend filter EMA period (defaults to model's calibrated trend filter)")
     parser.add_argument("--daily-max-loss", type=float, default=0.03, help="Daily circuit breaker max loss (0.03 = 3%)")
     parser.add_argument("--max-positions", type=int, default=5, help="Max simultaneous open positions across symbols (default: 5)")
     parser.add_argument("--no-external", action="store_true", help="Disable external Futures/Macro/News enrichment")
@@ -409,6 +435,17 @@ def main() -> None:
     model, scaler, meta = load_trained_artifact(model_dir)
     timeframe = meta.get("timeframe", "4h")
 
+    eff_confidence = (
+        float(args.confidence)
+        if args.confidence is not None
+        else float(meta.get("calibrated_confidence_threshold", settings.risk.confidence_threshold))
+    )
+    if args.trend_ema is not None:
+        eff_trend_ema = int(args.trend_ema)
+    else:
+        use_cal_tf = bool(meta.get("calibrated_trend_filter_ema200", settings.risk.trend_filter_ema200))
+        eff_trend_ema = 200 if use_cal_tf else 0
+
     risk_cfg = RiskConfig(
         initial_capital=settings.risk.initial_capital,
         commission_rate=settings.risk.commission_rate,
@@ -416,13 +453,13 @@ def main() -> None:
         stop_loss_pct=settings.risk.stop_loss_pct,
         take_profit_pct=settings.risk.take_profit_pct,
         use_atr_sl_tp=settings.risk.use_atr_sl_tp,
-        sl_atr_mult=settings.labeling.tb_sl_atr_mult,
-        tp_atr_mult=settings.labeling.tb_tp_atr_mult,
-        trend_filter_ema200=(args.trend_ema > 0),
+        sl_atr_mult=settings.risk.sl_atr_mult,
+        tp_atr_mult=settings.risk.tp_atr_mult,
+        trend_filter_ema200=(eff_trend_ema > 0),
         enable_trailing_stop=settings.risk.enable_trailing_stop,
         daily_max_loss_pct=args.daily_max_loss,
         risk_per_trade_pct=settings.risk.risk_per_trade_pct,
-        confidence_threshold=args.confidence,
+        confidence_threshold=eff_confidence,
         allow_short=settings.risk.allow_short,
         max_open_positions=max(1, int(args.max_positions)),
         max_same_side_positions=settings.risk.max_same_side_positions,
@@ -463,7 +500,7 @@ def main() -> None:
                 symbols=symbols,
                 timeframe=timeframe,
                 use_external=not args.no_external,
-                trend_ema_period=args.trend_ema,
+                trend_ema_period=eff_trend_ema,
                 notifier=notifier,
             )
 
@@ -502,7 +539,7 @@ def main() -> None:
                     "model_name": model_dir.name,
                     "timeframe": timeframe,
                     "interval_seconds": args.interval,
-                    "confidence_threshold": args.confidence,
+                    "confidence_threshold": eff_confidence,
                     "trailing_stop_enabled": True,
                     "daily_max_loss_pct": args.daily_max_loss,
                     "circuit_breaker_tripped": bool(engine.state.get("circuit_breaker_tripped", False)),

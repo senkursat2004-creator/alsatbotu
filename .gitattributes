@@ -1,0 +1,10 @@
+* text=auto
+*.lgb.txt text eol=lf
+*.xgb.json text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.bat text eol=crlf
+*.vbs text eol=crlf

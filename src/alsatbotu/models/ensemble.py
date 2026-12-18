@@ -36,6 +36,17 @@ class EnsembleTradingModel(BaseTradingModel):
         self.models: dict[str, BaseTradingModel] = {}
         self.weights: dict[str, float] = {}
 
+    @property
+    def lookback_window(self) -> int:
+        seq_lbs = [
+            int(getattr(m, "lookback_window", 1))
+            for m in self.models.values()
+            if getattr(m, "lookback_window", 1) > 1
+        ]
+        if seq_lbs:
+            return max(seq_lbs)
+        return int(self.model_cfg.lookback_window)
+
     def _instantiate(self, name: str) -> BaseTradingModel:
         if name == "lightgbm":
             return LightGBMTradingModel(self.model_cfg.lightgbm, self.model_cfg.random_state)
@@ -61,6 +72,7 @@ class EnsembleTradingModel(BaseTradingModel):
         val_groups: np.ndarray | None = None,
     ) -> dict[str, Any]:
         member_scores: dict[str, float] = {}
+        member_logloss: dict[str, float] = {}
         member_weights_raw: dict[str, float] = {}
         member_histories: dict[str, Any] = {}
 
@@ -71,44 +83,81 @@ class EnsembleTradingModel(BaseTradingModel):
                     X_train, y_train, X_val, y_val,
                     train_groups=train_groups, val_groups=val_groups,
                 )  # type: ignore[call-arg]
+                val_probs = model.predict_proba(X_val, group_ids=val_groups)  # type: ignore[call-arg]
             else:
                 hist = model.fit(X_train, y_train, X_val, y_val)
-            val_probs = model.predict_proba(X_val)
-            # Exclude sequence-model warmup rows from validation F1 comparison so deep nets aren't penalized
+                val_probs = model.predict_proba(X_val)
+
+            # Exclude sequence-model warmup rows (per group if grouped) so deep nets aren't penalized on warmup pads
             lb = getattr(model, "lookback_window", 1) if name in ("lstm", "transformer") else 1
-            eval_start = min(lb - 1, max(0, len(y_val) - 10))
+            if name in ("lstm", "transformer") and val_groups is not None and lb > 1:
+                eval_idx_parts: list[np.ndarray] = []
+                for gid in pd.unique(val_groups):
+                    g_idx = np.flatnonzero(val_groups == gid)
+                    if len(g_idx) >= lb:
+                        eval_idx_parts.append(g_idx[lb - 1 :])
+                eval_mask = np.concatenate(eval_idx_parts) if eval_idx_parts else np.arange(len(y_val))
+            else:
+                eval_start = min(lb - 1, max(0, len(y_val) - 10))
+                eval_mask = np.arange(eval_start, len(y_val))
+
+            y_eval = y_val[eval_mask]
+            p_eval = val_probs[eval_mask]
             val_f1 = float(
                 f1_score(
-                    y_val[eval_start:],
-                    np.argmax(val_probs[eval_start:], axis=1),
+                    y_eval,
+                    np.argmax(p_eval, axis=1),
                     average="macro",
                     zero_division=0,
                 )
             )
+            true_p = np.clip(p_eval[np.arange(len(y_eval)), y_eval.astype(int)], 1e-7, 1.0)
+            v_loss = float(-np.mean(np.log(true_p))) if len(y_eval) > 0 else 1.5
+
             self.models[name] = model
             member_scores[name] = val_f1
+            member_logloss[name] = v_loss
             # Weight by above-chance F1 so stronger models dominate random-chance (~0.33) models
             member_weights_raw[name] = max(val_f1 - 0.30, 0.05)
             member_histories[name] = {k: v for k, v in hist.items() if not isinstance(v, list)}
 
+        # Guard against overfit / uncalibrated members: uniform 3-class random log-loss is -ln(1/3) ~= 1.0986.
+        # If at least one member is genuinely calibrated (< 1.0986), zero out any member worse than 1.105
+        # so an overfit deep net (e.g. val_loss 1.34) cannot hijack soft-voting probabilities.
+        random_logloss = 1.0986
+        has_calibrated_member = any(loss < random_logloss for loss in member_logloss.values())
+        if has_calibrated_member:
+            for name, loss in member_logloss.items():
+                if loss > 1.105:
+                    member_weights_raw[name] = 0.0
+
         total_score = sum(member_weights_raw.values())
+        if total_score <= 0:
+            member_weights_raw = {name: 1.0 for name in self.models}
+            total_score = float(len(self.models))
         self.weights = {name: round(score / total_score, 4) for name, score in member_weights_raw.items()}
 
         return {
             "members": list(self.models.keys()),
             "weights": self.weights,
             "member_val_f1": {k: round(v, 4) for k, v in member_scores.items()},
+            "member_val_logloss": {k: round(v, 4) for k, v in member_logloss.items()},
             "member_histories": member_histories,
         }
 
-    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+    def predict_proba(self, X: np.ndarray, group_ids: np.ndarray | None = None) -> np.ndarray:
         if not self.models:
             raise RuntimeError("EnsembleTradingModel has not been fitted yet.")
         blended = np.zeros((len(X), 3), dtype=np.float64)
         total_w = 0.0
         for name, model in self.models.items():
             w = float(self.weights.get(name, 1.0 / len(self.models)))
-            blended += w * model.predict_proba(X)
+            if w <= 0.0:
+                continue
+            if group_ids is not None and name in ("lstm", "transformer"):
+                blended += w * model.predict_proba(X, group_ids=group_ids)  # type: ignore[call-arg]
+            else:
+                blended += w * model.predict_proba(X)
             total_w += w
         if total_w > 0:
             blended /= total_w

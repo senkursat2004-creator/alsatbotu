@@ -16,7 +16,7 @@ services:
   paper-bot:
     build: .
     container_name: alsatbotu-paper-bot
-    command: ["python", "scripts/run_bot.py", "--symbols", "BTC/USDT,ETH/USDT,SOL/USDT,BNB/USDT,XRP/USDT,AVAX/USDT,ADA/USDT,DOGE/USDT,LINK/USDT,SUI/USDT,DOT/USDT,LTC/USDT,UNI/USDT,ATOM/USDT,NEAR/USDT,APT/USDT,ARB/USDT,OP/USDT,FIL/USDT,INJ/USDT", "--interval", "300", "--confidence", "0.40", "--trend-ema", "0", "--daily-max-loss", "0.03"]
+    command: ["python", "scripts/run_bot.py", "--symbols", "BTC/USDT,ETH/USDT,SOL/USDT,BNB/USDT,XRP/USDT,AVAX/USDT,ADA/USDT,DOGE/USDT,LINK/USDT,SUI/USDT,DOT/USDT,LTC/USDT,UNI/USDT,ATOM/USDT,NEAR/USDT,APT/USDT,ARB/USDT,OP/USDT,FIL/USDT,INJ/USDT", "--interval", "300", "--daily-max-loss", "0.03"]
     volumes:
       - ./data:/app/data
       - ./artifacts:/app/artifacts

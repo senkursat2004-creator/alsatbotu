@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -202,15 +203,14 @@ def render_live_wallet_panel() -> None:
                 feature_cols = meta["feature_cols"]
             else:
                 models_dir = settings.resolve_path(settings.data.models_dir)
-                preferred = models_dir / "BTC_USDT_4h_ensemble_cloud"
-                if (preferred / "metadata.json").exists():
-                    model, scaler, meta = load_trained_artifact(preferred)
+                saved = (
+                    sorted(models_dir.glob("*/metadata.json"), key=lambda x: x.stat().st_mtime, reverse=True)
+                    if models_dir.exists()
+                    else []
+                )
+                if saved:
+                    model, scaler, meta = load_trained_artifact(saved[0].parent)
                     feature_cols = meta["feature_cols"]
-                else:
-                    saved = sorted(models_dir.glob("*/metadata.json")) if models_dir.exists() else []
-                    if saved:
-                        model, scaler, meta = load_trained_artifact(saved[-1].parent)
-                        feature_cols = meta["feature_cols"]
 
             if model is None or scaler is None:
                 st.warning(
@@ -221,11 +221,13 @@ def render_live_wallet_panel() -> None:
                 # Use closed candles (exclude last forming candle) for ML inference
                 closed_feat_df = featured_df.iloc[:-1] if len(featured_df) > 100 else featured_df
                 work_feat = closed_feat_df.copy()
-                for col in feature_cols:
-                    if col not in work_feat.columns:
-                        work_feat[col] = 0.0
-                clean_feat = work_feat.dropna(subset=feature_cols).tail(max(settings.model.lookback_window, 60))
-                X_scaled = scaler.transform(clean_feat[feature_cols].to_numpy(dtype=float))
+                scaler_means = getattr(scaler, "mean_", None)
+                for idx, col in enumerate(feature_cols):
+                    neutral_val = float(scaler_means[idx]) if (scaler_means is not None and idx < len(scaler_means)) else 0.0
+                    if col not in work_feat.columns or work_feat[col].isna().all():
+                        work_feat[col] = neutral_val
+                clean_feat = work_feat.dropna(subset=feature_cols).tail(max(settings.model.lookback_window, 60) + 5)
+                X_scaled = scaler.transform(clean_feat[feature_cols].to_numpy(dtype=np.float32))
                 probs = model.predict_proba(X_scaled)[-1]
                 closed_row = clean_feat.iloc[-1]
                 atr_val = float(closed_row["atr"]) if "atr" in closed_row and pd.notna(closed_row["atr"]) else None
@@ -238,6 +240,8 @@ def render_live_wallet_panel() -> None:
                     atr=atr_val,
                     ema_200=ema_val,
                     candle_time=str(closed_row["timestamp"]),
+                    candle_close=float(closed_row["close"]),
+                    mark_prices=mark_prices,
                 )
                 st.success(
                     f"Sinyal: **{event['signal']}** (Güven: %{event['confidence'] * 100:.1f}) · Aksiyon: **{event['action']}**",

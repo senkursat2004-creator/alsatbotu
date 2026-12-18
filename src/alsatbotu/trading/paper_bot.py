@@ -133,10 +133,19 @@ class PaperTradingEngine:
         self._save()
         return self.state
 
-    def _refresh_daily_circuit_breaker(self, mark_price: float, symbol: str | None = None) -> bool:
+    def _refresh_daily_circuit_breaker(
+        self,
+        mark_price: float,
+        symbol: str | None = None,
+        mark_prices: dict[str, float] | None = None,
+    ) -> bool:
         """Reset daily baseline on a new UTC day and evaluate daily max-loss circuit breaker."""
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        eq = self.current_equity(mark_price, symbol=symbol)
+        eq = (
+            self.portfolio_equity(mark_prices)
+            if mark_prices
+            else self.current_equity(mark_price, symbol=symbol)
+        )
         if self.state.get("day_utc") != today or "day_start_equity" not in self.state:
             self.state["day_utc"] = today
             self.state["day_start_equity"] = eq
@@ -156,6 +165,8 @@ class PaperTradingEngine:
         atr: float | None = None,
         ema_200: float | None = None,
         candle_time: str | None = None,
+        candle_close: float | None = None,
+        mark_prices: dict[str, float] | None = None,
     ) -> dict[str, Any]:
         """Process latest market tick and model probabilities, updating virtual wallet."""
         self._sync_if_modified_externally()
@@ -164,6 +175,10 @@ class PaperTradingEngine:
         sig = self.rm.evaluate_signal(probs)
         action = "HOLD"
         positions: dict[str, Any] = self.state["positions"]
+        if mark_prices:
+            for m_sym, m_val in mark_prices.items():
+                if m_sym in positions:
+                    positions[m_sym]["last_price"] = float(m_val)
         pos = positions.get(symbol)
         block_reentry_this_tick = False
         last_trade_info: dict[str, Any] | None = None
@@ -276,7 +291,7 @@ class PaperTradingEngine:
                             pos["trailing_active"] = True
                     action = f"PARTIAL_TP_{side}"
                     if self.use_binance_testnet:
-                        self._try_testnet_order(symbol, "sell" if side == "LONG" else "buy", half_qty)
+                        self._try_testnet_order(symbol, "sell" if side == "LONG" else "buy", half_qty, is_short_leg=(side == "SHORT"))
 
             if exit_reason is not None:
                 exit_price = self.rm.apply_slippage(price, side, is_entry=False)
@@ -322,11 +337,11 @@ class PaperTradingEngine:
                     except Exception:
                         pass
                 if self.use_binance_testnet:
-                    self._try_testnet_order(symbol, "sell" if side == "LONG" else "buy", qty)
+                    self._try_testnet_order(symbol, "sell" if side == "LONG" else "buy", qty, is_short_leg=(side == "SHORT"))
                 pos = None
 
-        # Refresh daily circuit breaker before opening any new position (symbol-safe!)
-        cb_tripped = self._refresh_daily_circuit_breaker(price, symbol=symbol)
+        # Refresh daily circuit breaker before opening any new position (using full fresh mark_prices when available!)
+        cb_tripped = self._refresh_daily_circuit_breaker(price, symbol=symbol, mark_prices=mark_prices)
 
         # 2. Open new position if symbol is flat, slot & free cash available, and signal passes filters
         same_candle_cooldown = bool(
@@ -361,12 +376,22 @@ class PaperTradingEngine:
                     allow = False
                     action = "FILTERED_BY_EMA200"
 
+            # Guard against stale mid-candle entries (e.g. 3.5h after a 4h candle closed when price already crashed/ran away)
+            if allow and candle_close is not None and candle_close > 0:
+                if sig.side == "LONG" and (price < candle_close * 0.992 or price > candle_close * 1.018):
+                    allow = False
+                    action = "STALE_CANDLE_PRICE_DRIFT"
+                elif sig.side == "SHORT" and (price > candle_close * 1.008 or price < candle_close * 0.982):
+                    allow = False
+                    action = "STALE_CANDLE_PRICE_DRIFT"
+
             if allow:
                 avail_cash = self.free_cash()
-                total_cash = float(self.state["cash"])
+                eff_marks = dict(mark_prices) if mark_prices else {symbol: float(price)}
+                sizing_equity = max(0.0, self.portfolio_equity(eff_marks))
                 max_slots = max(1, int(self.rm.cfg.max_open_positions))
-                # Cap per-coin notional when multi-position is enabled so multiple coins share the wallet
-                per_coin_cap = (total_cash * 0.98) if max_slots == 1 else (total_cash / min(max_slots, 5))
+                # Size positions from true mark-to-market portfolio equity (never bloated realized cash during drawdowns)
+                per_coin_cap = (sizing_equity * 0.98) if max_slots == 1 else (sizing_equity / min(max_slots, 5))
                 entry_price = self.rm.apply_slippage(price, sig.side, is_entry=True)
                 if self.rm.cfg.use_atr_sl_tp and atr is not None and atr > 0:
                     sl_pct = min(max((self.rm.cfg.sl_atr_mult * atr) / entry_price, 0.008), 0.08)
@@ -375,9 +400,9 @@ class PaperTradingEngine:
                         sl, tp = entry_price * (1.0 - sl_pct), entry_price * (1.0 + tp_pct)
                     else:
                         sl, tp = entry_price * (1.0 + sl_pct), entry_price * (1.0 - tp_pct)
-                    risk_notional = self.rm.calculate_position_notional(total_cash, stop_loss_pct=sl_pct)
+                    risk_notional = self.rm.calculate_position_notional(sizing_equity, stop_loss_pct=sl_pct)
                 else:
-                    risk_notional = self.rm.calculate_position_notional(total_cash)
+                    risk_notional = self.rm.calculate_position_notional(sizing_equity)
                     sl, tp = self.rm.stop_and_target(entry_price, sig.side)
 
                 notional = min(risk_notional, per_coin_cap, avail_cash * 0.98)
@@ -403,9 +428,9 @@ class PaperTradingEngine:
                     self._sync_legacy_position()
                     action = f"OPEN_{sig.side}"
                     if self.use_binance_testnet:
-                        self._try_testnet_order(symbol, "buy" if sig.side == "LONG" else "sell", qty)
+                        self._try_testnet_order(symbol, "buy" if sig.side == "LONG" else "sell", qty, is_short_leg=(sig.side == "SHORT"))
 
-        equity = self.current_equity(price, symbol=symbol)
+        equity = self.portfolio_equity(mark_prices) if mark_prices else self.current_equity(price, symbol=symbol)
         event: dict[str, Any] = {
             "timestamp": ts,
             "symbol": symbol,
@@ -453,8 +478,11 @@ class PaperTradingEngine:
             return float(self.state["cash"])
         return self.portfolio_equity({str(pos.get("symbol", "")): float(mark_price)})
 
-    def _try_testnet_order(self, symbol: str, side: str, amount: float) -> None:
+    def _try_testnet_order(self, symbol: str, side: str, amount: float, is_short_leg: bool = False) -> None:
         """Optional Binance Spot Testnet order execution via CCXT when credentials exist."""
+        if is_short_leg:
+            logger.info("Skipping Binance Spot Testnet mirror for SHORT leg (%s %s); Spot API does not support naked shorting.", side, symbol)
+            return
         api_key = os.getenv("BINANCE_TESTNET_API_KEY")
         secret = os.getenv("BINANCE_TESTNET_SECRET")
         if not api_key or not secret:

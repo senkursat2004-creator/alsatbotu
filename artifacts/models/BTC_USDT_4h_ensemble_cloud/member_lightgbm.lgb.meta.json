@@ -2,10 +2,12 @@
   "params": {
     "n_estimators": 300,
     "learning_rate": 0.03,
-    "num_leaves": 31,
-    "max_depth": 6,
+    "num_leaves": 15,
+    "max_depth": 4,
+    "min_child_samples": 75,
+    "reg_lambda": 2.0,
     "subsample": 0.8,
-    "colsample_bytree": 0.8
+    "colsample_bytree": 0.55
   },
   "random_state": 42,
   "lgb_model_file": "member_lightgbm.lgb.txt",

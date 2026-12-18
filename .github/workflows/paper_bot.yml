@@ -25,22 +25,32 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
-          cache-dependency-path: "requirements.txt"
+
+      - name: Cache Python virtualenv
+        id: cache-venv
+        uses: actions/cache@v4
+        with:
+          path: ~/.alsatbotu-venv
+          key: venv-linux-py311-${{ hashFiles('requirements.txt', 'pyproject.toml') }}
 
       - name: Install lightweight CPU dependencies
+        if: steps.cache-venv.outputs.cache-hit != 'true'
         run: |
-          python -m pip install --upgrade pip
-          pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+          python -m venv ~/.alsatbotu-venv
+          ~/.alsatbotu-venv/bin/python -m pip install --upgrade pip
+          ~/.alsatbotu-venv/bin/pip install --extra-index-url https://download.pytorch.org/whl/cpu \
             torch numpy pandas scikit-learn lightgbm xgboost ccxt yfinance requests pydantic PyYAML joblib tzdata
-          pip install --no-deps -e .
+
+      - name: Link editable package
+        run: |
+          ~/.alsatbotu-venv/bin/pip install --no-deps -e .
 
       - name: Run single multi-symbol paper trading tick
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python scripts/run_bot.py --once --confidence 0.42 --trend-ema 200 --daily-max-loss 0.03 --max-positions 5
+          ~/.alsatbotu-venv/bin/python scripts/run_bot.py --once --daily-max-loss 0.03 --max-positions 5
 
       - name: Persist updated virtual wallet state
         run: |

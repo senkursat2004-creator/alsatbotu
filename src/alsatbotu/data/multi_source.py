@@ -159,7 +159,26 @@ def fetch_binance_funding_rate(
     )
     if use_vision_first and start_ts is not None and end_ts is not None:
         try:
-            return fetch_binance_vision_funding_rate(symbol, start_ts, end_ts, timeout=timeout)
+            vision_df = fetch_binance_vision_funding_rate(symbol, start_ts, end_ts, timeout=timeout)
+            # Append current incomplete month from live REST so recent validation/test candles aren't frozen via ffill!
+            if not vision_df.empty and vision_df["timestamp"].iloc[-1] < (end_ts - pd.Timedelta(hours=8)):
+                try:
+                    recent_fr = fetch_binance_funding_rate(
+                        symbol=symbol,
+                        limit=300,
+                        timeout=timeout,
+                        start_ts=vision_df["timestamp"].iloc[-1],
+                        end_ts=end_ts,
+                    )
+                    vision_df = (
+                        pd.concat([vision_df, recent_fr], ignore_index=True)
+                        .drop_duplicates("timestamp")
+                        .sort_values("timestamp")
+                        .reset_index(drop=True)
+                    )
+                except Exception:
+                    pass
+            return vision_df
         except Exception as exc:
             logger.warning("Data Vision funding fallback to REST (%s)", exc)
 
@@ -294,12 +313,26 @@ def _fetch_peer_crypto_history(
         except Exception:
             continue
     if parts:
-        return (
+        combined = (
             pd.concat(parts, ignore_index=True)
             .drop_duplicates("timestamp")
             .sort_values("timestamp")
             .reset_index(drop=True)
         )
+        # Also append the current incomplete month via live REST/CCXT so test-set cross-asset returns don't freeze at 0!
+        if not combined.empty and combined["timestamp"].iloc[-1] < end_ts:
+            try:
+                recent_peer, r_src = fetch_ohlcv(symbol=peer, timeframe=timeframe, limit=300, source="auto")
+                if r_src != "synthetic" and not recent_peer.empty:
+                    combined = (
+                        pd.concat([combined, recent_peer], ignore_index=True)
+                        .drop_duplicates("timestamp")
+                        .sort_values("timestamp")
+                        .reset_index(drop=True)
+                    )
+            except Exception:
+                pass
+        return combined
     peer_df, src = fetch_ohlcv(symbol=peer, timeframe=timeframe, limit=limit, source="auto")
     if src == "synthetic":
         raise RuntimeError("Offline fallback avoided for cross-asset merge")
