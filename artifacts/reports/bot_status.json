@@ -40,7 +40,7 @@
       "score": 0.0,
       "trend_ok": true,
       "regime_block": null,
-      "status": "OPEN (LONG)"
+      "status": "WATCH"
     },
     {
       "symbol": "XRP/USDT",
@@ -50,7 +50,7 @@
       "score": 0.0,
       "trend_ok": true,
       "regime_block": null,
-      "status": "OPEN (LONG)"
+      "status": "WATCH"
     },
     {
       "symbol": "LTC/USDT",
@@ -60,7 +60,7 @@
       "score": 0.0,
       "trend_ok": true,
       "regime_block": null,
-      "status": "OPEN (LONG)"
+      "status": "WATCH"
     },
     {
       "symbol": "BTC/USDT",
@@ -70,7 +70,7 @@
       "score": 0.0,
       "trend_ok": true,
       "regime_block": null,
-      "status": "OPEN (LONG)"
+      "status": "WATCH"
     },
     {
       "symbol": "DOT/USDT",
@@ -80,7 +80,7 @@
       "score": 0.0,
       "trend_ok": true,
       "regime_block": null,
-      "status": "OPEN (SHORT)"
+      "status": "WATCH"
     },
     {
       "symbol": "ETH/USDT",
@@ -213,35 +213,6 @@
       "status": "WATCH"
     }
   ],
-  "last_event": {
-    "timestamp": "2026-12-18T13:01:34.266608+00:00",
-    "symbol": "DOT/USDT",
-    "price": 0.568,
-    "signal": "FLAT",
-    "confidence": 0.4385,
-    "prob_sell": 0.4385,
-    "prob_hold": 0.3317,
-    "prob_buy": 0.2298,
-    "action": "CLOSE_SHORT (TRAILING_STOP)",
-    "equity": 9859.78,
-    "trade": {
-      "symbol": "DOT/USDT",
-      "side": "SHORT",
-      "entry_time": "2026-12-18T08:53:43.391607+00:00",
-      "exit_time": "2026-12-18T13:01:34.266608+00:00",
-      "entry_price": 0.5767115,
-      "exit_price": 0.5727462299999998,
-      "qty": 3286.1043436339282,
-      "notional": 1895.1341651736384,
-      "fees": 3.7772380393765945,
-      "net_pnl": 9.25305293130551,
-      "return_pct": 0.4882531855182778,
-      "confidence": 0.5167737105877129,
-      "exit_reason": "TRAILING_STOP"
-    },
-    "data_source": "binance_rest",
-    "external_sources": [],
-    "open_positions_count": 3
-  },
+  "last_event": null,
   "last_error": null
 }
