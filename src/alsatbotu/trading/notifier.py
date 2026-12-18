@@ -16,6 +16,8 @@ logger = logging.getLogger(__name__)
 
 
 def _fmt_price(price: float) -> str:
+    if price < 0.01:
+        return f"${price:,.7f}"
     if price < 1.0:
         return f"${price:,.5f}"
     if price < 10.0:

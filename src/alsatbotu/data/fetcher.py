@@ -133,6 +133,8 @@ def fetch_binance_rest_ohlcv(
                 resp = requests.get(url, params=params, timeout=timeout)
                 resp.raise_for_status()
                 payload = resp.json()
+                if not isinstance(payload, list):
+                    raise RuntimeError(f"Unexpected Binance REST payload type: {type(payload).__name__}")
                 for k in payload:
                     rows.append([int(k[0]), float(k[1]), float(k[2]), float(k[3]), float(k[4]), float(k[5])])
             else:
@@ -150,6 +152,8 @@ def fetch_binance_rest_ohlcv(
                     resp = requests.get(url, params=params, timeout=timeout)
                     resp.raise_for_status()
                     payload = resp.json()
+                    if not isinstance(payload, list):
+                        raise RuntimeError(f"Unexpected Binance REST payload type: {type(payload).__name__}")
                     if not payload:
                         break
                     first_ts = int(payload[0][0])

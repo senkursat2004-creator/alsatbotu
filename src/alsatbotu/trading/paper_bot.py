@@ -15,6 +15,11 @@ from alsatbotu.trading.risk import RiskManager
 logger = logging.getLogger(__name__)
 
 
+def _parse_utc(ts_str: str) -> datetime:
+    dt = datetime.fromisoformat(str(ts_str).replace("Z", "+00:00"))
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+
+
 class PaperTradingEngine:
     """Persistent virtual wallet engine for live paper trading with realistic costs."""
 
@@ -331,7 +336,7 @@ class PaperTradingEngine:
                         self.state.setdefault("last_closed_candle", {})[symbol] = candle_time
                 if exit_reason == "STOP_LOSS" and self.rm.cfg.post_sl_side_cooldown_hours > 0:
                     try:
-                        now_dt = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+                        now_dt = _parse_utc(ts)
                         until_dt = now_dt + timedelta(hours=self.rm.cfg.post_sl_side_cooldown_hours)
                         self.state.setdefault("side_sl_cooldown_until", {})[side] = until_dt.isoformat()
                     except Exception:
@@ -361,8 +366,8 @@ class PaperTradingEngine:
                 cooldown_str = (self.state.get("side_sl_cooldown_until") or {}).get(sig.side)
                 if cooldown_str:
                     try:
-                        now_dt = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
-                        until_dt = datetime.fromisoformat(str(cooldown_str).replace("Z", "+00:00"))
+                        now_dt = _parse_utc(ts)
+                        until_dt = _parse_utc(cooldown_str)
                         if now_dt < until_dt:
                             allow = False
                             action = "SL_SIDE_COOLDOWN"

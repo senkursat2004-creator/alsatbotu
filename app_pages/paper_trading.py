@@ -13,6 +13,16 @@ from alsatbotu.features import get_feature_columns
 from alsatbotu.models import load_trained_artifact
 from alsatbotu.trading import PaperTradingEngine
 
+
+def _round_p(val: float) -> float:
+    if val < 0.01:
+        return round(val, 7)
+    if val < 1.0:
+        return round(val, 5)
+    if val < 10.0:
+        return round(val, 4)
+    return round(val, 2)
+
 settings: Settings = st.session_state.settings
 featured_df: pd.DataFrame = st.session_state.featured_df
 reports_dir = settings.resolve_path(settings.data.reports_dir)
@@ -262,11 +272,11 @@ def render_live_wallet_panel() -> None:
                     {
                         "Parite": sym,
                         "Yön": p["side"],
-                        "Giriş": round(ep, 4),
-                        "Güncel": round(mp, 4),
+                        "Giriş": _round_p(ep),
+                        "Güncel": _round_p(mp),
                         "Kâr/Zarar ($)": round(unrl, 2),
-                        "SL": round(float(p["stop_loss"]), 4),
-                        "TP": round(float(p["take_profit"]), 4),
+                        "SL": _round_p(float(p["stop_loss"])),
+                        "TP": _round_p(float(p["take_profit"])),
                         "Trailing": "Aktif" if p.get("trailing_active") else "Bekliyor",
                         "Teminat ($)": round(float(p["notional"]), 2),
                     }
@@ -301,8 +311,8 @@ def render_live_wallet_panel() -> None:
                             "Parite": tr.get("symbol", "-"),
                             "Yön": tr.get("side", "-"),
                             "Yatırılan ($)": round(notional, 2),
-                            "Alış": round(ep, 4),
-                            "Satış": round(xp, 4),
+                            "Alış": _round_p(ep),
+                            "Satış": _round_p(xp),
                             "Net Kâr/Zarar ($)": round(pnl, 2),
                             "Getiri (%)": round(ret, 2),
                             "Neden": tr.get("exit_reason", "-"),

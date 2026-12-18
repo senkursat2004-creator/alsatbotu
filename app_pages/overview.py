@@ -20,13 +20,14 @@ if len(featured_df) < 2:
 latest = featured_df.iloc[-1]
 prev = featured_df.iloc[-2]
 price_change_pct = (latest["close"] / prev["close"] - 1.0) * 100.0
-recent_closes = featured_df["close"].tail(24).round(2).tolist()
+price_dec = 5 if float(latest["close"]) < 1.0 else (4 if float(latest["close"]) < 10.0 else 2)
+recent_closes = featured_df["close"].tail(24).round(price_dec).tolist()
 recent_rsi = featured_df["rsi"].tail(24).round(2).tolist()
 
 with st.container(horizontal=True):
     st.metric(
         "Son fiyat",
-        f"${latest['close']:,.2f}",
+        f"${latest['close']:,.{price_dec}f}",
         f"{price_change_pct:+.2f}%",
         border=True,
         chart_data=recent_closes,
@@ -56,7 +57,7 @@ with st.container(horizontal=True):
 # Candlestick + EMA overlay chart using native ECharts
 chart_df = featured_df.tail(200).copy()
 chart_df["time_str"] = chart_df["timestamp"].dt.strftime("%Y-%m-%d %H:%M")
-candle_source = chart_df[["time_str", "open", "close", "low", "high", "ema_9", "ema_21", "ema_50"]].round(2)
+candle_source = chart_df[["time_str", "open", "close", "low", "high", "ema_9", "ema_21", "ema_50"]].round(price_dec)
 
 with st.container(border=True):
     st.subheader("Mum grafiği ve EMA trendleri (son 200 mum)")

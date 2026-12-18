@@ -59,7 +59,11 @@ jobs:
           git add -f artifacts/reports/paper_wallet.json artifacts/reports/bot_status.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(bot): update virtual wallet state [skip ci]"
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash origin main && git push origin main && break
+              echo "Push attempt $attempt failed, retrying..."
+              sleep 2
+            done
           else
             echo "No wallet changes to commit."
           fi

@@ -470,6 +470,37 @@ def test_stale_candle_drift_guard_and_backtest_live_parity(tmp_path: Path) -> No
     assert "PARTIAL_TP_50" in set(bt.trades["exit_reason"])
 
 
+def test_binance_rest_rejects_dict_error_payload_and_naive_cooldown_utc(tmp_path: Path) -> None:
+    from unittest.mock import MagicMock
+    from alsatbotu.data.fetcher import fetch_binance_rest_ohlcv
+    from alsatbotu.trading.notifier import _fmt_price
+
+    # 1. Binance REST error dict with HTTP 200 must raise RuntimeError cleanly (not TypeError)
+    bad_resp = MagicMock()
+    bad_resp.raise_for_status.return_value = None
+    bad_resp.json.return_value = {"code": -1121, "msg": "Invalid symbol."}
+    with patch("alsatbotu.data.fetcher.requests.get", return_value=bad_resp):
+        with pytest.raises(RuntimeError, match="All Binance REST mirrors failed"):
+            fetch_binance_rest_ohlcv("BAD/USDT", "4h", limit=10)
+
+    # 2. Naive ISO timestamps in side_sl_cooldown_until must still enforce cooldown
+    wallet = tmp_path / "naive_cd.json"
+    cfg = RiskConfig(
+        initial_capital=10000.0,
+        confidence_threshold=0.50,
+        use_atr_sl_tp=False,
+        trend_filter_ema200=False,
+        post_sl_side_cooldown_hours=2.0,
+    )
+    eng = PaperTradingEngine(wallet_path=wallet, risk_cfg=cfg)
+    eng.state["side_sl_cooldown_until"] = {"LONG": "2026-12-18T12:00:00"}  # naive
+    ev = eng.step("BTC/USDT", price=50000.0, probs=(0.1, 0.1, 0.8), timestamp="2026-12-18T11:00:00+00:00")
+    assert ev["action"] == "SL_SIDE_COOLDOWN"
+
+    # 3. Sub-cent price formatting preserves precision
+    assert _fmt_price(0.0000123) == "$0.0000123"
+
+
 
 
 

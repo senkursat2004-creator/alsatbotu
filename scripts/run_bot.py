@@ -83,11 +83,23 @@ logger = logging.getLogger("alsatbotu.bot")
 
 
 def _round_price(price: float) -> float:
+    if price < 0.01:
+        return round(price, 7)
     if price < 1.0:
         return round(price, 5)
     if price < 10.0:
         return round(price, 4)
     return round(price, 2)
+
+
+def _fmt_price_str(price: float) -> str:
+    if price < 0.01:
+        return f"${price:,.7f}"
+    if price < 1.0:
+        return f"${price:,.5f}"
+    if price < 10.0:
+        return f"${price:,.4f}"
+    return f"${price:,.2f}"
 
 
 def _find_best_model_dir(models_dir: Path, explicit: str | None) -> Path:
@@ -205,6 +217,14 @@ def _evaluate_symbol(
     # CRITICAL FIX #1: Separate live mark price (latest tick) from CLOSED candles for ML inference!
     # The last row of fetch_ohlcv is an incomplete forming candle with artificially low volume.
     live_price = float(raw_df.iloc[-1]["close"])
+    if not np.isfinite(live_price) or live_price <= 0.0:
+        raise RuntimeError(f"Invalid live price ({live_price}) for {symbol}; skipping.")
+    latest_ts = raw_df.iloc[-1]["timestamp"]
+    if hasattr(latest_ts, "to_pydatetime"):
+        age_hours = (datetime.now(timezone.utc) - latest_ts.to_pydatetime()).total_seconds() / 3600.0
+        max_stale_hours = max(6.0, (bpd_minutes := {"1m": 1, "5m": 5, "15m": 15, "30m": 30, "1h": 60, "4h": 240, "1d": 1440}.get(timeframe, 240)) * 3 / 60.0)
+        if age_hours > max_stale_hours:
+            raise RuntimeError(f"Stale OHLCV feed for {symbol}: latest candle is {age_hours:.1f}h old.")
     closed_df = raw_df.iloc[:-1].reset_index(drop=True) if len(raw_df) > 100 else raw_df
 
     req_cols: list[str] = meta["feature_cols"]
@@ -505,9 +525,9 @@ def main() -> None:
             )
 
             logger.info(
-                "Tick OK | %s @ $%.2f | Signal: %s (%.1f%%) | Action: %s | Open: %d/%d | Equity: $%.2f | CB: %s",
+                "Tick OK | %s @ %s | Signal: %s (%.1f%%) | Action: %s | Open: %d/%d | Equity: $%.2f | CB: %s",
                 event["symbol"],
-                event["price"],
+                _fmt_price_str(float(event["price"])),
                 event["signal"],
                 event["confidence"] * 100.0,
                 event["action"],
@@ -553,8 +573,13 @@ def main() -> None:
             )
         except Exception as exc:
             logger.exception("Bot tick failed: %s", exc)
-            _write_status(
-                status_path,
+            prev_status = {}
+            if status_path.exists():
+                try:
+                    prev_status = json.loads(status_path.read_text(encoding="utf-8"))
+                except Exception:
+                    prev_status = {}
+            prev_status.update(
                 {
                     "running": not args.once,
                     "mode": mode_label,
@@ -564,8 +589,9 @@ def main() -> None:
                     "interval_seconds": args.interval,
                     "last_tick_utc": now.isoformat(),
                     "last_error": str(exc),
-                },
+                }
             )
+            _write_status(status_path, prev_status)
 
         if args.once:
             break
