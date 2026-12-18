@@ -78,10 +78,12 @@ risk:
   stop_loss_pct: 0.02        # %2 zarar durdur
   take_profit_pct: 0.04      # %4 kâr al (1:2 Risk/Ödül)
   risk_per_trade_pct: 0.015  # İşlem başına maksimum kasa riski %1.5
-  confidence_threshold: 0.40 # Modelin işleme girmesi için minimum olasılık eşiği
+  confidence_threshold: 0.42 # Modelin kalibre olasılık eşiği (metadata.json: 0.42)
+  trend_filter_ema200: true  # EMA200 trend filtresi (düşüş trendinde LONG açmayı engeller)
   allow_short: true
   max_open_positions: 5
-  max_same_side_positions: 4
+  max_same_side_positions: 2 # Aynı yönde en fazla 2 pozisyon (korelasyon riskini sınırlar)
+  post_sl_side_cooldown_hours: 2.0 # Stop-Loss sonrası aynı yönde 2 saat yeni işlem açma
   enable_partial_tp: true
   partial_tp_trigger_pct: 0.02
   max_holding_hours: 72.0

@@ -40,7 +40,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python scripts/run_bot.py --once --confidence 0.40 --trend-ema 0 --daily-max-loss 0.03 --max-positions 5
+          python scripts/run_bot.py --once --confidence 0.42 --trend-ema 200 --daily-max-loss 0.03 --max-positions 5
 
       - name: Persist updated virtual wallet state
         run: |

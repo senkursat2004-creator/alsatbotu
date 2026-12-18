@@ -371,7 +371,7 @@ def run_multi_symbol_tick(
     # Return the most actionable event (OPEN/CLOSE/TRAIL first, otherwise last event) with full portfolio equity
     mark_prices = {s: e["price"] for s, e in evals_by_sym.items()}
     port_eq = round(engine.portfolio_equity(mark_prices), 2)
-    actionable = [e for e in events_emitted if e.get("action") not in ("HOLD", "FILTERED_BY_EMA200")]
+    actionable = [e for e in events_emitted if e.get("action") not in ("HOLD", "FILTERED_BY_EMA200", "SL_SIDE_COOLDOWN")]
     primary_event = actionable[-1] if actionable else events_emitted[-1]
     primary_event["equity"] = port_eq
     primary_event["open_positions_count"] = len(engine.state.get("positions") or {})
@@ -387,8 +387,8 @@ def main() -> None:
         help="Comma-separated symbols to scan",
     )
     parser.add_argument("--interval", type=int, default=300, help="Seconds between ticks (default: 300s = 5m)")
-    parser.add_argument("--confidence", type=float, default=0.40, help="Minimum signal confidence threshold")
-    parser.add_argument("--trend-ema", type=int, default=0, choices=[0, 21, 50, 200], help="Trend filter EMA period (0 disables)")
+    parser.add_argument("--confidence", type=float, default=0.42, help="Minimum signal confidence threshold")
+    parser.add_argument("--trend-ema", type=int, default=200, choices=[0, 21, 50, 200], help="Trend filter EMA period (0 disables)")
     parser.add_argument("--daily-max-loss", type=float, default=0.03, help="Daily circuit breaker max loss (0.03 = 3%)")
     parser.add_argument("--max-positions", type=int, default=5, help="Max simultaneous open positions across symbols (default: 5)")
     parser.add_argument("--no-external", action="store_true", help="Disable external Futures/Macro/News enrichment")
@@ -426,6 +426,7 @@ def main() -> None:
         allow_short=settings.risk.allow_short,
         max_open_positions=max(1, int(args.max_positions)),
         max_same_side_positions=settings.risk.max_same_side_positions,
+        post_sl_side_cooldown_hours=settings.risk.post_sl_side_cooldown_hours,
         enable_partial_tp=settings.risk.enable_partial_tp,
         partial_tp_trigger_pct=settings.risk.partial_tp_trigger_pct,
         max_holding_hours=settings.risk.max_holding_hours,

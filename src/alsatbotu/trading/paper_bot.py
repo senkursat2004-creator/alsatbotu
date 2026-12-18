@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +38,7 @@ class PaperTradingEngine:
             "day_start_equity": self.rm.cfg.initial_capital,
             "circuit_breaker_tripped": False,
             "last_closed_candle": {},
+            "side_sl_cooldown_until": {},
             "positions": {},
             "position": None,
             "trades": [],
@@ -58,6 +59,7 @@ class PaperTradingEngine:
         data["positions"] = positions
         data["position"] = next(iter(positions.values()), None)
         data.setdefault("last_closed_candle", {})
+        data.setdefault("side_sl_cooldown_until", {})
         return data
 
     def _sync_legacy_position(self) -> None:
@@ -312,6 +314,13 @@ class PaperTradingEngine:
                     block_reentry_this_tick = True
                     if candle_time:
                         self.state.setdefault("last_closed_candle", {})[symbol] = candle_time
+                if exit_reason == "STOP_LOSS" and self.rm.cfg.post_sl_side_cooldown_hours > 0:
+                    try:
+                        now_dt = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+                        until_dt = now_dt + timedelta(hours=self.rm.cfg.post_sl_side_cooldown_hours)
+                        self.state.setdefault("side_sl_cooldown_until", {})[side] = until_dt.isoformat()
+                    except Exception:
+                        pass
                 if self.use_binance_testnet:
                     self._try_testnet_order(symbol, "sell" if side == "LONG" else "buy", qty)
                 pos = None
@@ -333,7 +342,18 @@ class PaperTradingEngine:
             elif same_side_cnt >= self.rm.cfg.max_same_side_positions:
                 allow = False
                 action = "MAX_SAME_SIDE_LIMIT"
-            elif self.rm.cfg.trend_filter_ema200 and ema_200 is not None and ema_200 > 0:
+            elif self.rm.cfg.post_sl_side_cooldown_hours > 0:
+                cooldown_str = (self.state.get("side_sl_cooldown_until") or {}).get(sig.side)
+                if cooldown_str:
+                    try:
+                        now_dt = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+                        until_dt = datetime.fromisoformat(str(cooldown_str).replace("Z", "+00:00"))
+                        if now_dt < until_dt:
+                            allow = False
+                            action = "SL_SIDE_COOLDOWN"
+                    except Exception:
+                        pass
+            if allow and self.rm.cfg.trend_filter_ema200 and ema_200 is not None and ema_200 > 0:
                 if sig.side == "LONG" and price < ema_200:
                     allow = False
                     action = "FILTERED_BY_EMA200"

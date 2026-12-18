@@ -235,3 +235,38 @@ def test_pid_lock_writes_current_pid(tmp_path: Path) -> None:
     _acquire_pid_lock(lock)
     assert lock.exists()
     assert int(lock.read_text(encoding="utf-8").strip()) == os.getpid()
+
+
+def test_post_sl_side_cooldown_blocks_same_side_reentry_across_symbols(tmp_path: Path) -> None:
+    wallet = tmp_path / "sl_cooldown.json"
+    cfg = RiskConfig(
+        initial_capital=10000.0,
+        stop_loss_pct=0.02,
+        take_profit_pct=0.04,
+        confidence_threshold=0.50,
+        enable_trailing_stop=False,
+        max_open_positions=5,
+        max_same_side_positions=2,
+        post_sl_side_cooldown_hours=2.0,
+    )
+    eng = PaperTradingEngine(wallet_path=wallet, risk_cfg=cfg)
+
+    # 1. Open SOL LONG and trigger STOP_LOSS at 10:00 UTC
+    ev_open = eng.step("SOL/USDT", price=100.0, probs=(0.1, 0.1, 0.8), timestamp="2026-12-18T09:00:00+00:00")
+    assert ev_open["action"] == "OPEN_LONG"
+    ev_sl = eng.step("SOL/USDT", price=97.0, probs=(0.2, 0.6, 0.2), timestamp="2026-12-18T10:00:00+00:00")
+    assert "STOP_LOSS" in ev_sl["action"]
+
+    # 2. 30 minutes later: another symbol (XRP) trying to open LONG must be blocked by SL_SIDE_COOLDOWN
+    ev_blocked = eng.step("XRP/USDT", price=1.0, probs=(0.1, 0.1, 0.8), timestamp="2026-12-18T10:30:00+00:00")
+    assert ev_blocked["action"] == "SL_SIDE_COOLDOWN"
+    assert "XRP/USDT" not in eng.state["positions"]
+
+    # 3. Opposite direction (SHORT) is NOT blocked by LONG's cooldown
+    ev_short = eng.step("DOGE/USDT", price=0.1, probs=(0.8, 0.1, 0.1), timestamp="2026-12-18T10:30:00+00:00")
+    assert ev_short["action"] == "OPEN_SHORT"
+
+    # 4. After 2 hours (12:01 UTC): LONG is allowed again
+    ev_allowed = eng.step("XRP/USDT", price=1.0, probs=(0.1, 0.1, 0.8), timestamp="2026-12-18T12:01:00+00:00")
+    assert ev_allowed["action"] == "OPEN_LONG"
+    assert "XRP/USDT" in eng.state["positions"]
