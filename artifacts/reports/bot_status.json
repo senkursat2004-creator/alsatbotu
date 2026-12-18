@@ -31,12 +31,12 @@
   "daily_max_loss_pct": 0.03,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2026-12-18T11:01:25.514568+00:00",
+  "last_tick_utc": "2026-12-18T11:16:12.047679+00:00",
   "next_tick_utc": null,
   "scan_summary": [
     {
       "symbol": "DOGE/USDT",
-      "price": 0.04597,
+      "price": 0.04591,
       "signal": "FLAT",
       "confidence": 0.4358,
       "trend_ok": true,
@@ -44,7 +44,7 @@
     },
     {
       "symbol": "XRP/USDT",
-      "price": 0.763,
+      "price": 0.7616,
       "signal": "FLAT",
       "confidence": 0.3779,
       "trend_ok": true,
@@ -52,7 +52,7 @@
     },
     {
       "symbol": "LTC/USDT",
-      "price": 40.56,
+      "price": 40.72,
       "signal": "FLAT",
       "confidence": 0.4606,
       "trend_ok": true,
@@ -60,7 +60,7 @@
     },
     {
       "symbol": "BTC/USDT",
-      "price": 44641.81,
+      "price": 44611.29,
       "signal": "FLAT",
       "confidence": 0.4024,
       "trend_ok": true,
@@ -68,7 +68,7 @@
     },
     {
       "symbol": "DOT/USDT",
-      "price": 0.568,
+      "price": 0.567,
       "signal": "FLAT",
       "confidence": 0.4313,
       "trend_ok": true,
@@ -76,7 +76,7 @@
     },
     {
       "symbol": "ETH/USDT",
-      "price": 1442.57,
+      "price": 1440.15,
       "signal": "FLAT",
       "confidence": 0.4678,
       "trend_ok": true,
@@ -92,7 +92,7 @@
     },
     {
       "symbol": "BNB/USDT",
-      "price": 434.0,
+      "price": 433.9,
       "signal": "FLAT",
       "confidence": 0.395,
       "trend_ok": true,
@@ -100,7 +100,7 @@
     },
     {
       "symbol": "AVAX/USDT",
-      "price": 5.908,
+      "price": 5.884,
       "signal": "FLAT",
       "confidence": 0.414,
       "trend_ok": true,
@@ -108,7 +108,7 @@
     },
     {
       "symbol": "ADA/USDT",
-      "price": 0.1272,
+      "price": 0.1271,
       "signal": "FLAT",
       "confidence": 0.3667,
       "trend_ok": true,
@@ -116,7 +116,7 @@
     },
     {
       "symbol": "LINK/USDT",
-      "price": 7.596,
+      "price": 7.583,
       "signal": "FLAT",
       "confidence": 0.3692,
       "trend_ok": true,
@@ -124,7 +124,7 @@
     },
     {
       "symbol": "SUI/USDT",
-      "price": 0.5622,
+      "price": 0.562,
       "signal": "FLAT",
       "confidence": 0.4216,
       "trend_ok": true,
@@ -132,7 +132,7 @@
     },
     {
       "symbol": "UNI/USDT",
-      "price": 4.023,
+      "price": 4.017,
       "signal": "FLAT",
       "confidence": 0.3718,
       "trend_ok": true,
@@ -140,7 +140,7 @@
     },
     {
       "symbol": "ATOM/USDT",
-      "price": 0.927,
+      "price": 0.924,
       "signal": "LONG",
       "confidence": 0.4505,
       "trend_ok": false,
@@ -148,7 +148,7 @@
     },
     {
       "symbol": "NEAR/USDT",
-      "price": 2.246,
+      "price": 2.249,
       "signal": "FLAT",
       "confidence": 0.4862,
       "trend_ok": true,
@@ -164,7 +164,7 @@
     },
     {
       "symbol": "ARB/USDT",
-      "price": 0.105,
+      "price": 0.1046,
       "signal": "FLAT",
       "confidence": 0.396,
       "trend_ok": true,
@@ -172,7 +172,7 @@
     },
     {
       "symbol": "OP/USDT",
-      "price": 0.0639,
+      "price": 0.0636,
       "signal": "FLAT",
       "confidence": 0.3894,
       "trend_ok": true,
@@ -180,7 +180,7 @@
     },
     {
       "symbol": "FIL/USDT",
-      "price": 0.4256,
+      "price": 0.4231,
       "signal": "SHORT",
       "confidence": 0.4599,
       "trend_ok": true,
@@ -188,7 +188,7 @@
     },
     {
       "symbol": "INJ/USDT",
-      "price": 4.741,
+      "price": 4.731,
       "signal": "FLAT",
       "confidence": 0.4044,
       "trend_ok": true,
@@ -196,16 +196,16 @@
     }
   ],
   "last_event": {
-    "timestamp": "2026-12-18T11:01:30.410424+00:00",
+    "timestamp": "2026-12-18T11:16:15.146574+00:00",
     "symbol": "DOT/USDT",
-    "price": 0.568,
+    "price": 0.567,
     "signal": "FLAT",
     "confidence": 0.4313,
     "prob_sell": 0.4313,
     "prob_hold": 0.3219,
     "prob_buy": 0.2468,
     "action": "HOLD",
-    "equity": 9932.94,
+    "equity": 9936.36,
     "data_source": "binance_rest",
     "external_sources": [],
     "open_positions_count": 5
