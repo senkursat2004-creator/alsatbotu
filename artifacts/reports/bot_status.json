@@ -29,12 +29,12 @@
   "daily_max_loss_pct": 0.03,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2026-12-19T01:16:03.037455+00:00",
+  "last_tick_utc": "2026-12-19T01:31:14.169047+00:00",
   "next_tick_utc": null,
   "scan_summary": [
     {
       "symbol": "DOT/USDT",
-      "price": 0.587,
+      "price": 0.588,
       "signal": "SHORT",
       "confidence": 0.4638,
       "score": 0.5393,
@@ -44,7 +44,7 @@
     },
     {
       "symbol": "AVAX/USDT",
-      "price": 6.118,
+      "price": 6.15,
       "signal": "FLAT",
       "confidence": 0.4126,
       "score": 0.0,
@@ -54,7 +54,7 @@
     },
     {
       "symbol": "BTC/USDT",
-      "price": 46302.24,
+      "price": 46690.37,
       "signal": "FLAT",
       "confidence": 0.3399,
       "score": 0.0,
@@ -64,7 +64,7 @@
     },
     {
       "symbol": "ETH/USDT",
-      "price": 1546.08,
+      "price": 1552.45,
       "signal": "FLAT",
       "confidence": 0.4172,
       "score": 0.0,
@@ -74,7 +74,7 @@
     },
     {
       "symbol": "SOL/USDT",
-      "price": 59.01,
+      "price": 59.35,
       "signal": "FLAT",
       "confidence": 0.3774,
       "score": 0.0,
@@ -84,7 +84,7 @@
     },
     {
       "symbol": "BNB/USDT",
-      "price": 447.8,
+      "price": 450.2,
       "signal": "FLAT",
       "confidence": 0.3506,
       "score": 0.0,
@@ -94,7 +94,7 @@
     },
     {
       "symbol": "XRP/USDT",
-      "price": 0.7803,
+      "price": 0.7855,
       "signal": "FLAT",
       "confidence": 0.3458,
       "score": 0.0,
@@ -104,7 +104,7 @@
     },
     {
       "symbol": "ADA/USDT",
-      "price": 0.1332,
+      "price": 0.1337,
       "signal": "FLAT",
       "confidence": 0.3755,
       "score": 0.0,
@@ -114,7 +114,7 @@
     },
     {
       "symbol": "DOGE/USDT",
-      "price": 0.04904,
+      "price": 0.04931,
       "signal": "FLAT",
       "confidence": 0.3732,
       "score": 0.0,
@@ -124,7 +124,7 @@
     },
     {
       "symbol": "LINK/USDT",
-      "price": 7.966,
+      "price": 7.996,
       "signal": "FLAT",
       "confidence": 0.4077,
       "score": 0.0,
@@ -134,7 +134,7 @@
     },
     {
       "symbol": "SUI/USDT",
-      "price": 0.6005,
+      "price": 0.6043,
       "signal": "FLAT",
       "confidence": 0.3802,
       "score": 0.0,
@@ -144,7 +144,7 @@
     },
     {
       "symbol": "LTC/USDT",
-      "price": 42.58,
+      "price": 42.46,
       "signal": "SHORT",
       "confidence": 0.4657,
       "score": 0.5436,
@@ -154,7 +154,7 @@
     },
     {
       "symbol": "ATOM/USDT",
-      "price": 0.963,
+      "price": 0.968,
       "signal": "FLAT",
       "confidence": 0.3981,
       "score": 0.0,
@@ -164,7 +164,7 @@
     },
     {
       "symbol": "NEAR/USDT",
-      "price": 2.397,
+      "price": 2.404,
       "signal": "FLAT",
       "confidence": 0.5145,
       "score": 0.0,
@@ -174,7 +174,7 @@
     },
     {
       "symbol": "APT/USDT",
-      "price": 0.3666,
+      "price": 0.3694,
       "signal": "FLAT",
       "confidence": 0.357,
       "score": 0.0,
@@ -184,7 +184,7 @@
     },
     {
       "symbol": "ARB/USDT",
-      "price": 0.1097,
+      "price": 0.1107,
       "signal": "FLAT",
       "confidence": 0.4158,
       "score": 0.0,
@@ -194,7 +194,7 @@
     },
     {
       "symbol": "OP/USDT",
-      "price": 0.0649,
+      "price": 0.0653,
       "signal": "FLAT",
       "confidence": 0.4188,
       "score": 0.0,
@@ -204,7 +204,7 @@
     },
     {
       "symbol": "FIL/USDT",
-      "price": 0.4716,
+      "price": 0.4745,
       "signal": "SHORT",
       "confidence": 0.4686,
       "score": 0.5198,
@@ -214,16 +214,16 @@
     }
   ],
   "last_event": {
-    "timestamp": "2026-12-19T01:16:13.919898+00:00",
+    "timestamp": "2026-12-19T01:31:28.756371+00:00",
     "symbol": "FIL/USDT",
-    "price": 0.4716,
+    "price": 0.4745,
     "signal": "SHORT",
     "confidence": 0.4686,
     "prob_sell": 0.4686,
     "prob_hold": 0.2547,
     "prob_buy": 0.2768,
     "action": "MAX_SAME_SIDE_LIMIT",
-    "equity": 9822.43,
+    "equity": 9808.53,
     "data_source": "binance_rest",
     "external_sources": [],
     "open_positions_count": 2
