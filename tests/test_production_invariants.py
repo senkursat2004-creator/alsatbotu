@@ -657,9 +657,19 @@ def test_settings_risk_invariants_safe_for_live() -> None:
     r = settings.risk
     assert r.use_atr_sl_tp is True
     assert r.tp_atr_mult > r.sl_atr_mult > 0
+    assert 0.005 <= r.risk_per_trade_pct <= 0.015
     assert 1 <= r.max_same_side_positions <= r.max_open_positions
-    assert r.post_sl_side_cooldown_hours >= 1.0
+    assert r.post_sl_side_cooldown_hours >= 4.0
+    assert r.btc_shock_pct >= 0.04
+    assert 0.0 < r.max_correlation <= 0.75
     assert r.use_intrabar_sl_tp is True
+
+
+def test_run_bot_excludes_weak_watch_coins() -> None:
+    src = (ROOT / "scripts" / "run_bot.py").read_text(encoding="utf-8")
+    for weak in ("APT/USDT", "OP/USDT", "ATOM/USDT", "UNI/USDT", "INJ/USDT"):
+        assert weak not in src
+    assert "BTC/USDT" in src
 
 
 def test_run_bot_default_interval_is_15_minutes() -> None:

@@ -507,7 +507,7 @@ def main() -> None:
     parser.add_argument("--model-dir", default=None, help="Path to trained model artifact directory")
     parser.add_argument(
         "--symbols",
-        default="BTC/USDT,ETH/USDT,SOL/USDT,BNB/USDT,XRP/USDT,AVAX/USDT,ADA/USDT,DOGE/USDT,LINK/USDT,SUI/USDT,DOT/USDT,LTC/USDT,ATOM/USDT,NEAR/USDT,APT/USDT,ARB/USDT,OP/USDT,FIL/USDT",
+        default="BTC/USDT,ETH/USDT,SOL/USDT,BNB/USDT,XRP/USDT,AVAX/USDT,ADA/USDT,DOGE/USDT,LINK/USDT,SUI/USDT,DOT/USDT,LTC/USDT,NEAR/USDT,ARB/USDT,FIL/USDT",
         help="Comma-separated symbols to scan",
     )
     parser.add_argument("--interval", type=int, default=900, help="Seconds between ticks (default: 900s = 15m)")

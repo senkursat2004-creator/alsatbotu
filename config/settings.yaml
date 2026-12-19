@@ -80,13 +80,13 @@ risk:
   use_atr_sl_tp: true        # ATR dinamik SL/TP (altcoin normal oynaklığında erken stop olmayı önler)
   sl_atr_mult: 1.60          # 1.60 x 4h ATR Stop-Loss
   tp_atr_mult: 2.80          # 2.80 x 4h ATR Take-Profit (1 : 1.75 pozitif Risk/Ödül asimetrisi)
-  risk_per_trade_pct: 0.015  # İşlem başına maksimum kasa riski %1.5
+  risk_per_trade_pct: 0.010  # İşlem başına maksimum kasa riski %1.0 (drawdown kontrolü)
   confidence_threshold: 0.44 # 10-Coin v6 modelin kalibre olasılık eşiği (Sharpe 3.14, %97.5 dilim)
   trend_filter_ema200: true  # EMA200 trend filtresi (düşüş trendinde LONG, yükselişte SHORT engeller)
   allow_short: true
   max_open_positions: 5
   max_same_side_positions: 2 # Aynı yönde en fazla 2 pozisyon (korelasyon riskini sınırlar)
-  post_sl_side_cooldown_hours: 2.0 # Stop-Loss sonrası aynı yönde 2 saat yeni işlem açma
+  post_sl_side_cooldown_hours: 4.0 # Stop-Loss sonrası aynı yönde 1 tam 4h mum (4 saat) yeni işlem açma
   enable_partial_tp: true
   partial_tp_trigger_pct: 0.025
   max_holding_hours: 72.0
@@ -94,10 +94,10 @@ risk:
   htf_trend_filter: false           # Günlük EMA-50 yön filtresi (ablasyonda ek kısıtlama; isteğe bağlı)
   htf_ema_days: 50
   max_entry_extension_atr: 2.5      # 20-coin ablasyonunda PF 1.75->2.01 (panel dışı 1.31->1.49), DD -5.89%->-5.22%
-  btc_shock_pct: 0.0                # 0 = kapalı (isteğe bağlı: 0.04 = BTC 24s %4 şok kilidi)
+  btc_shock_pct: 0.04               # BTC 24s ±%4 şok kilidi (BTC rallisinde alt SHORT / çöküşte alt LONG engeller)
   btc_ema200_align: false           # İsteğe bağlı: Altcoin yönünü BTC EMA200 ile hizala
   # Canlı işlem yürütme & portföy korumaları (fail-open, trading/execution.py)
-  max_correlation: 0.85             # Aynı yönde >0.85 korelasyonlu ikinci coini engelle
+  max_correlation: 0.75             # Aynı yönde >0.75 korelasyonlu ikinci coini engelle
   max_spread_pct: 0.0025            # %0.25 üzeri bid-ask spread varsa girişi atla
   max_abs_funding_rate: 0.0008      # Aşırı kalabalık futures funding (%0.08/8s) yönünde girişi atla
   use_intrabar_sl_tp: true          # 5m alt-mum high/low ile 30 dk cron arası iğne SL/TP koruması
