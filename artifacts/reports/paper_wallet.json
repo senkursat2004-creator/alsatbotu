@@ -63,46 +63,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-20T02:01:26.721202+00:00",
-      "symbol": "ARB/USDT",
-      "price": 0.1119,
-      "signal": "SHORT",
-      "confidence": 0.4646,
-      "prob_sell": 0.4646,
-      "prob_hold": 0.2259,
-      "prob_buy": 0.3094,
-      "action": "MAX_SAME_SIDE_LIMIT",
-      "equity": 9811.41
-    },
-    {
-      "timestamp": "2026-12-20T02:16:02.424869+00:00",
-      "symbol": "DOT/USDT",
-      "price": 0.592,
-      "signal": "SHORT",
-      "confidence": 0.458,
-      "prob_sell": 0.458,
-      "prob_hold": 0.2361,
-      "prob_buy": 0.3059,
-      "action": "HOLD",
-      "equity": 9826.67,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
-    {
-      "timestamp": "2026-12-20T02:16:03.153461+00:00",
-      "symbol": "AVAX/USDT",
-      "price": 6.052,
-      "signal": "FLAT",
-      "confidence": 0.3922,
-      "prob_sell": 0.3728,
-      "prob_hold": 0.235,
-      "prob_buy": 0.3922,
-      "action": "HOLD",
-      "equity": 9826.67,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
-    {
       "timestamp": "2026-12-20T02:16:13.325669+00:00",
       "symbol": "FIL/USDT",
       "price": 0.4534,
@@ -2779,8 +2739,48 @@
       "prob_buy": 0.2833,
       "action": "SL_SIDE_COOLDOWN",
       "equity": 9783.95
+    },
+    {
+      "timestamp": "2026-12-20T15:59:53.063175+00:00",
+      "symbol": "DOT/USDT",
+      "price": 0.587,
+      "signal": "SHORT",
+      "confidence": 0.5011,
+      "prob_sell": 0.5011,
+      "prob_hold": 0.2094,
+      "prob_buy": 0.2895,
+      "action": "HOLD",
+      "equity": 9783.95,
+      "data_source": "binance_rest",
+      "external_sources": []
+    },
+    {
+      "timestamp": "2026-12-20T15:59:55.892223+00:00",
+      "symbol": "FIL/USDT",
+      "price": 0.4518,
+      "signal": "SHORT",
+      "confidence": 0.4892,
+      "prob_sell": 0.4892,
+      "prob_hold": 0.2961,
+      "prob_buy": 0.2147,
+      "action": "SL_SIDE_COOLDOWN",
+      "equity": 9783.95,
+      "data_source": "binance_rest",
+      "external_sources": []
+    },
+    {
+      "timestamp": "2026-12-20T15:59:47.406653+00:00",
+      "symbol": "SOL/USDT",
+      "price": 59.98,
+      "signal": "SHORT",
+      "confidence": 0.4521,
+      "prob_sell": 0.4521,
+      "prob_hold": 0.2646,
+      "prob_buy": 0.2833,
+      "action": "SL_SIDE_COOLDOWN",
+      "equity": 9783.95
     }
   ],
-  "updated_at": "2026-12-20T15:31:23.587653+00:00",
+  "updated_at": "2026-12-20T15:59:57.913554+00:00",
   "last_daily_summary_day": "2026-12-19"
 }
