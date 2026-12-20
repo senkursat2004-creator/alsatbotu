@@ -18,7 +18,8 @@ from alsatbotu.backtest import run_backtest, run_walk_forward_validation
 from alsatbotu.config import RiskConfig, load_settings
 from alsatbotu.data import generate_synthetic_ohlcv
 from alsatbotu.features import add_technical_features
-from alsatbotu.trading import RiskManager
+from alsatbotu.trading import PaperTradingEngine, RiskManager
+from alsatbotu.trading.regime import regime_block_reason
 
 
 def _make_df(opens, highs, lows, closes, atr=None, ema200=None, freq="4h") -> pd.DataFrame:
@@ -350,3 +351,74 @@ def test_walk_forward_multiple_split_counts(n_splits: int) -> None:
     wf = run_walk_forward_validation(feat, settings, model_type="lightgbm", n_splits=n_splits)
     assert len(wf.folds) == n_splits
     assert wf.summary["worst_drawdown_pct"] <= 0.0
+
+
+def test_regime_volatility_and_wick_trap_filters() -> None:
+    cfg = RiskConfig(max_atr_pct=0.045, min_atr_pct=0.004, max_wick_ratio=0.65)
+    # High volatility blocks both sides
+    assert regime_block_reason("LONG", 100.0, cfg, atr_pct=0.05) == "FILTERED_BY_HIGH_VOLATILITY"
+    assert regime_block_reason("SHORT", 100.0, cfg, atr_pct=0.05) == "FILTERED_BY_HIGH_VOLATILITY"
+    # Low volatility (dead chop) blocks both sides
+    assert regime_block_reason("LONG", 100.0, cfg, atr_pct=0.002) == "FILTERED_BY_LOW_VOLATILITY"
+    assert regime_block_reason("SHORT", 100.0, cfg, atr_pct=0.002) == "FILTERED_BY_LOW_VOLATILITY"
+    # Normal volatility allowed
+    assert regime_block_reason("LONG", 100.0, cfg, atr_pct=0.02) is None
+    # Opposing rejection wick blocks entry; favorable wick does not
+    assert regime_block_reason("LONG", 100.0, cfg, atr_pct=0.02, upper_wick_ratio=0.75, lower_wick_ratio=0.1) == "FILTERED_BY_WICK_TRAP"
+    assert regime_block_reason("LONG", 100.0, cfg, atr_pct=0.02, upper_wick_ratio=0.1, lower_wick_ratio=0.80) is None
+    assert regime_block_reason("SHORT", 100.0, cfg, atr_pct=0.02, upper_wick_ratio=0.1, lower_wick_ratio=0.75) == "FILTERED_BY_WICK_TRAP"
+    assert regime_block_reason("SHORT", 100.0, cfg, atr_pct=0.02, upper_wick_ratio=0.80, lower_wick_ratio=0.1) is None
+    # Fail-open on missing / NaN inputs
+    assert regime_block_reason("LONG", 100.0, cfg, atr_pct=None, upper_wick_ratio=float("nan")) is None
+    assert regime_block_reason("SHORT", 100.0, cfg, atr_pct=float("nan"), lower_wick_ratio=None) is None
+
+
+@pytest.mark.parametrize(
+    "side,atr_val,high,low,expected_action",
+    [
+        ("LONG", 6.0, 101.0, 99.0, "FILTERED_BY_HIGH_VOLATILITY"),   # atr_pct = 0.06 > 0.045
+        ("LONG", 0.2, 101.0, 99.0, "FILTERED_BY_LOW_VOLATILITY"),    # atr_pct = 0.002 < 0.004
+        ("LONG", 2.0, 108.0, 99.0, "FILTERED_BY_WICK_TRAP"),         # upper wick = 8/9 = 0.89 > 0.65
+        ("SHORT", 2.0, 101.0, 92.0, "FILTERED_BY_WICK_TRAP"),        # lower wick = 8/9 = 0.89 > 0.65
+    ],
+)
+def test_backtest_and_live_engine_parity_for_new_regime_guards(
+    tmp_path: Path,
+    side: str,
+    atr_val: float,
+    high: float,
+    low: float,
+    expected_action: str,
+) -> None:
+    cfg = RiskConfig(
+        initial_capital=10000.0,
+        confidence_threshold=0.44,
+        trend_filter_ema200=False,
+        max_atr_pct=0.045,
+        min_atr_pct=0.004,
+        max_wick_ratio=0.65,
+    )
+    df = _make_df(
+        opens=[100.0, 100.0, 100.0],
+        highs=[high, 101.0, 101.0],
+        lows=[low, 99.0, 99.0],
+        closes=[100.0, 100.0, 100.0],
+        atr=[atr_val, atr_val, atr_val],
+    )
+    probs = np.array([[0.10, 0.10, 0.80], [0.10, 0.80, 0.10], [0.10, 0.80, 0.10]])
+    if side == "SHORT":
+        probs[0] = [0.80, 0.10, 0.10]
+
+    bt = run_backtest(df, probs, risk_cfg=cfg)
+    assert bt.metrics["total_trades"] == 0.0
+
+    candle_rng = high - low
+    regime = {
+        "atr_pct": atr_val / 100.0,
+        "upper_wick_ratio": max(0.0, min(1.0, (high - 100.0) / candle_rng)),
+        "lower_wick_ratio": max(0.0, min(1.0, (100.0 - low) / candle_rng)),
+    }
+    eng = PaperTradingEngine(wallet_path=tmp_path / f"w_{side}_{atr_val}_{high}_{low}.json", risk_cfg=cfg)
+    ev = eng.step("ETH/USDT", price=100.0, probs=tuple(probs[0]), regime=regime)
+    assert ev["action"] == expected_action
+    assert not eng.state["positions"]

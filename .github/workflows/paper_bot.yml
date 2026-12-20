@@ -50,7 +50,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          ~/.alsatbotu-venv/bin/python scripts/run_bot.py --once --interval 900 --daily-max-loss 0.03 --max-positions 5
+          ~/.alsatbotu-venv/bin/python scripts/run_bot.py --once --interval 900
 
       - name: Persist updated virtual wallet state
         run: |

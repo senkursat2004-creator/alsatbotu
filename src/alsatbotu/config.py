@@ -155,6 +155,9 @@ class RiskConfig(BaseModel):
     max_entry_extension_atr: float = Field(default=0.0, ge=0.0)  # 0 = off; block if |close-EMA21| > k*ATR
     btc_shock_pct: float = Field(default=0.0, ge=0.0, le=0.5)    # 0 = off; block LONG on BTC 24h crash
     btc_ema200_align: bool = False             # Alt LONG only when BTC > EMA200 (SHORT when below)
+    max_atr_pct: float = Field(default=0.0, ge=0.0, le=0.5)      # 0 = off; block entries when ATR/close > max_atr_pct
+    min_atr_pct: float = Field(default=0.0, ge=0.0, le=0.5)      # 0 = off; block entries in dead chop (ATR/close < min_atr_pct)
+    max_wick_ratio: float = Field(default=0.0, ge=0.0, le=1.0)   # 0 = off; block entries with extreme opposing rejection wick
     # Live-only execution & portfolio guards (no historical data available for backtest parity)
     max_correlation: float = Field(default=0.0, ge=0.0, le=1.0)  # 0 = off; skip candidates too correlated with same-side open positions
     max_spread_pct: float = Field(default=0.0, ge=0.0)           # 0 = off; skip if bid-ask spread too wide

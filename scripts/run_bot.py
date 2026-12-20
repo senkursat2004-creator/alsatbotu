@@ -357,6 +357,10 @@ def run_multi_symbol_tick(
                 ext_atr=ev["regime"].get("ext_atr"),
                 btc_ret_24h=ev["regime"].get("btc_ret_24h"),
                 btc_above_ema200=ev["regime"].get("btc_above_ema200"),
+                is_btc=sym.upper().startswith("BTC/"),
+                atr_pct=ev["regime"].get("atr_pct"),
+                upper_wick_ratio=ev["regime"].get("upper_wick_ratio"),
+                lower_wick_ratio=ev["regime"].get("lower_wick_ratio"),
             )
             if sig.side in ("LONG", "SHORT")
             else None
@@ -513,8 +517,8 @@ def main() -> None:
     parser.add_argument("--interval", type=int, default=900, help="Seconds between ticks (default: 900s = 15m)")
     parser.add_argument("--confidence", type=float, default=None, help="Minimum signal confidence threshold (defaults to model's calibrated threshold)")
     parser.add_argument("--trend-ema", type=int, default=None, choices=[0, 21, 50, 200], help="Trend filter EMA period (defaults to model's calibrated trend filter)")
-    parser.add_argument("--daily-max-loss", type=float, default=0.03, help="Daily circuit breaker max loss (0.03 = 3%%)")
-    parser.add_argument("--max-positions", type=int, default=5, help="Max simultaneous open positions across symbols (default: 5)")
+    parser.add_argument("--daily-max-loss", type=float, default=None, help="Daily circuit breaker max loss (defaults to settings.yaml)")
+    parser.add_argument("--max-positions", type=int, default=None, help="Max simultaneous open positions across symbols (defaults to settings.yaml)")
     parser.add_argument("--no-external", action="store_true", help="Disable external Futures/Macro/News enrichment")
     parser.add_argument("--testnet", action="store_true", help="Also mirror orders to Binance Spot Testnet")
     parser.add_argument("--once", action="store_true", help="Run a single evaluation tick and exit")
@@ -544,13 +548,24 @@ def main() -> None:
         use_cal_tf = bool(meta.get("calibrated_trend_filter_ema200", settings.risk.trend_filter_ema200))
         eff_trend_ema = 200 if use_cal_tf else 0
 
+    eff_daily_max_loss = (
+        float(args.daily_max_loss)
+        if args.daily_max_loss is not None
+        else float(settings.risk.daily_max_loss_pct)
+    )
+    eff_max_positions = (
+        max(1, int(args.max_positions))
+        if args.max_positions is not None
+        else max(1, int(settings.risk.max_open_positions))
+    )
+
     # Carry EVERY risk setting from settings.yaml (incl. regime / execution guards), overriding only CLI/meta values
     risk_cfg = settings.risk.model_copy(
         update={
             "trend_filter_ema200": (eff_trend_ema > 0),
-            "daily_max_loss_pct": args.daily_max_loss,
+            "daily_max_loss_pct": eff_daily_max_loss,
             "confidence_threshold": eff_confidence,
-            "max_open_positions": max(1, int(args.max_positions)),
+            "max_open_positions": eff_max_positions,
         }
     )
     risk_cfg = RiskConfig.model_validate(risk_cfg.model_dump())
@@ -569,7 +584,7 @@ def main() -> None:
         model_dir.name,
         timeframe,
         len(meta["feature_cols"]),
-        args.daily_max_loss * 100.0,
+        eff_daily_max_loss * 100.0,
         "ON" if notifier.enabled else "OFF",
     )
 
@@ -627,7 +642,7 @@ def main() -> None:
                     "interval_seconds": args.interval,
                     "confidence_threshold": eff_confidence,
                     "trailing_stop_enabled": True,
-                    "daily_max_loss_pct": args.daily_max_loss,
+                    "daily_max_loss_pct": eff_daily_max_loss,
                     "circuit_breaker_tripped": bool(engine.state.get("circuit_breaker_tripped", False)),
                     "telegram_enabled": notifier.enabled,
                     "last_tick_utc": now.isoformat(),

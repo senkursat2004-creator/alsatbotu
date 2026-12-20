@@ -431,6 +431,10 @@ class PaperTradingEngine:
                     ext_atr=regime.get("ext_atr"),
                     btc_ret_24h=regime.get("btc_ret_24h"),
                     btc_above_ema200=regime.get("btc_above_ema200"),
+                    is_btc=symbol.upper().startswith("BTC/"),
+                    atr_pct=regime.get("atr_pct"),
+                    upper_wick_ratio=regime.get("upper_wick_ratio"),
+                    lower_wick_ratio=regime.get("lower_wick_ratio"),
                 )
                 if reason is not None:
                     allow = False

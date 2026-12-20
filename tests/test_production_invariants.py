@@ -639,6 +639,8 @@ def test_ci_workflow_yaml_cron_and_safety_invariants() -> None:
     run_cmd = next(s["run"] for s in steps if "scripts/run_bot.py" in str(s.get("run", "")))
     assert "--once" in run_cmd
     assert "--interval 900" in run_cmd
+    assert "--daily-max-loss" not in run_cmd
+    assert "--max-positions" not in run_cmd
     persist_cmd = next(s["run"] for s in steps if "git push" in str(s.get("run", "")))
     assert "git rebase --abort" in persist_cmd
     assert "exit 1" in persist_cmd
@@ -657,11 +659,17 @@ def test_settings_risk_invariants_safe_for_live() -> None:
     r = settings.risk
     assert r.use_atr_sl_tp is True
     assert r.tp_atr_mult > r.sl_atr_mult > 0
-    assert 0.005 <= r.risk_per_trade_pct <= 0.015
-    assert 1 <= r.max_same_side_positions <= r.max_open_positions
+    assert 0.002 <= r.risk_per_trade_pct <= 0.01
+    assert r.daily_max_loss_pct <= 0.02
+    assert r.max_open_positions <= 3
+    assert r.max_same_side_positions == 1
     assert r.post_sl_side_cooldown_hours >= 4.0
-    assert r.btc_shock_pct >= 0.04
-    assert 0.0 < r.max_correlation <= 0.75
+    assert r.htf_trend_filter is True
+    assert r.btc_ema200_align is True
+    assert 0.0 < r.btc_shock_pct <= 0.04
+    assert r.max_atr_pct > r.min_atr_pct > 0
+    assert 0.0 < r.max_wick_ratio <= 0.75
+    assert 0.0 < r.max_correlation <= 0.70
     assert r.use_intrabar_sl_tp is True
 
 

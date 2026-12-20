@@ -69,6 +69,28 @@ def run_backtest(
     ext_atrs = _opt_col("ext_atr")
     btc_rets = _opt_col("btc_ret_24h")
     btc_aboves = _opt_col("btc_above_ema200")
+    if "atr_pct" in df.columns:
+        atr_pcts = _opt_col("atr_pct")
+    else:
+        atr_pcts = np.where(closes > 0, atrs / np.where(closes > 0, closes, 1.0), np.nan)
+    candle_rng = highs - lows
+    safe_rng = np.where(candle_rng > 0, candle_rng, 1.0)
+    if "upper_wick_ratio" in df.columns:
+        upper_wicks = _opt_col("upper_wick_ratio")
+    else:
+        upper_wicks = np.where(
+            candle_rng > 0,
+            np.clip((highs - np.maximum(opens, closes)) / safe_rng, 0.0, 1.0),
+            np.nan,
+        )
+    if "lower_wick_ratio" in df.columns:
+        lower_wicks = _opt_col("lower_wick_ratio")
+    else:
+        lower_wicks = np.where(
+            candle_rng > 0,
+            np.clip((np.minimum(opens, closes) - lows) / safe_rng, 0.0, 1.0),
+            np.nan,
+        )
     filter_counts: dict[str, int] = {}
 
     for i in range(len(df)):
@@ -326,6 +348,9 @@ def run_backtest(
                         ext_atr=ext_atrs[i],
                         btc_ret_24h=btc_rets[i],
                         btc_above_ema200=btc_aboves[i],
+                        atr_pct=atr_pcts[i],
+                        upper_wick_ratio=upper_wicks[i],
+                        lower_wick_ratio=lower_wicks[i],
                     )
                     if reason is not None:
                         allow = False

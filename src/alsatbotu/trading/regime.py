@@ -23,7 +23,15 @@ from alsatbotu.config import RiskConfig
 
 BARS_PER_DAY = {"1m": 1440, "5m": 288, "15m": 96, "30m": 48, "1h": 24, "4h": 6, "1d": 1}
 
-REGIME_COLUMNS = ("htf_ema", "ext_atr", "btc_ret_24h", "btc_above_ema200")
+REGIME_COLUMNS = (
+    "htf_ema",
+    "ext_atr",
+    "btc_ret_24h",
+    "btc_above_ema200",
+    "atr_pct",
+    "upper_wick_ratio",
+    "lower_wick_ratio",
+)
 
 
 def _finite(x: Any) -> bool:
@@ -39,11 +47,14 @@ def regime_filters_enabled(cfg: RiskConfig) -> bool:
         or cfg.max_entry_extension_atr > 0
         or cfg.btc_shock_pct > 0
         or cfg.btc_ema200_align
+        or cfg.max_atr_pct > 0
+        or cfg.min_atr_pct > 0
+        or cfg.max_wick_ratio > 0
     )
 
 
 def compute_symbol_regime(featured_df: pd.DataFrame, timeframe: str, htf_ema_days: int = 50) -> pd.DataFrame:
-    """Return DataFrame with `htf_ema` and `ext_atr` columns aligned to featured_df rows."""
+    """Return DataFrame with closed-candle symbol regime columns aligned to featured_df rows."""
     bpd = BARS_PER_DAY.get(timeframe, 6)
     close = featured_df["close"].astype(float)
     span = max(2, int(htf_ema_days * bpd))
@@ -51,7 +62,27 @@ def compute_symbol_regime(featured_df: pd.DataFrame, timeframe: str, htf_ema_day
     ema21 = featured_df["ema_21"].astype(float) if "ema_21" in featured_df.columns else close.ewm(span=21, adjust=False).mean()
     atr = featured_df["atr"].astype(float) if "atr" in featured_df.columns else pd.Series(np.nan, index=featured_df.index)
     ext_atr = (close - ema21) / atr.replace(0.0, np.nan)
-    return pd.DataFrame({"htf_ema": htf_ema, "ext_atr": ext_atr}, index=featured_df.index)
+    atr_pct = atr / close.replace(0.0, np.nan)
+    if {"open", "high", "low"}.issubset(featured_df.columns):
+        open_ = featured_df["open"].astype(float)
+        high = featured_df["high"].astype(float)
+        low = featured_df["low"].astype(float)
+        candle_range = (high - low).replace(0.0, np.nan)
+        upper_wick_ratio = ((high - np.maximum(open_, close)) / candle_range).clip(0.0, 1.0)
+        lower_wick_ratio = ((np.minimum(open_, close) - low) / candle_range).clip(0.0, 1.0)
+    else:
+        upper_wick_ratio = pd.Series(np.nan, index=featured_df.index)
+        lower_wick_ratio = pd.Series(np.nan, index=featured_df.index)
+    return pd.DataFrame(
+        {
+            "htf_ema": htf_ema,
+            "ext_atr": ext_atr,
+            "atr_pct": atr_pct,
+            "upper_wick_ratio": upper_wick_ratio,
+            "lower_wick_ratio": lower_wick_ratio,
+        },
+        index=featured_df.index,
+    )
 
 
 def compute_btc_regime(btc_df: pd.DataFrame, timeframe: str) -> pd.DataFrame:
@@ -82,6 +113,9 @@ def add_regime_columns(
     sym_reg = compute_symbol_regime(out, timeframe, htf_ema_days=htf_ema_days)
     out["htf_ema"] = sym_reg["htf_ema"].to_numpy()
     out["ext_atr"] = sym_reg["ext_atr"].to_numpy()
+    out["atr_pct"] = sym_reg["atr_pct"].to_numpy()
+    out["upper_wick_ratio"] = sym_reg["upper_wick_ratio"].to_numpy()
+    out["lower_wick_ratio"] = sym_reg["lower_wick_ratio"].to_numpy()
     if btc_featured_df is not None and len(btc_featured_df) > 0:
         btc_reg = compute_btc_regime(btc_featured_df, timeframe).sort_values("timestamp")
         left = out[["timestamp"]].copy()
@@ -104,6 +138,9 @@ def latest_regime_snapshot(featured_df: pd.DataFrame, timeframe: str, htf_ema_da
     return {
         "htf_ema": float(last["htf_ema"]) if _finite(last["htf_ema"]) else None,
         "ext_atr": float(last["ext_atr"]) if _finite(last["ext_atr"]) else None,
+        "atr_pct": float(last["atr_pct"]) if _finite(last["atr_pct"]) else None,
+        "upper_wick_ratio": float(last["upper_wick_ratio"]) if _finite(last["upper_wick_ratio"]) else None,
+        "lower_wick_ratio": float(last["lower_wick_ratio"]) if _finite(last["lower_wick_ratio"]) else None,
     }
 
 
@@ -125,6 +162,9 @@ def regime_block_reason(
     btc_ret_24h: float | None = None,
     btc_above_ema200: float | None = None,
     is_btc: bool = False,
+    atr_pct: float | None = None,
+    upper_wick_ratio: float | None = None,
+    lower_wick_ratio: float | None = None,
 ) -> str | None:
     """Return a block reason string if the entry violates a regime filter, else None.
 
@@ -152,4 +192,13 @@ def regime_block_reason(
             return "FILTERED_BY_BTC_TREND"
         if side == "SHORT" and float(btc_above_ema200) >= 0.5:
             return "FILTERED_BY_BTC_TREND"
+    if cfg.max_atr_pct > 0 and _finite(atr_pct) and float(atr_pct) > cfg.max_atr_pct:
+        return "FILTERED_BY_HIGH_VOLATILITY"
+    if cfg.min_atr_pct > 0 and _finite(atr_pct) and float(atr_pct) < cfg.min_atr_pct:
+        return "FILTERED_BY_LOW_VOLATILITY"
+    if cfg.max_wick_ratio > 0:
+        if side == "LONG" and _finite(upper_wick_ratio) and float(upper_wick_ratio) > cfg.max_wick_ratio:
+            return "FILTERED_BY_WICK_TRAP"
+        if side == "SHORT" and _finite(lower_wick_ratio) and float(lower_wick_ratio) > cfg.max_wick_ratio:
+            return "FILTERED_BY_WICK_TRAP"
     return None
