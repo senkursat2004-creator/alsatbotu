@@ -19,15 +19,16 @@
       "side": "SHORT",
       "entry_time": "2026-12-20T23:16:24.497537+00:00",
       "entry_price": 0.44467755000000003,
-      "last_price": 0.4449,
+      "last_price": 0.4452,
       "qty": 2503.1055954067106,
       "notional": 1113.0748635567475,
       "stop_loss": 0.4642684674584589,
       "take_profit": 0.40810783741087675,
       "trailing_active": false,
-      "peak_price": 0.44467755000000003,
+      "peak_price": 0.4445,
       "entry_fee": 1.1130748635567476,
-      "confidence": 0.47491818751345
+      "confidence": 0.47491818751345,
+      "ib_checked_until": "2026-12-20T23:31:16.324837+00:00"
     }
   },
   "position": {
@@ -35,15 +36,16 @@
     "side": "SHORT",
     "entry_time": "2026-12-20T23:16:24.497537+00:00",
     "entry_price": 0.44467755000000003,
-    "last_price": 0.4449,
+    "last_price": 0.4452,
     "qty": 2503.1055954067106,
     "notional": 1113.0748635567475,
     "stop_loss": 0.4642684674584589,
     "take_profit": 0.40810783741087675,
     "trailing_active": false,
-    "peak_price": 0.44467755000000003,
+    "peak_price": 0.4445,
     "entry_fee": 1.1130748635567476,
-    "confidence": 0.47491818751345
+    "confidence": 0.47491818751345,
+    "ib_checked_until": "2026-12-20T23:31:16.324837+00:00"
   },
   "trades": [
     {
@@ -138,60 +140,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-20T13:45:58.844272+00:00",
-      "symbol": "AVAX/USDT",
-      "price": 6.1,
-      "signal": "FLAT",
-      "confidence": 0.3828,
-      "prob_sell": 0.3828,
-      "prob_hold": 0.2384,
-      "prob_buy": 0.3788,
-      "action": "HOLD",
-      "equity": 9763.69,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
-    {
-      "timestamp": "2026-12-20T13:46:05.130445+00:00",
-      "symbol": "DOT/USDT",
-      "price": 0.602,
-      "signal": "SHORT",
-      "confidence": 0.5011,
-      "prob_sell": 0.5011,
-      "prob_hold": 0.2094,
-      "prob_buy": 0.2895,
-      "action": "HOLD",
-      "equity": 9763.69,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
-    {
-      "timestamp": "2026-12-20T13:46:07.515008+00:00",
-      "symbol": "FIL/USDT",
-      "price": 0.4656,
-      "signal": "SHORT",
-      "confidence": 0.4892,
-      "prob_sell": 0.4892,
-      "prob_hold": 0.2961,
-      "prob_buy": 0.2147,
-      "action": "SL_SIDE_COOLDOWN",
-      "equity": 9763.69
-    },
-    {
-      "timestamp": "2026-12-20T14:01:21.356006+00:00",
-      "symbol": "AVAX/USDT",
-      "price": 6.025,
-      "signal": "FLAT",
-      "confidence": 0.3828,
-      "prob_sell": 0.3828,
-      "prob_hold": 0.2384,
-      "prob_buy": 0.3788,
-      "action": "TRAIL_STOP_MOVED",
-      "equity": 9788.15,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
     {
       "timestamp": "2026-12-20T14:01:27.502899+00:00",
       "symbol": "DOT/USDT",
@@ -2922,8 +2870,62 @@
       "prob_buy": 0.2756,
       "action": "MAX_SAME_SIDE_LIMIT",
       "equity": 9805.96
+    },
+    {
+      "timestamp": "2026-12-20T23:31:16.324837+00:00",
+      "symbol": "FIL/USDT",
+      "price": 0.4452,
+      "signal": "SHORT",
+      "confidence": 0.4749,
+      "prob_sell": 0.4749,
+      "prob_hold": 0.3203,
+      "prob_buy": 0.2048,
+      "action": "HOLD",
+      "equity": 9805.21,
+      "data_source": "binance_rest",
+      "external_sources": []
+    },
+    {
+      "timestamp": "2026-12-20T23:31:22.591933+00:00",
+      "symbol": "DOT/USDT",
+      "price": 0.582,
+      "signal": "SHORT",
+      "confidence": 0.486,
+      "prob_sell": 0.486,
+      "prob_hold": 0.2149,
+      "prob_buy": 0.2991,
+      "action": "HOLD",
+      "equity": 9805.21,
+      "data_source": "binance_rest",
+      "external_sources": []
+    },
+    {
+      "timestamp": "2026-12-20T23:31:18.168704+00:00",
+      "symbol": "SOL/USDT",
+      "price": 59.33,
+      "signal": "SHORT",
+      "confidence": 0.4714,
+      "prob_sell": 0.4714,
+      "prob_hold": 0.2524,
+      "prob_buy": 0.2762,
+      "action": "HOLD",
+      "equity": 9805.21,
+      "data_source": "binance_rest",
+      "external_sources": []
+    },
+    {
+      "timestamp": "2026-12-20T23:31:24.233275+00:00",
+      "symbol": "ARB/USDT",
+      "price": 0.1096,
+      "signal": "SHORT",
+      "confidence": 0.442,
+      "prob_sell": 0.442,
+      "prob_hold": 0.2824,
+      "prob_buy": 0.2756,
+      "action": "MAX_SAME_SIDE_LIMIT",
+      "equity": 9805.21
     }
   ],
-  "updated_at": "2026-12-20T23:16:27.482224+00:00",
+  "updated_at": "2026-12-20T23:31:26.365517+00:00",
   "last_daily_summary_day": "2026-12-20"
 }
