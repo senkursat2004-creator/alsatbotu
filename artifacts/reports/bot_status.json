@@ -26,12 +26,12 @@
   "daily_max_loss_pct": 0.02,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2026-12-21T12:16:01.918792+00:00",
+  "last_tick_utc": "2026-12-21T12:31:20.528582+00:00",
   "next_tick_utc": null,
   "scan_summary": [
     {
       "symbol": "FIL/USDT",
-      "price": 0.437,
+      "price": 0.4396,
       "signal": "FLAT",
       "confidence": 0.4132,
       "score": 0.0,
@@ -41,7 +41,7 @@
     },
     {
       "symbol": "BTC/USDT",
-      "price": 45010.26,
+      "price": 45060.19,
       "signal": "FLAT",
       "confidence": 0.379,
       "score": 0.0,
@@ -51,7 +51,7 @@
     },
     {
       "symbol": "ETH/USDT",
-      "price": 1491.35,
+      "price": 1494.19,
       "signal": "FLAT",
       "confidence": 0.3879,
       "score": 0.0,
@@ -61,7 +61,7 @@
     },
     {
       "symbol": "SOL/USDT",
-      "price": 57.81,
+      "price": 57.85,
       "signal": "FLAT",
       "confidence": 0.4283,
       "score": 0.0,
@@ -71,7 +71,7 @@
     },
     {
       "symbol": "BNB/USDT",
-      "price": 440.2,
+      "price": 440.4,
       "signal": "FLAT",
       "confidence": 0.3924,
       "score": 0.0,
@@ -81,7 +81,7 @@
     },
     {
       "symbol": "XRP/USDT",
-      "price": 0.7577,
+      "price": 0.7586,
       "signal": "FLAT",
       "confidence": 0.3587,
       "score": 0.0,
@@ -91,7 +91,7 @@
     },
     {
       "symbol": "AVAX/USDT",
-      "price": 5.781,
+      "price": 5.805,
       "signal": "FLAT",
       "confidence": 0.3614,
       "score": 0.0,
@@ -101,7 +101,7 @@
     },
     {
       "symbol": "ADA/USDT",
-      "price": 0.127,
+      "price": 0.1276,
       "signal": "FLAT",
       "confidence": 0.3539,
       "score": 0.0,
@@ -111,7 +111,7 @@
     },
     {
       "symbol": "DOGE/USDT",
-      "price": 0.04791,
+      "price": 0.04794,
       "signal": "FLAT",
       "confidence": 0.401,
       "score": 0.0,
@@ -121,7 +121,7 @@
     },
     {
       "symbol": "LINK/USDT",
-      "price": 7.743,
+      "price": 7.757,
       "signal": "FLAT",
       "confidence": 0.4391,
       "score": 0.0,
@@ -131,7 +131,7 @@
     },
     {
       "symbol": "SUI/USDT",
-      "price": 0.5701,
+      "price": 0.5721,
       "signal": "FLAT",
       "confidence": 0.3911,
       "score": 0.0,
@@ -141,7 +141,7 @@
     },
     {
       "symbol": "DOT/USDT",
-      "price": 0.558,
+      "price": 0.561,
       "signal": "FLAT",
       "confidence": 0.4087,
       "score": 0.0,
@@ -151,7 +151,7 @@
     },
     {
       "symbol": "LTC/USDT",
-      "price": 41.33,
+      "price": 41.58,
       "signal": "FLAT",
       "confidence": 0.3698,
       "score": 0.0,
@@ -161,7 +161,7 @@
     },
     {
       "symbol": "NEAR/USDT",
-      "price": 2.252,
+      "price": 2.265,
       "signal": "FLAT",
       "confidence": 0.4377,
       "score": 0.0,
@@ -171,7 +171,7 @@
     },
     {
       "symbol": "ARB/USDT",
-      "price": 0.1059,
+      "price": 0.1066,
       "signal": "FLAT",
       "confidence": 0.3993,
       "score": 0.0,
@@ -181,19 +181,34 @@
     }
   ],
   "last_event": {
-    "timestamp": "2026-12-21T12:16:02.942222+00:00",
+    "timestamp": "2026-12-21T12:31:21.249876+00:00",
     "symbol": "FIL/USDT",
-    "price": 0.437,
+    "price": 0.4396,
     "signal": "FLAT",
     "confidence": 0.4132,
     "prob_sell": 0.4132,
     "prob_hold": 0.3995,
     "prob_buy": 0.1873,
-    "action": "HOLD",
-    "equity": 9827.17,
+    "action": "CLOSE_SHORT (TRAILING_STOP)",
+    "equity": 9823.07,
+    "trade": {
+      "symbol": "FIL/USDT",
+      "side": "SHORT",
+      "entry_time": "2026-12-20T23:16:24.497537+00:00",
+      "exit_time": "2026-12-21T12:31:21.249876+00:00",
+      "entry_price": 0.44467755000000003,
+      "exit_price": 0.4398326064,
+      "qty": 1251.5527977033553,
+      "notional": 556.5374317783737,
+      "fees": 1.1070111608394524,
+      "net_pnl": 4.9566915564555645,
+      "return_pct": 0.8906304002979327,
+      "confidence": 0.47491818751345,
+      "exit_reason": "TRAILING_STOP"
+    },
     "data_source": "binance_rest",
     "external_sources": [],
-    "open_positions_count": 1
+    "open_positions_count": 0
   },
   "last_error": null
 }

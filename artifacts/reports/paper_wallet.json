@@ -1,11 +1,11 @@
 {
   "initial_capital": 10000.0,
-  "cash": 9817.558315233975,
+  "cash": 9823.071544222208,
   "day_utc": "2026-12-21",
   "day_start_equity": 9804.20495726385,
   "circuit_breaker_tripped": false,
   "last_closed_candle": {
-    "FIL/USDT": "2026-12-18 16:00:00+00:00",
+    "FIL/USDT": "2026-12-21 08:00:00+00:00",
     "DOT/USDT": "2026-12-20 16:00:00+00:00",
     "AVAX/USDT": "2026-12-20 08:00:00+00:00",
     "SOL/USDT": "2026-12-20 16:00:00+00:00"
@@ -13,42 +13,8 @@
   "side_sl_cooldown_until": {
     "SHORT": "2026-12-20T17:14:20.053723+00:00"
   },
-  "positions": {
-    "FIL/USDT": {
-      "symbol": "FIL/USDT",
-      "side": "SHORT",
-      "entry_time": "2026-12-20T23:16:24.497537+00:00",
-      "entry_price": 0.44467755000000003,
-      "last_price": 0.437,
-      "qty": 1251.5527977033553,
-      "notional": 556.5374317783737,
-      "stop_loss": 0.4396128,
-      "take_profit": 0.40810783741087675,
-      "trailing_active": true,
-      "peak_price": 0.4344,
-      "entry_fee": 0.5565374317783738,
-      "confidence": 0.47491818751345,
-      "ib_checked_until": "2026-12-21T12:16:02.942222+00:00",
-      "partial_tp_done": true
-    }
-  },
-  "position": {
-    "symbol": "FIL/USDT",
-    "side": "SHORT",
-    "entry_time": "2026-12-20T23:16:24.497537+00:00",
-    "entry_price": 0.44467755000000003,
-    "last_price": 0.437,
-    "qty": 1251.5527977033553,
-    "notional": 556.5374317783737,
-    "stop_loss": 0.4396128,
-    "take_profit": 0.40810783741087675,
-    "trailing_active": true,
-    "peak_price": 0.4344,
-    "entry_fee": 0.5565374317783738,
-    "confidence": 0.47491818751345,
-    "ib_checked_until": "2026-12-21T12:16:02.942222+00:00",
-    "partial_tp_done": true
-  },
+  "positions": {},
+  "position": null,
   "trades": [
     {
       "symbol": "FIL/USDT",
@@ -154,38 +120,24 @@
       "return_pct": 1.8844789555937942,
       "confidence": 0.47491818751345,
       "exit_reason": "PARTIAL_TP_50"
+    },
+    {
+      "symbol": "FIL/USDT",
+      "side": "SHORT",
+      "entry_time": "2026-12-20T23:16:24.497537+00:00",
+      "exit_time": "2026-12-21T12:31:21.249876+00:00",
+      "entry_price": 0.44467755000000003,
+      "exit_price": 0.4398326064,
+      "qty": 1251.5527977033553,
+      "notional": 556.5374317783737,
+      "fees": 1.1070111608394524,
+      "net_pnl": 4.9566915564555645,
+      "return_pct": 0.8906304002979327,
+      "confidence": 0.47491818751345,
+      "exit_reason": "TRAILING_STOP"
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-20T21:46:03.427852+00:00",
-      "symbol": "DOT/USDT",
-      "price": 0.583,
-      "signal": "SHORT",
-      "confidence": 0.486,
-      "prob_sell": 0.486,
-      "prob_hold": 0.2149,
-      "prob_buy": 0.2991,
-      "action": "PARTIAL_TP_SHORT",
-      "equity": 9805.56,
-      "trade": {
-        "symbol": "DOT/USDT",
-        "side": "SHORT",
-        "entry_time": "2026-12-20T17:16:11.707686+00:00",
-        "exit_time": "2026-12-20T21:46:03.427852+00:00",
-        "entry_price": 0.5907045,
-        "exit_price": 0.5791798552049999,
-        "qty": 1237.187368751717,
-        "notional": 730.8121460647985,
-        "fees": 1.4473661471598729,
-        "net_pnl": 12.810778822564396,
-        "return_pct": 1.7529510000000068,
-        "confidence": 0.5227756083287886,
-        "exit_reason": "PARTIAL_TP_50"
-      },
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
     {
       "timestamp": "2026-12-20T21:46:05.457325+00:00",
       "symbol": "SOL/USDT",
@@ -2898,8 +2850,35 @@
       "prob_buy": 0.1873,
       "action": "HOLD",
       "equity": 9827.17
+    },
+    {
+      "timestamp": "2026-12-21T12:31:21.249876+00:00",
+      "symbol": "FIL/USDT",
+      "price": 0.4396,
+      "signal": "FLAT",
+      "confidence": 0.4132,
+      "prob_sell": 0.4132,
+      "prob_hold": 0.3995,
+      "prob_buy": 0.1873,
+      "action": "CLOSE_SHORT (TRAILING_STOP)",
+      "equity": 9823.07,
+      "trade": {
+        "symbol": "FIL/USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-20T23:16:24.497537+00:00",
+        "exit_time": "2026-12-21T12:31:21.249876+00:00",
+        "entry_price": 0.44467755000000003,
+        "exit_price": 0.4398326064,
+        "qty": 1251.5527977033553,
+        "notional": 556.5374317783737,
+        "fees": 1.1070111608394524,
+        "net_pnl": 4.9566915564555645,
+        "return_pct": 0.8906304002979327,
+        "confidence": 0.47491818751345,
+        "exit_reason": "TRAILING_STOP"
+      }
     }
   ],
-  "updated_at": "2026-12-21T12:16:16.333560+00:00",
+  "updated_at": "2026-12-21T12:31:32.174556+00:00",
   "last_daily_summary_day": "2026-12-20"
 }
