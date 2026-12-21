@@ -19,7 +19,7 @@
       "side": "SHORT",
       "entry_time": "2026-12-20T23:16:24.497537+00:00",
       "entry_price": 0.44467755000000003,
-      "last_price": 0.4441,
+      "last_price": 0.4444,
       "qty": 2503.1055954067106,
       "notional": 1113.0748635567475,
       "stop_loss": 0.4642684674584589,
@@ -28,7 +28,7 @@
       "peak_price": 0.4409,
       "entry_fee": 1.1130748635567476,
       "confidence": 0.47491818751345,
-      "ib_checked_until": "2026-12-21T02:46:12.539348+00:00"
+      "ib_checked_until": "2026-12-21T03:01:23.701813+00:00"
     }
   },
   "position": {
@@ -36,7 +36,7 @@
     "side": "SHORT",
     "entry_time": "2026-12-20T23:16:24.497537+00:00",
     "entry_price": 0.44467755000000003,
-    "last_price": 0.4441,
+    "last_price": 0.4444,
     "qty": 2503.1055954067106,
     "notional": 1113.0748635567475,
     "stop_loss": 0.4642684674584589,
@@ -45,7 +45,7 @@
     "peak_price": 0.4409,
     "entry_fee": 1.1130748635567476,
     "confidence": 0.47491818751345,
-    "ib_checked_until": "2026-12-21T02:46:12.539348+00:00"
+    "ib_checked_until": "2026-12-21T03:01:23.701813+00:00"
   },
   "trades": [
     {
@@ -140,88 +140,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-20T17:52:02.767332+00:00",
-      "symbol": "LINK/USDT",
-      "price": 7.962,
-      "signal": "SHORT",
-      "confidence": 0.4558,
-      "prob_sell": 0.4558,
-      "prob_hold": 0.249,
-      "prob_buy": 0.2951,
-      "action": "MAX_SAME_SIDE_LIMIT",
-      "equity": 9776.81,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
-    {
-      "timestamp": "2026-12-20T17:51:58.973514+00:00",
-      "symbol": "ETH/USDT",
-      "price": 1549.57,
-      "signal": "SHORT",
-      "confidence": 0.4509,
-      "prob_sell": 0.4509,
-      "prob_hold": 0.2575,
-      "prob_buy": 0.2916,
-      "action": "MAX_SAME_SIDE_LIMIT",
-      "equity": 9776.81
-    },
-    {
-      "timestamp": "2026-12-20T18:01:19.815419+00:00",
-      "symbol": "DOT/USDT",
-      "price": 0.592,
-      "signal": "SHORT",
-      "confidence": 0.5228,
-      "prob_sell": 0.5228,
-      "prob_hold": 0.2214,
-      "prob_buy": 0.2558,
-      "action": "HOLD",
-      "equity": 9779.28,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
-    {
-      "timestamp": "2026-12-20T18:01:30.902149+00:00",
-      "symbol": "FIL/USDT",
-      "price": 0.455,
-      "signal": "SHORT",
-      "confidence": 0.5008,
-      "prob_sell": 0.5008,
-      "prob_hold": 0.2886,
-      "prob_buy": 0.2106,
-      "action": "MAX_SAME_SIDE_LIMIT",
-      "equity": 9779.28,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
-    {
-      "timestamp": "2026-12-20T18:01:22.309151+00:00",
-      "symbol": "SOL/USDT",
-      "price": 60.05,
-      "signal": "SHORT",
-      "confidence": 0.4776,
-      "prob_sell": 0.4776,
-      "prob_hold": 0.2583,
-      "prob_buy": 0.2641,
-      "action": "MAX_SAME_SIDE_LIMIT",
-      "equity": 9779.28,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
-    {
-      "timestamp": "2026-12-20T18:01:30.134756+00:00",
-      "symbol": "ARB/USDT",
-      "price": 0.1121,
-      "signal": "SHORT",
-      "confidence": 0.4662,
-      "prob_sell": 0.4662,
-      "prob_hold": 0.2393,
-      "prob_buy": 0.2945,
-      "action": "MAX_SAME_SIDE_LIMIT",
-      "equity": 9779.28,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
     {
       "timestamp": "2026-12-20T18:01:26.062998+00:00",
       "symbol": "DOGE/USDT",
@@ -2911,8 +2829,90 @@
       "prob_buy": 0.2468,
       "action": "MAX_SAME_SIDE_LIMIT",
       "equity": 9807.96
+    },
+    {
+      "timestamp": "2026-12-21T03:01:23.701813+00:00",
+      "symbol": "FIL/USDT",
+      "price": 0.4444,
+      "signal": "SHORT",
+      "confidence": 0.4573,
+      "prob_sell": 0.4573,
+      "prob_hold": 0.3558,
+      "prob_buy": 0.1869,
+      "action": "HOLD",
+      "equity": 9807.21,
+      "data_source": "binance_rest",
+      "external_sources": []
+    },
+    {
+      "timestamp": "2026-12-21T03:01:26.537797+00:00",
+      "symbol": "SOL/USDT",
+      "price": 58.85,
+      "signal": "SHORT",
+      "confidence": 0.4776,
+      "prob_sell": 0.4776,
+      "prob_hold": 0.2704,
+      "prob_buy": 0.252,
+      "action": "MAX_SAME_SIDE_LIMIT",
+      "equity": 9807.21,
+      "data_source": "binance_rest",
+      "external_sources": []
+    },
+    {
+      "timestamp": "2026-12-21T03:01:33.268024+00:00",
+      "symbol": "DOT/USDT",
+      "price": 0.578,
+      "signal": "SHORT",
+      "confidence": 0.4661,
+      "prob_sell": 0.4661,
+      "prob_hold": 0.2472,
+      "prob_buy": 0.2867,
+      "action": "MAX_SAME_SIDE_LIMIT",
+      "equity": 9807.21,
+      "data_source": "binance_rest",
+      "external_sources": []
+    },
+    {
+      "timestamp": "2026-12-21T03:01:31.610609+00:00",
+      "symbol": "LINK/USDT",
+      "price": 7.752,
+      "signal": "SHORT",
+      "confidence": 0.4674,
+      "prob_sell": 0.4674,
+      "prob_hold": 0.2295,
+      "prob_buy": 0.3031,
+      "action": "MAX_SAME_SIDE_LIMIT",
+      "equity": 9807.21,
+      "data_source": "binance_rest",
+      "external_sources": []
+    },
+    {
+      "timestamp": "2026-12-21T03:01:25.703852+00:00",
+      "symbol": "ETH/USDT",
+      "price": 1500.46,
+      "signal": "SHORT",
+      "confidence": 0.4584,
+      "prob_sell": 0.4584,
+      "prob_hold": 0.2522,
+      "prob_buy": 0.2895,
+      "action": "MAX_SAME_SIDE_LIMIT",
+      "equity": 9807.21,
+      "data_source": "binance_rest",
+      "external_sources": []
+    },
+    {
+      "timestamp": "2026-12-21T03:01:35.755943+00:00",
+      "symbol": "ARB/USDT",
+      "price": 0.1087,
+      "signal": "SHORT",
+      "confidence": 0.4542,
+      "prob_sell": 0.4542,
+      "prob_hold": 0.299,
+      "prob_buy": 0.2468,
+      "action": "MAX_SAME_SIDE_LIMIT",
+      "equity": 9807.21
     }
   ],
-  "updated_at": "2026-12-21T02:46:22.952619+00:00",
+  "updated_at": "2026-12-21T03:01:40.540546+00:00",
   "last_daily_summary_day": "2026-12-20"
 }
