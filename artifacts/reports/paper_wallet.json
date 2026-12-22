@@ -169,20 +169,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-21T03:01:33.268024+00:00",
-      "symbol": "DOT/USDT",
-      "price": 0.578,
-      "signal": "SHORT",
-      "confidence": 0.4661,
-      "prob_sell": 0.4661,
-      "prob_hold": 0.2472,
-      "prob_buy": 0.2867,
-      "action": "MAX_SAME_SIDE_LIMIT",
-      "equity": 9807.21,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
-    {
       "timestamp": "2026-12-21T03:01:31.610609+00:00",
       "symbol": "LINK/USDT",
       "price": 7.752,
@@ -2730,8 +2716,20 @@
       "prob_buy": 0.2448,
       "action": "HOLD",
       "equity": 9872.3
+    },
+    {
+      "timestamp": "2026-12-22T16:01:37.424936+00:00",
+      "symbol": "ARB/USDT",
+      "price": 0.1009,
+      "signal": "FLAT",
+      "confidence": 0.4956,
+      "prob_sell": 0.2676,
+      "prob_hold": 0.4956,
+      "prob_buy": 0.2368,
+      "action": "HOLD",
+      "equity": 9872.3
     }
   ],
-  "updated_at": "2026-12-22T15:46:27.128396+00:00",
+  "updated_at": "2026-12-22T16:01:38.008512+00:00",
   "last_daily_summary_day": "2026-12-21"
 }
