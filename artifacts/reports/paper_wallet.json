@@ -1,11 +1,11 @@
 {
   "initial_capital": 10000.0,
-  "cash": 9847.550812044425,
+  "cash": 9872.30286957187,
   "day_utc": "2026-12-22",
   "day_start_equity": 9823.071544222208,
   "circuit_breaker_tripped": false,
   "last_closed_candle": {
-    "FIL/USDT": "2026-12-21 08:00:00+00:00",
+    "FIL/USDT": "2026-12-22 00:00:00+00:00",
     "DOT/USDT": "2026-12-20 16:00:00+00:00",
     "AVAX/USDT": "2026-12-20 08:00:00+00:00",
     "SOL/USDT": "2026-12-20 16:00:00+00:00"
@@ -13,42 +13,8 @@
   "side_sl_cooldown_until": {
     "SHORT": "2026-12-20T17:14:20.053723+00:00"
   },
-  "positions": {
-    "FIL/USDT": {
-      "symbol": "FIL/USDT",
-      "side": "SHORT",
-      "entry_time": "2026-12-22T00:02:00.769789+00:00",
-      "entry_price": 0.44877550000000005,
-      "last_price": 0.4296,
-      "qty": 1388.238182556328,
-      "notional": 623.0072844958074,
-      "stop_loss": 0.4289868,
-      "take_profit": 0.415754508994486,
-      "trailing_active": true,
-      "peak_price": 0.4239,
-      "entry_fee": 0.6230072844958074,
-      "confidence": 0.45525480674743257,
-      "ib_checked_until": "2026-12-22T05:31:32.701057+00:00",
-      "partial_tp_done": true
-    }
-  },
-  "position": {
-    "symbol": "FIL/USDT",
-    "side": "SHORT",
-    "entry_time": "2026-12-22T00:02:00.769789+00:00",
-    "entry_price": 0.44877550000000005,
-    "last_price": 0.4296,
-    "qty": 1388.238182556328,
-    "notional": 623.0072844958074,
-    "stop_loss": 0.4289868,
-    "take_profit": 0.415754508994486,
-    "trailing_active": true,
-    "peak_price": 0.4239,
-    "entry_fee": 0.6230072844958074,
-    "confidence": 0.45525480674743257,
-    "ib_checked_until": "2026-12-22T05:31:32.701057+00:00",
-    "partial_tp_done": true
-  },
+  "positions": {},
+  "position": null,
   "trades": [
     {
       "symbol": "FIL/USDT",
@@ -184,23 +150,24 @@
       "return_pct": 4.029210529540964,
       "confidence": 0.45525480674743257,
       "exit_reason": "PARTIAL_TP_50"
+    },
+    {
+      "symbol": "FIL/USDT",
+      "side": "SHORT",
+      "entry_time": "2026-12-22T00:02:00.769789+00:00",
+      "exit_time": "2026-12-22T05:46:00.706441+00:00",
+      "entry_price": 0.44877550000000005,
+      "exit_price": 0.43051515,
+      "qty": 1388.238182556328,
+      "notional": 623.0072844958074,
+      "fees": 1.2206648538947724,
+      "net_pnl": 24.129050242947724,
+      "return_pct": 3.872996487107704,
+      "confidence": 0.45525480674743257,
+      "exit_reason": "TRAILING_STOP"
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-21T01:16:06.052352+00:00",
-      "symbol": "LINK/USDT",
-      "price": 7.777,
-      "signal": "SHORT",
-      "confidence": 0.4674,
-      "prob_sell": 0.4674,
-      "prob_hold": 0.2295,
-      "prob_buy": 0.3031,
-      "action": "MAX_SAME_SIDE_LIMIT",
-      "equity": 9810.46,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
     {
       "timestamp": "2026-12-21T01:16:01.375576+00:00",
       "symbol": "ETH/USDT",
@@ -2802,8 +2769,35 @@
         "confidence": 0.45525480674743257,
         "exit_reason": "PARTIAL_TP_50"
       }
+    },
+    {
+      "timestamp": "2026-12-22T05:46:00.706441+00:00",
+      "symbol": "FIL/USDT",
+      "price": 0.4303,
+      "signal": "FLAT",
+      "confidence": 0.4339,
+      "prob_sell": 0.4339,
+      "prob_hold": 0.3178,
+      "prob_buy": 0.2484,
+      "action": "CLOSE_SHORT (TRAILING_STOP)",
+      "equity": 9872.3,
+      "trade": {
+        "symbol": "FIL/USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-22T00:02:00.769789+00:00",
+        "exit_time": "2026-12-22T05:46:00.706441+00:00",
+        "entry_price": 0.44877550000000005,
+        "exit_price": 0.43051515,
+        "qty": 1388.238182556328,
+        "notional": 623.0072844958074,
+        "fees": 1.2206648538947724,
+        "net_pnl": 24.129050242947724,
+        "return_pct": 3.872996487107704,
+        "confidence": 0.45525480674743257,
+        "exit_reason": "TRAILING_STOP"
+      }
     }
   ],
-  "updated_at": "2026-12-22T05:31:42.941140+00:00",
+  "updated_at": "2026-12-22T05:46:09.938514+00:00",
   "last_daily_summary_day": "2026-12-21"
 }
