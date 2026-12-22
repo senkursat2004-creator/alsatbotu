@@ -19,7 +19,7 @@
       "side": "SHORT",
       "entry_time": "2026-12-22T00:02:00.769789+00:00",
       "entry_price": 0.44877550000000005,
-      "last_price": 0.4474,
+      "last_price": 0.4476,
       "qty": 2776.476365112656,
       "notional": 1246.0145689916149,
       "stop_loss": 0.4664653166100969,
@@ -28,7 +28,7 @@
       "peak_price": 0.4445,
       "entry_fee": 1.246014568991615,
       "confidence": 0.45525480674743257,
-      "ib_checked_until": "2026-12-22T02:31:08.702500+00:00"
+      "ib_checked_until": "2026-12-22T02:45:58.426246+00:00"
     }
   },
   "position": {
@@ -36,7 +36,7 @@
     "side": "SHORT",
     "entry_time": "2026-12-22T00:02:00.769789+00:00",
     "entry_price": 0.44877550000000005,
-    "last_price": 0.4474,
+    "last_price": 0.4476,
     "qty": 2776.476365112656,
     "notional": 1246.0145689916149,
     "stop_loss": 0.4664653166100969,
@@ -45,7 +45,7 @@
     "peak_price": 0.4445,
     "entry_fee": 1.246014568991615,
     "confidence": 0.45525480674743257,
-    "ib_checked_until": "2026-12-22T02:31:08.702500+00:00"
+    "ib_checked_until": "2026-12-22T02:45:58.426246+00:00"
   },
   "trades": [
     {
@@ -170,20 +170,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-21T00:46:06.791753+00:00",
-      "symbol": "LINK/USDT",
-      "price": 7.816,
-      "signal": "SHORT",
-      "confidence": 0.4674,
-      "prob_sell": 0.4674,
-      "prob_hold": 0.2295,
-      "prob_buy": 0.3031,
-      "action": "MAX_SAME_SIDE_LIMIT",
-      "equity": 9808.21,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
     {
       "timestamp": "2026-12-21T00:46:02.677310+00:00",
       "symbol": "ETH/USDT",
@@ -2790,8 +2776,20 @@
       "prob_buy": 0.2396,
       "action": "HOLD",
       "equity": 9825.64
+    },
+    {
+      "timestamp": "2026-12-22T02:45:58.426246+00:00",
+      "symbol": "FIL/USDT",
+      "price": 0.4476,
+      "signal": "SHORT",
+      "confidence": 0.4553,
+      "prob_sell": 0.4553,
+      "prob_hold": 0.3051,
+      "prob_buy": 0.2396,
+      "action": "HOLD",
+      "equity": 9825.09
     }
   ],
-  "updated_at": "2026-12-22T02:31:19.632630+00:00",
+  "updated_at": "2026-12-22T02:46:07.522992+00:00",
   "last_daily_summary_day": "2026-12-21"
 }
