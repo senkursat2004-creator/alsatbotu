@@ -636,6 +636,8 @@ def test_ci_workflow_yaml_cron_and_safety_invariants() -> None:
     assert on_block["schedule"][0]["cron"] == "8,23,38,53 * * * *"
     assert wf["concurrency"]["cancel-in-progress"] is False
     steps = wf["jobs"]["run-paper-bot"]["steps"]
+    checkout_step = next(s for s in steps if str(s.get("uses", "")).startswith("actions/checkout@"))
+    assert checkout_step.get("with", {}).get("ref") == "main"
     run_cmd = next(s["run"] for s in steps if "scripts/run_bot.py" in str(s.get("run", "")))
     assert "--once" in run_cmd
     assert "--interval 900" in run_cmd
