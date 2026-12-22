@@ -169,20 +169,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-21T01:45:56.817640+00:00",
-      "symbol": "FIL/USDT",
-      "price": 0.442,
-      "signal": "SHORT",
-      "confidence": 0.4573,
-      "prob_sell": 0.4573,
-      "prob_hold": 0.3558,
-      "prob_buy": 0.1869,
-      "action": "HOLD",
-      "equity": 9813.22,
-      "data_source": "binance_rest",
-      "external_sources": []
-    },
-    {
       "timestamp": "2026-12-21T01:45:59.604430+00:00",
       "symbol": "SOL/USDT",
       "price": 58.92,
@@ -2784,8 +2770,20 @@
       "prob_buy": 0.2209,
       "action": "HOLD",
       "equity": 9872.3
+    },
+    {
+      "timestamp": "2026-12-22T08:01:24.781384+00:00",
+      "symbol": "BNB/USDT",
+      "price": 439.4,
+      "signal": "LONG",
+      "confidence": 0.441,
+      "prob_sell": 0.3172,
+      "prob_hold": 0.2418,
+      "prob_buy": 0.441,
+      "action": "FILTERED_BY_EMA200",
+      "equity": 9872.3
     }
   ],
-  "updated_at": "2026-12-22T07:46:14.620602+00:00",
+  "updated_at": "2026-12-22T08:01:34.057928+00:00",
   "last_daily_summary_day": "2026-12-21"
 }
