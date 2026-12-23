@@ -169,21 +169,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-21T18:01:33.891900+00:00",
-      "symbol": "FIL/USDT",
-      "price": 0.4402,
-      "signal": "FLAT",
-      "confidence": 0.4217,
-      "prob_sell": 0.3901,
-      "prob_hold": 0.4217,
-      "prob_buy": 0.1882,
-      "action": "HOLD",
-      "equity": 9823.07,
-      "data_source": "binance_rest",
-      "external_sources": [],
-      "open_positions_count": 0
-    },
-    {
       "timestamp": "2026-12-21T18:16:16.785963+00:00",
       "symbol": "FIL/USDT",
       "price": 0.4391,
@@ -2606,8 +2591,20 @@
       "prob_buy": 0.2494,
       "action": "HOLD",
       "equity": 9872.3
+    },
+    {
+      "timestamp": "2026-12-23T18:31:23.394778+00:00",
+      "symbol": "ADA/USDT",
+      "price": 0.1274,
+      "signal": "FLAT",
+      "confidence": 0.5077,
+      "prob_sell": 0.2429,
+      "prob_hold": 0.5077,
+      "prob_buy": 0.2494,
+      "action": "HOLD",
+      "equity": 9872.3
     }
   ],
-  "updated_at": "2026-12-23T18:16:12.817188+00:00",
+  "updated_at": "2026-12-23T18:31:30.221044+00:00",
   "last_daily_summary_day": "2026-12-23"
 }
