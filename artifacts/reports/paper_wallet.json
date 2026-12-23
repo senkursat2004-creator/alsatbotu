@@ -169,18 +169,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-21T21:31:22.950970+00:00",
-      "symbol": "ARB/USDT",
-      "price": 0.1029,
-      "signal": "FLAT",
-      "confidence": 0.4605,
-      "prob_sell": 0.3202,
-      "prob_hold": 0.4605,
-      "prob_buy": 0.2193,
-      "action": "HOLD",
-      "equity": 9823.07
-    },
-    {
       "timestamp": "2026-12-21T21:46:11.167528+00:00",
       "symbol": "ARB/USDT",
       "price": 0.103,
@@ -2603,8 +2591,20 @@
       "prob_buy": 0.3054,
       "action": "HOLD",
       "equity": 9872.3
+    },
+    {
+      "timestamp": "2026-12-23T21:54:58.372382+00:00",
+      "symbol": "SOL/USDT",
+      "price": 58.8,
+      "signal": "FLAT",
+      "confidence": 0.3628,
+      "prob_sell": 0.3628,
+      "prob_hold": 0.3318,
+      "prob_buy": 0.3054,
+      "action": "HOLD",
+      "equity": 9872.3
     }
   ],
-  "updated_at": "2026-12-23T21:46:10.733105+00:00",
+  "updated_at": "2026-12-23T21:55:08.650427+00:00",
   "last_daily_summary_day": "2026-12-23"
 }
