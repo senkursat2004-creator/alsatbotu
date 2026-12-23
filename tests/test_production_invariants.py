@@ -666,13 +666,102 @@ def test_settings_risk_invariants_safe_for_live() -> None:
     assert r.max_open_positions <= 3
     assert r.max_same_side_positions == 1
     assert r.post_sl_side_cooldown_hours >= 4.0
-    assert r.htf_trend_filter is True
-    assert r.btc_ema200_align is True
+    assert r.htf_trend_filter is False
+    assert r.btc_ema200_align is False
     assert 0.0 < r.btc_shock_pct <= 0.04
     assert r.max_atr_pct > r.min_atr_pct > 0
     assert 0.0 < r.max_wick_ratio <= 0.75
     assert 0.0 < r.max_correlation <= 0.70
     assert r.use_intrabar_sl_tp is True
+
+
+def test_analyze_universe_uses_regime_columns_constant() -> None:
+    src = (ROOT / "scripts" / "analyze_universe.py").read_text(encoding="utf-8")
+    assert "REGIME_COLUMNS" in src
+    assert 'for col in ("htf_ema", "ext_atr", "btc_ret_24h", "btc_above_ema200")' not in src
+
+
+def test_run_bot_scan_summary_and_fallback_prefers_directional(tmp_path: Path, monkeypatch) -> None:
+    mod = _load_run_bot_module()
+    settings = load_settings()
+    cfg = RiskConfig(
+        initial_capital=10000.0,
+        confidence_threshold=0.44,
+        trend_filter_ema200=True,
+        max_open_positions=3,
+        max_same_side_positions=1,
+    )
+    eng = PaperTradingEngine(wallet_path=tmp_path / "w.json", risk_cfg=cfg)
+
+    fake_evals = {
+        "ADA/USDT": {
+            "symbol": "ADA/USDT",
+            "price": 0.12,
+            "probs": (0.20, 0.55, 0.25),  # FLAT with high prob_hold
+            "timestamp": "2026-12-23T20:00:00+00:00",
+            "candle_time": "2026-12-23 16:00:00+00:00",
+            "candle_close": 0.12,
+            "atr": 0.002,
+            "ema_trend": 0.13,
+            "data_source": "binance_rest",
+            "external_sources": [],
+            "regime": {"htf_ema": 0.13, "ext_atr": -0.5, "atr_pct": 0.0167, "upper_wick_ratio": 0.1, "lower_wick_ratio": 0.1},
+            "btc_regime": None,
+            "returns": np.zeros(30),
+        },
+        "NEAR/USDT": {
+            "symbol": "NEAR/USDT",
+            "price": 2.20,
+            "probs": (0.18, 0.42, 0.40),  # FLAT near-miss (higher directional prob than ADA)
+            "timestamp": "2026-12-23T20:00:00+00:00",
+            "candle_time": "2026-12-23 16:00:00+00:00",
+            "candle_close": 2.20,
+            "atr": 0.04,
+            "ema_trend": 2.30,
+            "data_source": "binance_rest",
+            "external_sources": [],
+            "regime": {"htf_ema": 2.30, "ext_atr": -0.3, "atr_pct": 0.0182, "upper_wick_ratio": 0.1, "lower_wick_ratio": 0.1},
+            "btc_regime": None,
+            "returns": np.zeros(30),
+        },
+        "BNB/USDT": {
+            "symbol": "BNB/USDT",
+            "price": 440.0,
+            "probs": (0.20, 0.35, 0.45),  # LONG blocked by EMA200 (price < ema_trend)
+            "timestamp": "2026-12-23T20:00:00+00:00",
+            "candle_time": "2026-12-23 16:00:00+00:00",
+            "candle_close": 440.0,
+            "atr": 6.0,
+            "ema_trend": 460.0,
+            "data_source": "binance_rest",
+            "external_sources": [],
+            "regime": {"htf_ema": 460.0, "ext_atr": -0.2, "atr_pct": 0.0136, "upper_wick_ratio": 0.1, "lower_wick_ratio": 0.1},
+            "btc_regime": None,
+            "returns": np.zeros(30),
+        },
+    }
+    monkeypatch.setattr(mod, "_evaluate_symbol", lambda *args, **kwargs: fake_evals[args[4]])
+
+    event, scan_summary = mod.run_multi_symbol_tick(
+        model=None,
+        scaler=None,
+        meta={},
+        engine=eng,
+        settings=settings,
+        symbols=["ADA/USDT", "NEAR/USDT", "BNB/USDT"],
+        timeframe="4h",
+        use_external=False,
+        trend_ema_period=200,
+        notifier=None,
+    )
+    assert event["symbol"] == "BNB/USDT"
+    assert event["action"] == "FILTERED_BY_EMA200"
+    by_sym = {r["symbol"]: r for r in scan_summary}
+    for sym in ("ADA/USDT", "NEAR/USDT", "BNB/USDT"):
+        for k in ("prob_sell", "prob_hold", "prob_buy", "atr_pct"):
+            assert k in by_sym[sym]
+    assert by_sym["BNB/USDT"]["prob_buy"] == 0.45
+    assert by_sym["NEAR/USDT"]["prob_buy"] == 0.40
 
 
 def test_run_bot_excludes_weak_watch_coins() -> None:

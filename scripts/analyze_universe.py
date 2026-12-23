@@ -28,7 +28,7 @@ from alsatbotu.config import RiskConfig, Settings, load_settings
 from alsatbotu.data import fetch_ohlcv
 from alsatbotu.features import add_technical_features
 from alsatbotu.models import load_trained_artifact
-from alsatbotu.trading.regime import add_regime_columns
+from alsatbotu.trading.regime import REGIME_COLUMNS, add_regime_columns
 
 FILTER_VARIANTS: dict[str, dict[str, Any]] = {
     "baseline": {"htf_trend_filter": False, "max_entry_extension_atr": 0.0, "btc_shock_pct": 0.0, "btc_ema200_align": False},
@@ -105,7 +105,7 @@ def evaluate_symbol_backtest(
         featured_df, timeframe, btc_featured_df=btc_featured_df, htf_ema_days=risk_cfg.htf_ema_days
     )
     reg_clean = reg_full.dropna(subset=req_cols).reset_index(drop=True)
-    for col in ("htf_ema", "ext_atr", "btc_ret_24h", "btc_above_ema200"):
+    for col in REGIME_COLUMNS:
         clean_df[col] = reg_clean[col].to_numpy()
 
     X_scaled = scaler.transform(clean_df[req_cols].to_numpy(dtype=np.float32))

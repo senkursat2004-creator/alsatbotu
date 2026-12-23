@@ -442,10 +442,10 @@ class PaperTradingEngine:
 
             # Guard against stale mid-candle entries (e.g. 3.5h after a 4h candle closed when price already crashed/ran away)
             if allow and candle_close is not None and candle_close > 0:
-                if sig.side == "LONG" and (price < candle_close * 0.992 or price > candle_close * 1.018):
+                if sig.side == "LONG" and (price < candle_close * 0.988 or price > candle_close * 1.022):
                     allow = False
                     action = "STALE_CANDLE_PRICE_DRIFT"
-                elif sig.side == "SHORT" and (price > candle_close * 1.008 or price < candle_close * 0.982):
+                elif sig.side == "SHORT" and (price > candle_close * 1.012 or price < candle_close * 0.978):
                     allow = False
                     action = "STALE_CANDLE_PRICE_DRIFT"
 

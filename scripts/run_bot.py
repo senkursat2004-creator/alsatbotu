@@ -312,7 +312,7 @@ def run_multi_symbol_tick(
     evals_by_sym: dict[str, dict] = {}
     candidates: list[tuple[float, dict]] = []
     fallback_ev: dict | None = None
-    best_raw_conf = -1.0
+    best_fallback_key: tuple[int, float] = (-1, -1.0)
 
     # Ensure any currently open symbol is included even if not in default symbols list
     scan_list = list(dict.fromkeys(list(open_positions.keys()) + list(symbols)))
@@ -372,14 +372,23 @@ def run_multi_symbol_tick(
                 "price": _round_price(ev["price"]),
                 "signal": sig.side,
                 "confidence": round(sig.confidence, 4),
+                "prob_sell": round(sig.prob_sell, 4),
+                "prob_hold": round(sig.prob_hold, 4),
+                "prob_buy": round(sig.prob_buy, 4),
+                "atr_pct": round(float(ev["regime"]["atr_pct"]), 5) if ev["regime"].get("atr_pct") is not None else None,
                 "score": round(score, 4),
                 "trend_ok": trend_ok,
                 "regime_block": regime_reason,
                 "status": f"OPEN ({open_positions[sym]['side']})" if sym in open_positions else "WATCH",
             }
         )
-        if sig.confidence > best_raw_conf:
-            best_raw_conf = sig.confidence
+        dir_prob = max(sig.prob_buy, sig.prob_sell)
+        fb_key = (
+            1 if sig.side in ("LONG", "SHORT") else 0,
+            sig.confidence if sig.side in ("LONG", "SHORT") else dir_prob,
+        )
+        if fb_key > best_fallback_key:
+            best_fallback_key = fb_key
             fallback_ev = ev
         if sym not in open_positions and sig.side in ("LONG", "SHORT") and trend_ok and regime_reason is None:
             candidates.append((score, ev))

@@ -94,14 +94,14 @@ risk:
   partial_tp_trigger_pct: 0.020 # +%2.0 kârda yarısını realize et ve kalanı başabaşa çek
   max_holding_hours: 72.0
   # Piyasa rejimi giriş filtreleri (Backtest + Canlı Bot birebir eşit, trading/regime.py)
-  htf_trend_filter: true            # Günlük EMA-50 makro trend yön filtresi
+  htf_trend_filter: false           # EMA200 ile üçlü trend kilidini önlemek için kapalı (dengeli düşük risk)
   htf_ema_days: 50
-  max_entry_extension_atr: 2.0      # Aşırı uzamış mumda kovalamayı engelle (2.0 ATR)
-  btc_shock_pct: 0.03               # BTC 24s ±%3 şok kilidi (BTC rallisinde alt SHORT / çöküşte alt LONG engeller)
-  btc_ema200_align: true            # Altcoin yönünü BTC EMA200 makro trendiyle hizala
-  max_atr_pct: 0.045                # 4h ATR > %4.5 kaotik volatilite/ani çöküş anında girişi engelle
-  min_atr_pct: 0.004                # 4h ATR < %0.4 ölü yatay piyasada komisyon erimesini engelle
-  max_wick_ratio: 0.65              # Karşı yönde >%65 reddedilme iğnesi olan tuzak mumlarda girişi engelle
+  max_entry_extension_atr: 2.5      # 20-coin ablasyonunda PF 1.75->2.01 (panel dışı 1.31->1.49), DD -5.89%->-5.22%
+  btc_shock_pct: 0.04               # BTC 24s ±%4 şok kilidi (BTC rallisinde alt SHORT / çöküşte alt LONG engeller)
+  btc_ema200_align: false           # BTC ve altcoin ayrışmasında çifte kilidi önlemek için kapalı
+  max_atr_pct: 0.055                # 4h ATR > %5.5 kaotik volatilite/ani çöküş anında girişi engelle
+  min_atr_pct: 0.003                # 4h ATR < %0.3 ölü yatay piyasada komisyon erimesini engelle
+  max_wick_ratio: 0.70              # Karşı yönde >%70 reddedilme iğnesi olan tuzak mumlarda girişi engelle
   # Canlı işlem yürütme & portföy korumaları (fail-open, trading/execution.py)
   max_correlation: 0.70             # Aynı yönde >0.70 korelasyonlu ikinci coini engelle
   max_spread_pct: 0.0020            # %0.20 üzeri bid-ask spread varsa girişi atla
