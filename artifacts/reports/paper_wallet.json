@@ -169,18 +169,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-21T15:31:20.344558+00:00",
-      "symbol": "LINK/USDT",
-      "price": 7.693,
-      "signal": "FLAT",
-      "confidence": 0.4391,
-      "prob_sell": 0.4391,
-      "prob_hold": 0.2492,
-      "prob_buy": 0.3117,
-      "action": "HOLD",
-      "equity": 9823.07
-    },
-    {
       "timestamp": "2026-12-21T15:46:10.208550+00:00",
       "symbol": "LINK/USDT",
       "price": 7.716,
@@ -2603,8 +2591,20 @@
       "prob_buy": 0.2494,
       "action": "HOLD",
       "equity": 9872.3
+    },
+    {
+      "timestamp": "2026-12-23T16:16:04.928874+00:00",
+      "symbol": "ADA/USDT",
+      "price": 0.1251,
+      "signal": "FLAT",
+      "confidence": 0.5077,
+      "prob_sell": 0.2429,
+      "prob_hold": 0.5077,
+      "prob_buy": 0.2494,
+      "action": "HOLD",
+      "equity": 9872.3
     }
   ],
-  "updated_at": "2026-12-23T16:01:48.865547+00:00",
+  "updated_at": "2026-12-23T16:16:12.206551+00:00",
   "last_daily_summary_day": "2026-12-22"
 }
