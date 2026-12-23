@@ -26,12 +26,12 @@
   "daily_max_loss_pct": 0.02,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2026-12-23T09:46:06.197107+00:00",
+  "last_tick_utc": "2026-12-23T09:51:35.415366+00:00",
   "next_tick_utc": null,
   "scan_summary": [
     {
       "symbol": "BTC/USDT",
-      "price": 47175.33,
+      "price": 47190.38,
       "signal": "FLAT",
       "confidence": 0.357,
       "score": 0.0,
@@ -41,7 +41,7 @@
     },
     {
       "symbol": "ETH/USDT",
-      "price": 1520.09,
+      "price": 1520.85,
       "signal": "FLAT",
       "confidence": 0.3534,
       "score": 0.0,
@@ -51,7 +51,7 @@
     },
     {
       "symbol": "SOL/USDT",
-      "price": 58.99,
+      "price": 59.05,
       "signal": "FLAT",
       "confidence": 0.3583,
       "score": 0.0,
@@ -61,7 +61,7 @@
     },
     {
       "symbol": "BNB/USDT",
-      "price": 450.6,
+      "price": 451.1,
       "signal": "FLAT",
       "confidence": 0.3649,
       "score": 0.0,
@@ -71,7 +71,7 @@
     },
     {
       "symbol": "XRP/USDT",
-      "price": 0.7703,
+      "price": 0.771,
       "signal": "FLAT",
       "confidence": 0.3721,
       "score": 0.0,
@@ -81,7 +81,7 @@
     },
     {
       "symbol": "AVAX/USDT",
-      "price": 5.714,
+      "price": 5.718,
       "signal": "FLAT",
       "confidence": 0.3876,
       "score": 0.0,
@@ -91,7 +91,7 @@
     },
     {
       "symbol": "ADA/USDT",
-      "price": 0.1278,
+      "price": 0.1281,
       "signal": "FLAT",
       "confidence": 0.4755,
       "score": 0.0,
@@ -101,7 +101,7 @@
     },
     {
       "symbol": "DOGE/USDT",
-      "price": 0.04983,
+      "price": 0.04989,
       "signal": "FLAT",
       "confidence": 0.3556,
       "score": 0.0,
@@ -111,7 +111,7 @@
     },
     {
       "symbol": "LINK/USDT",
-      "price": 7.736,
+      "price": 7.746,
       "signal": "FLAT",
       "confidence": 0.3438,
       "score": 0.0,
@@ -121,7 +121,7 @@
     },
     {
       "symbol": "SUI/USDT",
-      "price": 0.5675,
+      "price": 0.5683,
       "signal": "FLAT",
       "confidence": 0.4106,
       "score": 0.0,
@@ -131,7 +131,7 @@
     },
     {
       "symbol": "DOT/USDT",
-      "price": 0.547,
+      "price": 0.549,
       "signal": "FLAT",
       "confidence": 0.3987,
       "score": 0.0,
@@ -141,7 +141,7 @@
     },
     {
       "symbol": "LTC/USDT",
-      "price": 42.02,
+      "price": 42.15,
       "signal": "FLAT",
       "confidence": 0.382,
       "score": 0.0,
@@ -151,7 +151,7 @@
     },
     {
       "symbol": "NEAR/USDT",
-      "price": 2.164,
+      "price": 2.168,
       "signal": "FLAT",
       "confidence": 0.5045,
       "score": 0.0,
@@ -171,7 +171,7 @@
     },
     {
       "symbol": "FIL/USDT",
-      "price": 0.4464,
+      "price": 0.4467,
       "signal": "FLAT",
       "confidence": 0.3768,
       "score": 0.0,
@@ -181,9 +181,9 @@
     }
   ],
   "last_event": {
-    "timestamp": "2026-12-23T09:46:17.926674+00:00",
+    "timestamp": "2026-12-23T09:51:45.506011+00:00",
     "symbol": "NEAR/USDT",
-    "price": 2.164,
+    "price": 2.168,
     "signal": "FLAT",
     "confidence": 0.5045,
     "prob_sell": 0.1758,
