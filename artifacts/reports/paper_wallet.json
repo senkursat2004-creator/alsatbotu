@@ -169,18 +169,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-22T07:46:14.020295+00:00",
-      "symbol": "ARB/USDT",
-      "price": 0.1008,
-      "signal": "FLAT",
-      "confidence": 0.4858,
-      "prob_sell": 0.2933,
-      "prob_hold": 0.4858,
-      "prob_buy": 0.2209,
-      "action": "HOLD",
-      "equity": 9872.3
-    },
-    {
       "timestamp": "2026-12-22T08:01:24.781384+00:00",
       "symbol": "BNB/USDT",
       "price": 439.4,
@@ -2573,8 +2561,20 @@
       "prob_buy": 0.332,
       "action": "HOLD",
       "equity": 9872.3
+    },
+    {
+      "timestamp": "2026-12-24T08:01:29.546087+00:00",
+      "symbol": "DOGE/USDT",
+      "price": 0.05017,
+      "signal": "FLAT",
+      "confidence": 0.4167,
+      "prob_sell": 0.4167,
+      "prob_hold": 0.2465,
+      "prob_buy": 0.3368,
+      "action": "HOLD",
+      "equity": 9872.3
     }
   ],
-  "updated_at": "2026-12-24T07:46:20.782873+00:00",
+  "updated_at": "2026-12-24T08:01:35.063038+00:00",
   "last_daily_summary_day": "2026-12-23"
 }
