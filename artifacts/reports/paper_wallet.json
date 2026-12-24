@@ -169,21 +169,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-22T18:01:33.260122+00:00",
-      "symbol": "ARB/USDT",
-      "price": 0.0997,
-      "signal": "FLAT",
-      "confidence": 0.4956,
-      "prob_sell": 0.2676,
-      "prob_hold": 0.4956,
-      "prob_buy": 0.2368,
-      "action": "HOLD",
-      "equity": 9872.3,
-      "data_source": "binance_rest",
-      "external_sources": [],
-      "open_positions_count": 0
-    },
-    {
       "timestamp": "2026-12-22T18:16:12.727752+00:00",
       "symbol": "ARB/USDT",
       "price": 0.0996,
@@ -2573,8 +2558,23 @@
       "prob_buy": 0.3212,
       "action": "FILTERED_BY_BTC_SHOCK",
       "equity": 9872.3
+    },
+    {
+      "timestamp": "2026-12-24T18:01:43.918914+00:00",
+      "symbol": "DOGE/USDT",
+      "price": 0.05045,
+      "signal": "SHORT",
+      "confidence": 0.457,
+      "prob_sell": 0.457,
+      "prob_hold": 0.2218,
+      "prob_buy": 0.3212,
+      "action": "FILTERED_BY_BTC_SHOCK",
+      "equity": 9872.3,
+      "data_source": "binance_rest",
+      "external_sources": [],
+      "open_positions_count": 0
     }
   ],
-  "updated_at": "2026-12-24T17:46:08.247953+00:00",
-  "last_daily_summary_day": "2026-12-23"
+  "updated_at": "2026-12-24T18:01:48.980374+00:00",
+  "last_daily_summary_day": "2026-12-24"
 }
