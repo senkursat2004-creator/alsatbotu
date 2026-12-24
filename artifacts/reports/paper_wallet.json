@@ -169,18 +169,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-22T04:01:31.743085+00:00",
-      "symbol": "FIL/USDT",
-      "price": 0.4466,
-      "signal": "FLAT",
-      "confidence": 0.4339,
-      "prob_sell": 0.4339,
-      "prob_hold": 0.3178,
-      "prob_buy": 0.2484,
-      "action": "HOLD",
-      "equity": 9827.87
-    },
-    {
       "timestamp": "2026-12-22T04:16:12.873453+00:00",
       "symbol": "FIL/USDT",
       "price": 0.4474,
@@ -2603,8 +2591,20 @@
       "prob_buy": 0.332,
       "action": "HOLD",
       "equity": 9872.3
+    },
+    {
+      "timestamp": "2026-12-24T04:16:05.409021+00:00",
+      "symbol": "DOGE/USDT",
+      "price": 0.05007,
+      "signal": "FLAT",
+      "confidence": 0.4086,
+      "prob_sell": 0.4086,
+      "prob_hold": 0.2594,
+      "prob_buy": 0.332,
+      "action": "HOLD",
+      "equity": 9872.3
     }
   ],
-  "updated_at": "2026-12-24T04:01:29.206705+00:00",
+  "updated_at": "2026-12-24T04:16:10.452567+00:00",
   "last_daily_summary_day": "2026-12-23"
 }
