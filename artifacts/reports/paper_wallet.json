@@ -169,33 +169,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-22T05:31:32.701057+00:00",
-      "symbol": "FIL/USDT",
-      "price": 0.4296,
-      "signal": "FLAT",
-      "confidence": 0.4339,
-      "prob_sell": 0.4339,
-      "prob_hold": 0.3178,
-      "prob_buy": 0.2484,
-      "action": "PARTIAL_TP_SHORT",
-      "equity": 9874.17,
-      "trade": {
-        "symbol": "FIL/USDT",
-        "side": "SHORT",
-        "entry_time": "2026-12-22T00:02:00.769789+00:00",
-        "exit_time": "2026-12-22T05:31:32.701057+00:00",
-        "entry_price": 0.44877550000000005,
-        "exit_price": 0.42981479999999994,
-        "qty": 1388.238182556328,
-        "notional": 623.0072844958074,
-        "fees": 1.2196926012836191,
-        "net_pnl": 25.1022751067123,
-        "return_pct": 4.029210529540964,
-        "confidence": 0.45525480674743257,
-        "exit_reason": "PARTIAL_TP_50"
-      }
-    },
-    {
       "timestamp": "2026-12-22T05:46:00.706441+00:00",
       "symbol": "FIL/USDT",
       "price": 0.4303,
@@ -2603,8 +2576,20 @@
       "prob_buy": 0.332,
       "action": "HOLD",
       "equity": 9872.3
+    },
+    {
+      "timestamp": "2026-12-24T05:45:59.939107+00:00",
+      "symbol": "DOGE/USDT",
+      "price": 0.05009,
+      "signal": "FLAT",
+      "confidence": 0.4086,
+      "prob_sell": 0.4086,
+      "prob_hold": 0.2594,
+      "prob_buy": 0.332,
+      "action": "HOLD",
+      "equity": 9872.3
     }
   ],
-  "updated_at": "2026-12-24T05:31:27.958555+00:00",
+  "updated_at": "2026-12-24T05:46:04.929506+00:00",
   "last_daily_summary_day": "2026-12-23"
 }
