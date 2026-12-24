@@ -1,7 +1,7 @@
 {
   "initial_capital": 10000.0,
   "cash": 9872.30286957187,
-  "day_utc": "2026-12-23",
+  "day_utc": "2026-12-24",
   "day_start_equity": 9872.30286957187,
   "circuit_breaker_tripped": false,
   "last_closed_candle": {
@@ -168,18 +168,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-21T23:31:18.743240+00:00",
-      "symbol": "ARB/USDT",
-      "price": 0.1036,
-      "signal": "FLAT",
-      "confidence": 0.4605,
-      "prob_sell": 0.3202,
-      "prob_hold": 0.4605,
-      "prob_buy": 0.2193,
-      "action": "HOLD",
-      "equity": 9823.07
-    },
     {
       "timestamp": "2026-12-21T23:46:09.892448+00:00",
       "symbol": "ARB/USDT",
@@ -2603,8 +2591,20 @@
       "prob_buy": 0.3054,
       "action": "HOLD",
       "equity": 9872.3
+    },
+    {
+      "timestamp": "2026-12-24T00:01:27.881399+00:00",
+      "symbol": "DOGE/USDT",
+      "price": 0.04987,
+      "signal": "FLAT",
+      "confidence": 0.3871,
+      "prob_sell": 0.3871,
+      "prob_hold": 0.2665,
+      "prob_buy": 0.3464,
+      "action": "HOLD",
+      "equity": 9872.3
     }
   ],
-  "updated_at": "2026-12-23T23:46:07.993126+00:00",
+  "updated_at": "2026-12-24T00:01:33.820726+00:00",
   "last_daily_summary_day": "2026-12-23"
 }
