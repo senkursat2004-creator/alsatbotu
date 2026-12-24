@@ -19,7 +19,7 @@
       "side": "SHORT",
       "entry_time": "2026-12-24T20:01:16.850947+00:00",
       "entry_price": 48249.633115,
-      "last_price": 48894.3,
+      "last_price": 49088.27,
       "qty": 0.0317573529236387,
       "notional": 1532.28062726914,
       "stop_loss": 49803.96651509635,
@@ -28,7 +28,7 @@
       "peak_price": 48201.01,
       "entry_fee": 1.53228062726914,
       "confidence": 0.48715502068555977,
-      "ib_checked_until": "2026-12-24T22:45:56.928677+00:00"
+      "ib_checked_until": "2026-12-24T23:01:19.319882+00:00"
     }
   },
   "position": {
@@ -36,7 +36,7 @@
     "side": "SHORT",
     "entry_time": "2026-12-24T20:01:16.850947+00:00",
     "entry_price": 48249.633115,
-    "last_price": 48894.3,
+    "last_price": 49088.27,
     "qty": 0.0317573529236387,
     "notional": 1532.28062726914,
     "stop_loss": 49803.96651509635,
@@ -45,7 +45,7 @@
     "peak_price": 48201.01,
     "entry_fee": 1.53228062726914,
     "confidence": 0.48715502068555977,
-    "ib_checked_until": "2026-12-24T22:45:56.928677+00:00"
+    "ib_checked_until": "2026-12-24T23:01:19.319882+00:00"
   },
   "trades": [
     {
@@ -200,18 +200,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-22T23:01:35.287149+00:00",
-      "symbol": "ARB/USDT",
-      "price": 0.1102,
-      "signal": "FLAT",
-      "confidence": 0.5105,
-      "prob_sell": 0.2713,
-      "prob_hold": 0.5105,
-      "prob_buy": 0.2182,
-      "action": "HOLD",
-      "equity": 9872.3
-    },
     {
       "timestamp": "2026-12-22T23:16:13.521990+00:00",
       "symbol": "ARB/USDT",
@@ -2605,8 +2593,20 @@
       "prob_buy": 0.2731,
       "action": "HOLD",
       "equity": 9850.3
+    },
+    {
+      "timestamp": "2026-12-24T23:01:19.319882+00:00",
+      "symbol": "BTC/USDT",
+      "price": 49088.27,
+      "signal": "SHORT",
+      "confidence": 0.4872,
+      "prob_sell": 0.4872,
+      "prob_hold": 0.2398,
+      "prob_buy": 0.2731,
+      "action": "HOLD",
+      "equity": 9844.14
     }
   ],
-  "updated_at": "2026-12-24T22:46:07.987856+00:00",
+  "updated_at": "2026-12-24T23:01:30.643620+00:00",
   "last_daily_summary_day": "2026-12-24"
 }
