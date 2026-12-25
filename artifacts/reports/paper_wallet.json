@@ -1,6 +1,6 @@
 {
   "initial_capital": 10000.0,
-  "cash": 9870.7705889446,
+  "cash": 9819.035820563244,
   "day_utc": "2026-12-25",
   "day_start_equity": 9841.396089134976,
   "circuit_breaker_tripped": false,
@@ -8,45 +8,14 @@
     "FIL/USDT": "2026-12-22 00:00:00+00:00",
     "DOT/USDT": "2026-12-20 16:00:00+00:00",
     "AVAX/USDT": "2026-12-20 08:00:00+00:00",
-    "SOL/USDT": "2026-12-20 16:00:00+00:00"
+    "SOL/USDT": "2026-12-20 16:00:00+00:00",
+    "BTC/USDT": "2026-12-25 00:00:00+00:00"
   },
   "side_sl_cooldown_until": {
-    "SHORT": "2026-12-20T17:14:20.053723+00:00"
+    "SHORT": "2026-12-25T09:46:03.695194+00:00"
   },
-  "positions": {
-    "BTC/USDT": {
-      "symbol": "BTC/USDT",
-      "side": "SHORT",
-      "entry_time": "2026-12-24T20:01:16.850947+00:00",
-      "entry_price": 48249.633115,
-      "last_price": 49707.25,
-      "qty": 0.0317573529236387,
-      "notional": 1532.28062726914,
-      "stop_loss": 49803.96651509635,
-      "take_profit": 45348.21076815346,
-      "trailing_active": false,
-      "peak_price": 48201.01,
-      "entry_fee": 1.53228062726914,
-      "confidence": 0.48715502068555977,
-      "ib_checked_until": "2026-12-25T05:31:35.080614+00:00"
-    }
-  },
-  "position": {
-    "symbol": "BTC/USDT",
-    "side": "SHORT",
-    "entry_time": "2026-12-24T20:01:16.850947+00:00",
-    "entry_price": 48249.633115,
-    "last_price": 49707.25,
-    "qty": 0.0317573529236387,
-    "notional": 1532.28062726914,
-    "stop_loss": 49803.96651509635,
-    "take_profit": 45348.21076815346,
-    "trailing_active": false,
-    "peak_price": 48201.01,
-    "entry_fee": 1.53228062726914,
-    "confidence": 0.48715502068555977,
-    "ib_checked_until": "2026-12-25T05:31:35.080614+00:00"
-  },
+  "positions": {},
+  "position": null,
   "trades": [
     {
       "symbol": "FIL/USDT",
@@ -197,21 +166,24 @@
       "return_pct": 3.872996487107704,
       "confidence": 0.45525480674743257,
       "exit_reason": "TRAILING_STOP"
+    },
+    {
+      "symbol": "BTC/USDT",
+      "side": "SHORT",
+      "entry_time": "2026-12-24T20:01:16.850947+00:00",
+      "exit_time": "2026-12-25T05:46:03.695194+00:00",
+      "entry_price": 48249.633115,
+      "exit_price": 49828.86849835389,
+      "qty": 0.0317573529236387,
+      "notional": 1532.28062726914,
+      "fees": 3.1147135899569474,
+      "net_pnl": -53.26704900862444,
+      "return_pct": -3.4763246405821886,
+      "confidence": 0.48715502068555977,
+      "exit_reason": "STOP_LOSS"
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-23T05:46:10.705312+00:00",
-      "symbol": "NEAR/USDT",
-      "price": 2.141,
-      "signal": "FLAT",
-      "confidence": 0.4683,
-      "prob_sell": 0.1863,
-      "prob_hold": 0.4683,
-      "prob_buy": 0.3454,
-      "action": "HOLD",
-      "equity": 9872.3
-    },
     {
       "timestamp": "2026-12-23T06:01:49.326766+00:00",
       "symbol": "NEAR/USDT",
@@ -2605,8 +2577,35 @@
       "prob_buy": 0.2875,
       "action": "HOLD",
       "equity": 9824.48
+    },
+    {
+      "timestamp": "2026-12-25T05:46:03.695194+00:00",
+      "symbol": "BTC/USDT",
+      "price": 49761.83,
+      "signal": "SHORT",
+      "confidence": 0.4629,
+      "prob_sell": 0.4629,
+      "prob_hold": 0.2496,
+      "prob_buy": 0.2875,
+      "action": "CLOSE_SHORT (STOP_LOSS)",
+      "equity": 9819.04,
+      "trade": {
+        "symbol": "BTC/USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-24T20:01:16.850947+00:00",
+        "exit_time": "2026-12-25T05:46:03.695194+00:00",
+        "entry_price": 48249.633115,
+        "exit_price": 49828.86849835389,
+        "qty": 0.0317573529236387,
+        "notional": 1532.28062726914,
+        "fees": 3.1147135899569474,
+        "net_pnl": -53.26704900862444,
+        "return_pct": -3.4763246405821886,
+        "confidence": 0.48715502068555977,
+        "exit_reason": "STOP_LOSS"
+      }
     }
   ],
-  "updated_at": "2026-12-25T05:31:43.199186+00:00",
+  "updated_at": "2026-12-25T05:46:11.807051+00:00",
   "last_daily_summary_day": "2026-12-24"
 }
