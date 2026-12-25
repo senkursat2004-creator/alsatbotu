@@ -185,18 +185,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-23T12:16:12.750512+00:00",
-      "symbol": "NEAR/USDT",
-      "price": 2.171,
-      "signal": "FLAT",
-      "confidence": 0.511,
-      "prob_sell": 0.1712,
-      "prob_hold": 0.511,
-      "prob_buy": 0.3178,
-      "action": "HOLD",
-      "equity": 9872.3
-    },
-    {
       "timestamp": "2026-12-23T12:31:30.272992+00:00",
       "symbol": "NEAR/USDT",
       "price": 2.183,
@@ -2604,8 +2592,20 @@
       "prob_buy": 0.33,
       "action": "FILTERED_BY_BTC_SHOCK",
       "equity": 9819.04
+    },
+    {
+      "timestamp": "2026-12-25T12:16:06.327615+00:00",
+      "symbol": "SUI/USDT",
+      "price": 0.6,
+      "signal": "SHORT",
+      "confidence": 0.4422,
+      "prob_sell": 0.4422,
+      "prob_hold": 0.2278,
+      "prob_buy": 0.33,
+      "action": "FILTERED_BY_BTC_SHOCK",
+      "equity": 9819.04
     }
   ],
-  "updated_at": "2026-12-25T12:01:27.208221+00:00",
+  "updated_at": "2026-12-25T12:16:09.710380+00:00",
   "last_daily_summary_day": "2026-12-24"
 }
