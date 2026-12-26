@@ -20,7 +20,7 @@
       "side": "SHORT",
       "entry_time": "2026-12-26T12:01:27.433905+00:00",
       "entry_price": 49248.40348,
-      "last_price": 49354.39,
+      "last_price": 49367.69,
       "qty": 0.03376748030489727,
       "notional": 1662.9944945585341,
       "stop_loss": 50702.439113113134,
@@ -29,7 +29,7 @@
       "peak_price": 49192.29,
       "entry_fee": 1.6629944945585342,
       "confidence": 0.46603883552796105,
-      "ib_checked_until": "2026-12-26T15:45:58.609591+00:00"
+      "ib_checked_until": "2026-12-26T16:01:37.974254+00:00"
     }
   },
   "position": {
@@ -37,7 +37,7 @@
     "side": "SHORT",
     "entry_time": "2026-12-26T12:01:27.433905+00:00",
     "entry_price": 49248.40348,
-    "last_price": 49354.39,
+    "last_price": 49367.69,
     "qty": 0.03376748030489727,
     "notional": 1662.9944945585341,
     "stop_loss": 50702.439113113134,
@@ -46,7 +46,7 @@
     "peak_price": 49192.29,
     "entry_fee": 1.6629944945585342,
     "confidence": 0.46603883552796105,
-    "ib_checked_until": "2026-12-26T15:45:58.609591+00:00"
+    "ib_checked_until": "2026-12-26T16:01:37.974254+00:00"
   },
   "trades": [
     {
@@ -246,18 +246,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-24T16:16:12.926769+00:00",
-      "symbol": "DOGE/USDT",
-      "price": 0.05109,
-      "signal": "SHORT",
-      "confidence": 0.457,
-      "prob_sell": 0.457,
-      "prob_hold": 0.2218,
-      "prob_buy": 0.3212,
-      "action": "FILTERED_BY_BTC_SHOCK",
-      "equity": 9872.3
-    },
     {
       "timestamp": "2026-12-24T16:31:26.611419+00:00",
       "symbol": "DOGE/USDT",
@@ -2696,8 +2684,20 @@
       "prob_buy": 0.2835,
       "action": "HOLD",
       "equity": 9814.58
+    },
+    {
+      "timestamp": "2026-12-26T16:01:37.974254+00:00",
+      "symbol": "BTC/USDT",
+      "price": 49367.69,
+      "signal": "SHORT",
+      "confidence": 0.4622,
+      "prob_sell": 0.4622,
+      "prob_hold": 0.2532,
+      "prob_buy": 0.2847,
+      "action": "HOLD",
+      "equity": 9814.13
     }
   ],
-  "updated_at": "2026-12-26T15:46:11.364392+00:00",
+  "updated_at": "2026-12-26T16:01:46.082582+00:00",
   "last_daily_summary_day": "2026-12-25"
 }
