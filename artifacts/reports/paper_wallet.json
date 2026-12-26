@@ -1,6 +1,6 @@
 {
   "initial_capital": 10000.0,
-  "cash": 9819.812801111448,
+  "cash": 9818.17621888972,
   "day_utc": "2026-12-26",
   "day_start_equity": 9800.55532816751,
   "circuit_breaker_tripped": false,
@@ -14,8 +14,38 @@
   "side_sl_cooldown_until": {
     "SHORT": "2026-12-25T09:46:03.695194+00:00"
   },
-  "positions": {},
-  "position": null,
+  "positions": {
+    "BTC/USDT": {
+      "symbol": "BTC/USDT",
+      "side": "SHORT",
+      "entry_time": "2026-12-26T08:01:25.990371+00:00",
+      "entry_price": 49194.55042000001,
+      "last_price": 49219.16,
+      "qty": 0.033267551136373245,
+      "notional": 1636.582221728242,
+      "stop_loss": 50670.434947967995,
+      "take_profit": 46439.56596779309,
+      "trailing_active": false,
+      "peak_price": 49194.55042000001,
+      "entry_fee": 1.6365822217282422,
+      "confidence": 0.5052713734849764
+    }
+  },
+  "position": {
+    "symbol": "BTC/USDT",
+    "side": "SHORT",
+    "entry_time": "2026-12-26T08:01:25.990371+00:00",
+    "entry_price": 49194.55042000001,
+    "last_price": 49219.16,
+    "qty": 0.033267551136373245,
+    "notional": 1636.582221728242,
+    "stop_loss": 50670.434947967995,
+    "take_profit": 46439.56596779309,
+    "trailing_active": false,
+    "peak_price": 49194.55042000001,
+    "entry_fee": 1.6365822217282422,
+    "confidence": 0.5052713734849764
+  },
   "trades": [
     {
       "symbol": "FIL/USDT",
@@ -199,18 +229,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-24T08:16:07.440241+00:00",
-      "symbol": "DOGE/USDT",
-      "price": 0.05041,
-      "signal": "FLAT",
-      "confidence": 0.4167,
-      "prob_sell": 0.4167,
-      "prob_hold": 0.2465,
-      "prob_buy": 0.3368,
-      "action": "HOLD",
-      "equity": 9872.3
-    },
     {
       "timestamp": "2026-12-24T08:31:17.592868+00:00",
       "symbol": "DOGE/USDT",
@@ -2634,8 +2652,20 @@
         "confidence": 0.4563637213284233,
         "exit_reason": "TRAILING_STOP"
       }
+    },
+    {
+      "timestamp": "2026-12-26T08:01:25.990371+00:00",
+      "symbol": "BTC/USDT",
+      "price": 49219.16,
+      "signal": "SHORT",
+      "confidence": 0.5053,
+      "prob_sell": 0.5053,
+      "prob_hold": 0.2222,
+      "prob_buy": 0.2725,
+      "action": "OPEN_SHORT",
+      "equity": 9817.36
     }
   ],
-  "updated_at": "2026-12-26T07:53:13.433596+00:00",
+  "updated_at": "2026-12-26T08:01:35.058346+00:00",
   "last_daily_summary_day": "2026-12-25"
 }
