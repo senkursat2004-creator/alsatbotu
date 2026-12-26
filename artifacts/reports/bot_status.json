@@ -26,12 +26,12 @@
   "daily_max_loss_pct": 0.02,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2026-12-26T10:31:13.159795+00:00",
+  "last_tick_utc": "2026-12-26T10:45:58.607783+00:00",
   "next_tick_utc": null,
   "scan_summary": [
     {
       "symbol": "BTC/USDT",
-      "price": 48942.61,
+      "price": 49071.39,
       "signal": "SHORT",
       "confidence": 0.5053,
       "prob_sell": 0.5053,
@@ -45,7 +45,7 @@
     },
     {
       "symbol": "ETH/USDT",
-      "price": 1564.32,
+      "price": 1568.01,
       "signal": "FLAT",
       "confidence": 0.3989,
       "prob_sell": 0.3989,
@@ -59,7 +59,7 @@
     },
     {
       "symbol": "SOL/USDT",
-      "price": 59.79,
+      "price": 59.86,
       "signal": "FLAT",
       "confidence": 0.3763,
       "prob_sell": 0.3568,
@@ -73,7 +73,7 @@
     },
     {
       "symbol": "BNB/USDT",
-      "price": 463.8,
+      "price": 464.4,
       "signal": "FLAT",
       "confidence": 0.41,
       "prob_sell": 0.41,
@@ -87,7 +87,7 @@
     },
     {
       "symbol": "XRP/USDT",
-      "price": 0.8004,
+      "price": 0.8016,
       "signal": "FLAT",
       "confidence": 0.3938,
       "prob_sell": 0.3938,
@@ -101,7 +101,7 @@
     },
     {
       "symbol": "AVAX/USDT",
-      "price": 5.704,
+      "price": 5.711,
       "signal": "FLAT",
       "confidence": 0.3965,
       "prob_sell": 0.2971,
@@ -115,7 +115,7 @@
     },
     {
       "symbol": "ADA/USDT",
-      "price": 0.1267,
+      "price": 0.1271,
       "signal": "FLAT",
       "confidence": 0.4454,
       "prob_sell": 0.2818,
@@ -129,7 +129,7 @@
     },
     {
       "symbol": "DOGE/USDT",
-      "price": 0.04906,
+      "price": 0.04918,
       "signal": "FLAT",
       "confidence": 0.4118,
       "prob_sell": 0.3199,
@@ -143,7 +143,7 @@
     },
     {
       "symbol": "LINK/USDT",
-      "price": 7.772,
+      "price": 7.789,
       "signal": "FLAT",
       "confidence": 0.3828,
       "prob_sell": 0.3016,
@@ -157,7 +157,7 @@
     },
     {
       "symbol": "SUI/USDT",
-      "price": 0.5735,
+      "price": 0.5723,
       "signal": "FLAT",
       "confidence": 0.3666,
       "prob_sell": 0.334,
@@ -185,7 +185,7 @@
     },
     {
       "symbol": "LTC/USDT",
-      "price": 41.89,
+      "price": 42.01,
       "signal": "FLAT",
       "confidence": 0.3672,
       "prob_sell": 0.3672,
@@ -199,7 +199,7 @@
     },
     {
       "symbol": "NEAR/USDT",
-      "price": 2.225,
+      "price": 2.228,
       "signal": "FLAT",
       "confidence": 0.3865,
       "prob_sell": 0.2911,
@@ -213,7 +213,7 @@
     },
     {
       "symbol": "ARB/USDT",
-      "price": 0.1056,
+      "price": 0.1059,
       "signal": "FLAT",
       "confidence": 0.4613,
       "prob_sell": 0.2857,
@@ -227,7 +227,7 @@
     },
     {
       "symbol": "FIL/USDT",
-      "price": 0.4379,
+      "price": 0.4382,
       "signal": "FLAT",
       "confidence": 0.374,
       "prob_sell": 0.3478,
@@ -241,19 +241,34 @@
     }
   ],
   "last_event": {
-    "timestamp": "2026-12-26T10:31:14.067848+00:00",
+    "timestamp": "2026-12-26T10:45:59.351632+00:00",
     "symbol": "BTC/USDT",
-    "price": 48942.61,
+    "price": 49071.39,
     "signal": "SHORT",
     "confidence": 0.5053,
     "prob_sell": 0.5053,
     "prob_hold": 0.2222,
     "prob_buy": 0.2725,
-    "action": "HOLD",
-    "equity": 9826.56,
+    "action": "CLOSE_SHORT (TRAILING_STOP)",
+    "equity": 9819.82,
+    "trade": {
+      "symbol": "BTC/USDT",
+      "side": "SHORT",
+      "entry_time": "2026-12-26T08:01:25.990371+00:00",
+      "exit_time": "2026-12-26T10:45:59.351632+00:00",
+      "entry_price": 49194.55042000001,
+      "exit_price": 49095.925695,
+      "qty": 0.033267551136373245,
+      "notional": 1636.582221728242,
+      "fees": 3.269883440374236,
+      "net_pnl": 0.011119641874304698,
+      "return_pct": 0.0006794429101498047,
+      "confidence": 0.5052713734849764,
+      "exit_reason": "TRAILING_STOP"
+    },
     "data_source": "binance_rest",
     "external_sources": [],
-    "open_positions_count": 1
+    "open_positions_count": 0
   },
   "last_error": null
 }
