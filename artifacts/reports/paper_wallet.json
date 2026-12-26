@@ -20,7 +20,7 @@
       "side": "SHORT",
       "entry_time": "2026-12-26T12:01:27.433905+00:00",
       "entry_price": 49248.40348,
-      "last_price": 49415.21,
+      "last_price": 49434.68,
       "qty": 0.03376748030489727,
       "notional": 1662.9944945585341,
       "stop_loss": 50702.439113113134,
@@ -29,7 +29,7 @@
       "peak_price": 49192.29,
       "entry_fee": 1.6629944945585342,
       "confidence": 0.46603883552796105,
-      "ib_checked_until": "2026-12-26T17:46:01.832215+00:00"
+      "ib_checked_until": "2026-12-26T18:01:20.013382+00:00"
     }
   },
   "position": {
@@ -37,7 +37,7 @@
     "side": "SHORT",
     "entry_time": "2026-12-26T12:01:27.433905+00:00",
     "entry_price": 49248.40348,
-    "last_price": 49415.21,
+    "last_price": 49434.68,
     "qty": 0.03376748030489727,
     "notional": 1662.9944945585341,
     "stop_loss": 50702.439113113134,
@@ -46,7 +46,7 @@
     "peak_price": 49192.29,
     "entry_fee": 1.6629944945585342,
     "confidence": 0.46603883552796105,
-    "ib_checked_until": "2026-12-26T17:46:01.832215+00:00"
+    "ib_checked_until": "2026-12-26T18:01:20.013382+00:00"
   },
   "trades": [
     {
@@ -246,21 +246,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-24T18:01:43.918914+00:00",
-      "symbol": "DOGE/USDT",
-      "price": 0.05045,
-      "signal": "SHORT",
-      "confidence": 0.457,
-      "prob_sell": 0.457,
-      "prob_hold": 0.2218,
-      "prob_buy": 0.3212,
-      "action": "FILTERED_BY_BTC_SHOCK",
-      "equity": 9872.3,
-      "data_source": "binance_rest",
-      "external_sources": [],
-      "open_positions_count": 0
-    },
     {
       "timestamp": "2026-12-24T18:16:02.413462+00:00",
       "symbol": "DOGE/USDT",
@@ -2696,8 +2681,23 @@
       "prob_buy": 0.2847,
       "action": "HOLD",
       "equity": 9812.53
+    },
+    {
+      "timestamp": "2026-12-26T18:01:20.013382+00:00",
+      "symbol": "BTC/USDT",
+      "price": 49434.68,
+      "signal": "SHORT",
+      "confidence": 0.4622,
+      "prob_sell": 0.4622,
+      "prob_hold": 0.2532,
+      "prob_buy": 0.2847,
+      "action": "HOLD",
+      "equity": 9811.87,
+      "data_source": "binance_rest",
+      "external_sources": [],
+      "open_positions_count": 1
     }
   ],
-  "updated_at": "2026-12-26T17:46:10.995660+00:00",
-  "last_daily_summary_day": "2026-12-25"
+  "updated_at": "2026-12-26T18:01:29.605529+00:00",
+  "last_daily_summary_day": "2026-12-26"
 }
