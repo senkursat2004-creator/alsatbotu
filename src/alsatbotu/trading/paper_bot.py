@@ -395,8 +395,12 @@ class PaperTradingEngine:
         has_slot = len(positions) < self.rm.cfg.max_open_positions
         if pos is None and has_slot and not block_reentry_this_tick and not same_candle_cooldown and sig.side in ("LONG", "SHORT"):
             allow = True
+            ref_only = {s.upper() for s in self.rm.cfg.reference_only_symbols}
             same_side_cnt = sum(1 for p in positions.values() if p.get("side") == sig.side)
-            if cb_tripped:
+            if symbol.upper() in ref_only:
+                allow = False
+                action = "REFERENCE_SYMBOL_ONLY"
+            elif cb_tripped:
                 allow = False
                 action = "CIRCUIT_BREAKER_HALT"
             elif same_side_cnt >= self.rm.cfg.max_same_side_positions:

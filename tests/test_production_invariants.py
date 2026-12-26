@@ -661,7 +661,9 @@ def test_settings_risk_invariants_safe_for_live() -> None:
     r = settings.risk
     assert r.use_atr_sl_tp is True
     assert r.tp_atr_mult > r.sl_atr_mult > 0
-    assert 0.002 <= r.risk_per_trade_pct <= 0.01
+    assert r.risk_per_trade_pct == 0.0075
+    assert r.breakeven_trigger_pct == 0.015
+    assert r.trailing_distance_pct == 0.015
     assert r.daily_max_loss_pct <= 0.02
     assert r.max_open_positions <= 3
     assert r.max_same_side_positions == 1
@@ -673,6 +675,7 @@ def test_settings_risk_invariants_safe_for_live() -> None:
     assert 0.0 < r.max_wick_ratio <= 0.75
     assert 0.0 < r.max_correlation <= 0.70
     assert r.use_intrabar_sl_tp is True
+    assert "BTC/USDT" in r.reference_only_symbols
 
 
 def test_analyze_universe_uses_regime_columns_constant() -> None:

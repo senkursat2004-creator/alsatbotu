@@ -422,3 +422,52 @@ def test_backtest_and_live_engine_parity_for_new_regime_guards(
     ev = eng.step("ETH/USDT", price=100.0, probs=tuple(probs[0]), regime=regime)
     assert ev["action"] == expected_action
     assert not eng.state["positions"]
+
+
+def test_paper_engine_reference_only_symbol_blocks_new_entry_but_manages_open_position(tmp_path: Path) -> None:
+    cfg = RiskConfig(
+        initial_capital=10000.0,
+        confidence_threshold=0.44,
+        trend_filter_ema200=False,
+        stop_loss_pct=0.02,
+        take_profit_pct=0.04,
+        use_atr_sl_tp=False,
+        reference_only_symbols=["BTC/USDT"],
+        max_open_positions=3,
+    )
+    eng = PaperTradingEngine(wallet_path=tmp_path / "w_ref.json", risk_cfg=cfg)
+
+    # 1. Strong signal on reference-only BTC/USDT must NOT open a position
+    ev_btc = eng.step("BTC/USDT", price=50000.0, probs=(0.80, 0.10, 0.10))
+    assert ev_btc["action"] == "REFERENCE_SYMBOL_ONLY"
+    assert "BTC/USDT" not in eng.state["positions"]
+
+    # Non-reference coin opens normally
+    ev_eth = eng.step("ETH/USDT", price=1600.0, probs=(0.10, 0.10, 0.80))
+    assert ev_eth["action"] == "OPEN_LONG"
+    assert "ETH/USDT" in eng.state["positions"]
+
+    # 2. Existing open BTC/USDT position is still managed to SL/TP exit, then refuses re-entry
+    eng.state["positions"]["BTC/USDT"] = {
+        "symbol": "BTC/USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-26T12:00:00+00:00",
+        "entry_price": 50000.0,
+        "last_price": 50000.0,
+        "qty": 0.04,
+        "notional": 2000.0,
+        "stop_loss": 51000.0,
+        "take_profit": 48000.0,
+        "trailing_active": False,
+        "peak_price": 50000.0,
+        "entry_fee": 2.0,
+        "confidence": 0.46,
+    }
+    eng._save()
+    ev_close = eng.step("BTC/USDT", price=51500.0, probs=(0.80, 0.10, 0.10))
+    assert ev_close["action"] == "CLOSE_SHORT (STOP_LOSS)"
+    assert "BTC/USDT" not in eng.state["positions"]
+
+    ev_reenter = eng.step("BTC/USDT", price=51500.0, probs=(0.80, 0.10, 0.10))
+    assert ev_reenter["action"] == "REFERENCE_SYMBOL_ONLY"
+    assert "BTC/USDT" not in eng.state["positions"]

@@ -80,10 +80,10 @@ risk:
   use_atr_sl_tp: true        # ATR dinamik SL/TP (altcoin normal oynaklığında erken stop olmayı önler)
   sl_atr_mult: 1.50          # 1.50 x 4h ATR sıkı Stop-Loss
   tp_atr_mult: 2.80          # 2.80 x 4h ATR Take-Profit (1 : 1.87 pozitif Risk/Ödül asimetrisi)
-  risk_per_trade_pct: 0.005  # İşlem başına maksimum kasa riski %0.5 (ultra defansif sermaye koruma)
+  risk_per_trade_pct: 0.0075 # İşlem başına maksimum kasa riski %0.75 (14 KEEP coin üzerinde dengeli risk/getiri)
   daily_max_loss_pct: 0.02   # Günlük %2 maksimum kayıp devre kesicisi
-  breakeven_trigger_pct: 0.010 # +%1.0 kârda stop'u başabaşa (risksiz) çek
-  trailing_distance_pct: 0.012 # %1.2 iz süren stop ile kârı erken kilitle
+  breakeven_trigger_pct: 0.015 # +%1.5 kârda stop'u başabaşa çek (normal 4h gürültüde erken atılmayı önler)
+  trailing_distance_pct: 0.015 # %1.5 iz süren stop ile trende nefes payı ver
   confidence_threshold: 0.44 # 10-Coin v6 modelin kalibre olasılık eşiği (Sharpe 3.14, %97.5 dilim)
   trend_filter_ema200: true  # EMA200 trend filtresi (düşüş trendinde LONG, yükselişte SHORT engeller)
   allow_short: true
@@ -93,6 +93,7 @@ risk:
   enable_partial_tp: true
   partial_tp_trigger_pct: 0.020 # +%2.0 kârda yarısını realize et ve kalanı başabaşa çek
   max_holding_hours: 72.0
+  reference_only_symbols: ["BTC/USDT"] # Yalnızca btc_shock_pct referansı; yeni işlem açılmaz (mevcut açık pozisyon normal kapanır)
   # Piyasa rejimi giriş filtreleri (Backtest + Canlı Bot birebir eşit, trading/regime.py)
   htf_trend_filter: false           # EMA200 ile üçlü trend kilidini önlemek için kapalı (dengeli düşük risk)
   htf_ema_days: 50

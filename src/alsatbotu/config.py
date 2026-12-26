@@ -163,6 +163,7 @@ class RiskConfig(BaseModel):
     max_spread_pct: float = Field(default=0.0, ge=0.0)           # 0 = off; skip if bid-ask spread too wide
     max_abs_funding_rate: float = Field(default=0.0, ge=0.0)     # 0 = off; skip crowded side (perp funding)
     use_intrabar_sl_tp: bool = False           # Check SL/TP against high/low since last tick (wick guard)
+    reference_only_symbols: list[str] = Field(default_factory=list)  # Scanned for market regime only; no new trades opened
 
 
 class Settings(BaseModel):
