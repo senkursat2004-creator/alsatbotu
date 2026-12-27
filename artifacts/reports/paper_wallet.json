@@ -20,7 +20,7 @@
       "side": "SHORT",
       "entry_time": "2026-12-26T12:01:27.433905+00:00",
       "entry_price": 49248.40348,
-      "last_price": 50128.66,
+      "last_price": 50206.76,
       "qty": 0.03376748030489727,
       "notional": 1662.9944945585341,
       "stop_loss": 50702.439113113134,
@@ -29,7 +29,7 @@
       "peak_price": 48966.67,
       "entry_fee": 1.6629944945585342,
       "confidence": 0.46603883552796105,
-      "ib_checked_until": "2026-12-27T18:01:16.488805+00:00"
+      "ib_checked_until": "2026-12-27T18:15:55.923090+00:00"
     }
   },
   "position": {
@@ -37,7 +37,7 @@
     "side": "SHORT",
     "entry_time": "2026-12-26T12:01:27.433905+00:00",
     "entry_price": 49248.40348,
-    "last_price": 50128.66,
+    "last_price": 50206.76,
     "qty": 0.03376748030489727,
     "notional": 1662.9944945585341,
     "stop_loss": 50702.439113113134,
@@ -46,7 +46,7 @@
     "peak_price": 48966.67,
     "entry_fee": 1.6629944945585342,
     "confidence": 0.46603883552796105,
-    "ib_checked_until": "2026-12-27T18:01:16.488805+00:00"
+    "ib_checked_until": "2026-12-27T18:15:55.923090+00:00"
   },
   "trades": [
     {
@@ -246,18 +246,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-25T18:31:21.984769+00:00",
-      "symbol": "BTC/USDT",
-      "price": 49479.88,
-      "signal": "SHORT",
-      "confidence": 0.4564,
-      "prob_sell": 0.4564,
-      "prob_hold": 0.2605,
-      "prob_buy": 0.2831,
-      "action": "HOLD",
-      "equity": 9813.63
-    },
     {
       "timestamp": "2026-12-25T18:46:23.260925+00:00",
       "symbol": "BTC/USDT",
@@ -2681,8 +2669,20 @@
       "data_source": "binance_rest",
       "external_sources": [],
       "open_positions_count": 1
+    },
+    {
+      "timestamp": "2026-12-27T18:15:55.923090+00:00",
+      "symbol": "BTC/USDT",
+      "price": 50206.76,
+      "signal": "SHORT",
+      "confidence": 0.4721,
+      "prob_sell": 0.4721,
+      "prob_hold": 0.204,
+      "prob_buy": 0.3239,
+      "action": "HOLD",
+      "equity": 9785.8
     }
   ],
-  "updated_at": "2026-12-27T18:01:28.775385+00:00",
+  "updated_at": "2026-12-27T18:16:09.013850+00:00",
   "last_daily_summary_day": "2026-12-27"
 }
