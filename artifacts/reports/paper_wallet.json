@@ -20,7 +20,7 @@
       "side": "SHORT",
       "entry_time": "2026-12-26T12:01:27.433905+00:00",
       "entry_price": 49248.40348,
-      "last_price": 47967.73,
+      "last_price": 48017.48,
       "qty": 0.016883740152448635,
       "notional": 831.4972472792671,
       "stop_loss": 48391.48509999999,
@@ -29,7 +29,7 @@
       "peak_price": 47676.34,
       "entry_fee": 0.8314972472792671,
       "confidence": 0.46603883552796105,
-      "ib_checked_until": "2026-12-28T08:01:22.293841+00:00",
+      "ib_checked_until": "2026-12-28T08:16:01.379754+00:00",
       "partial_tp_done": true
     }
   },
@@ -38,7 +38,7 @@
     "side": "SHORT",
     "entry_time": "2026-12-26T12:01:27.433905+00:00",
     "entry_price": 49248.40348,
-    "last_price": 47967.73,
+    "last_price": 48017.48,
     "qty": 0.016883740152448635,
     "notional": 831.4972472792671,
     "stop_loss": 48391.48509999999,
@@ -47,7 +47,7 @@
     "peak_price": 47676.34,
     "entry_fee": 0.8314972472792671,
     "confidence": 0.46603883552796105,
-    "ib_checked_until": "2026-12-28T08:01:22.293841+00:00",
+    "ib_checked_until": "2026-12-28T08:16:01.379754+00:00",
     "partial_tp_done": true
   },
   "trades": [
@@ -263,18 +263,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-26T08:31:13.486029+00:00",
-      "symbol": "BTC/USDT",
-      "price": 49147.74,
-      "signal": "SHORT",
-      "confidence": 0.5053,
-      "prob_sell": 0.5053,
-      "prob_hold": 0.2222,
-      "prob_buy": 0.2725,
-      "action": "HOLD",
-      "equity": 9819.73
-    },
     {
       "timestamp": "2026-12-26T08:46:14.259740+00:00",
       "symbol": "BTC/USDT",
@@ -2698,8 +2686,20 @@
       "prob_buy": 0.3787,
       "action": "HOLD",
       "equity": 9855.19
+    },
+    {
+      "timestamp": "2026-12-28T08:16:01.379754+00:00",
+      "symbol": "BTC/USDT",
+      "price": 48017.48,
+      "signal": "FLAT",
+      "confidence": 0.3824,
+      "prob_sell": 0.3824,
+      "prob_hold": 0.2388,
+      "prob_buy": 0.3787,
+      "action": "HOLD",
+      "equity": 9854.35
     }
   ],
-  "updated_at": "2026-12-28T08:01:32.388787+00:00",
+  "updated_at": "2026-12-28T08:16:12.180682+00:00",
   "last_daily_summary_day": "2026-12-27"
 }
