@@ -1,6 +1,6 @@
 {
   "initial_capital": 10000.0,
-  "cash": 9833.568162817197,
+  "cash": 9846.810197672316,
   "day_utc": "2026-12-28",
   "day_start_equity": 9821.045799612044,
   "circuit_breaker_tripped": false,
@@ -9,47 +9,13 @@
     "DOT/USDT": "2026-12-20 16:00:00+00:00",
     "AVAX/USDT": "2026-12-20 08:00:00+00:00",
     "SOL/USDT": "2026-12-20 16:00:00+00:00",
-    "BTC/USDT": "2026-12-26 04:00:00+00:00"
+    "BTC/USDT": "2026-12-28 04:00:00+00:00"
   },
   "side_sl_cooldown_until": {
     "SHORT": "2026-12-25T09:46:03.695194+00:00"
   },
-  "positions": {
-    "BTC/USDT": {
-      "symbol": "BTC/USDT",
-      "side": "SHORT",
-      "entry_time": "2026-12-26T12:01:27.433905+00:00",
-      "entry_price": 49248.40348,
-      "last_price": 48191.93,
-      "qty": 0.016883740152448635,
-      "notional": 831.4972472792671,
-      "stop_loss": 48391.48509999999,
-      "take_profit": 46534.20363152215,
-      "trailing_active": true,
-      "peak_price": 47676.34,
-      "entry_fee": 0.8314972472792671,
-      "confidence": 0.46603883552796105,
-      "ib_checked_until": "2026-12-28T09:16:08.161415+00:00",
-      "partial_tp_done": true
-    }
-  },
-  "position": {
-    "symbol": "BTC/USDT",
-    "side": "SHORT",
-    "entry_time": "2026-12-26T12:01:27.433905+00:00",
-    "entry_price": 49248.40348,
-    "last_price": 48191.93,
-    "qty": 0.016883740152448635,
-    "notional": 831.4972472792671,
-    "stop_loss": 48391.48509999999,
-    "take_profit": 46534.20363152215,
-    "trailing_active": true,
-    "peak_price": 47676.34,
-    "entry_fee": 0.8314972472792671,
-    "confidence": 0.46603883552796105,
-    "ib_checked_until": "2026-12-28T09:16:08.161415+00:00",
-    "partial_tp_done": true
-  },
+  "positions": {},
+  "position": null,
   "trades": [
     {
       "symbol": "FIL/USDT",
@@ -260,21 +226,24 @@
       "return_pct": 1.7529510000000053,
       "confidence": 0.46603883552796105,
       "exit_reason": "PARTIAL_TP_50"
+    },
+    {
+      "symbol": "BTC/USDT",
+      "side": "SHORT",
+      "entry_time": "2026-12-26T12:01:27.433905+00:00",
+      "exit_time": "2026-12-28T09:31:23.464846+00:00",
+      "entry_price": 49248.40348,
+      "exit_price": 48415.68084254999,
+      "qty": 0.016883740152448635,
+      "notional": 831.4972472792671,
+      "fees": 1.6489350219287666,
+      "net_pnl": 12.410537607838886,
+      "return_pct": 1.4925530599707058,
+      "confidence": 0.46603883552796105,
+      "exit_reason": "TRAILING_STOP"
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-26T09:45:54.574217+00:00",
-      "symbol": "BTC/USDT",
-      "price": 49005.07,
-      "signal": "SHORT",
-      "confidence": 0.5053,
-      "prob_sell": 0.5053,
-      "prob_hold": 0.2222,
-      "prob_buy": 0.2725,
-      "action": "HOLD",
-      "equity": 9824.48
-    },
     {
       "timestamp": "2026-12-26T10:01:21.547061+00:00",
       "symbol": "BTC/USDT",
@@ -2698,8 +2667,35 @@
       "prob_buy": 0.3787,
       "action": "HOLD",
       "equity": 9851.41
+    },
+    {
+      "timestamp": "2026-12-28T09:31:23.464846+00:00",
+      "symbol": "BTC/USDT",
+      "price": 48365.26,
+      "signal": "FLAT",
+      "confidence": 0.3824,
+      "prob_sell": 0.3824,
+      "prob_hold": 0.2388,
+      "prob_buy": 0.3787,
+      "action": "CLOSE_SHORT (TRAILING_STOP)",
+      "equity": 9846.81,
+      "trade": {
+        "symbol": "BTC/USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-26T12:01:27.433905+00:00",
+        "exit_time": "2026-12-28T09:31:23.464846+00:00",
+        "entry_price": 49248.40348,
+        "exit_price": 48415.68084254999,
+        "qty": 0.016883740152448635,
+        "notional": 831.4972472792671,
+        "fees": 1.6489350219287666,
+        "net_pnl": 12.410537607838886,
+        "return_pct": 1.4925530599707058,
+        "confidence": 0.46603883552796105,
+        "exit_reason": "TRAILING_STOP"
+      }
     }
   ],
-  "updated_at": "2026-12-28T09:16:17.168375+00:00",
+  "updated_at": "2026-12-28T09:31:35.233351+00:00",
   "last_daily_summary_day": "2026-12-27"
 }
