@@ -20,16 +20,16 @@
       "side": "SHORT",
       "entry_time": "2026-12-26T12:01:27.433905+00:00",
       "entry_price": 49248.40348,
-      "last_price": 48991.89,
+      "last_price": 48921.49,
       "qty": 0.03376748030489727,
       "notional": 1662.9944945585341,
       "stop_loss": 50702.439113113134,
       "take_profit": 46534.20363152215,
       "trailing_active": false,
-      "peak_price": 48915.44,
+      "peak_price": 48833.32,
       "entry_fee": 1.6629944945585342,
       "confidence": 0.46603883552796105,
-      "ib_checked_until": "2026-12-28T01:31:11.972131+00:00"
+      "ib_checked_until": "2026-12-28T01:46:05.617567+00:00"
     }
   },
   "position": {
@@ -37,16 +37,16 @@
     "side": "SHORT",
     "entry_time": "2026-12-26T12:01:27.433905+00:00",
     "entry_price": 49248.40348,
-    "last_price": 48991.89,
+    "last_price": 48921.49,
     "qty": 0.03376748030489727,
     "notional": 1662.9944945585341,
     "stop_loss": 50702.439113113134,
     "take_profit": 46534.20363152215,
     "trailing_active": false,
-    "peak_price": 48915.44,
+    "peak_price": 48833.32,
     "entry_fee": 1.6629944945585342,
     "confidence": 0.46603883552796105,
-    "ib_checked_until": "2026-12-28T01:31:11.972131+00:00"
+    "ib_checked_until": "2026-12-28T01:46:05.617567+00:00"
   },
   "trades": [
     {
@@ -246,18 +246,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-26T02:01:33.694635+00:00",
-      "symbol": "BTC/USDT",
-      "price": 50033.29,
-      "signal": "SHORT",
-      "confidence": 0.4591,
-      "prob_sell": 0.4591,
-      "prob_hold": 0.246,
-      "prob_buy": 0.2949,
-      "action": "HOLD",
-      "equity": 9796.35
-    },
     {
       "timestamp": "2026-12-26T02:16:01.372677+00:00",
       "symbol": "BTC/USDT",
@@ -2681,8 +2669,20 @@
       "prob_buy": 0.3246,
       "action": "HOLD",
       "equity": 9826.82
+    },
+    {
+      "timestamp": "2026-12-28T01:46:05.617567+00:00",
+      "symbol": "BTC/USDT",
+      "price": 48921.49,
+      "signal": "SHORT",
+      "confidence": 0.4642,
+      "prob_sell": 0.4642,
+      "prob_hold": 0.2112,
+      "prob_buy": 0.3246,
+      "action": "HOLD",
+      "equity": 9829.2
     }
   ],
-  "updated_at": "2026-12-28T01:31:23.729765+00:00",
+  "updated_at": "2026-12-28T01:46:17.464406+00:00",
   "last_daily_summary_day": "2026-12-27"
 }
