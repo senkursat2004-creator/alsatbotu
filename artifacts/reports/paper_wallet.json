@@ -245,18 +245,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-26T12:16:25.362599+00:00",
-      "symbol": "BTC/USDT",
-      "price": 49216.21,
-      "signal": "SHORT",
-      "confidence": 0.466,
-      "prob_sell": 0.466,
-      "prob_hold": 0.2505,
-      "prob_buy": 0.2835,
-      "action": "HOLD",
-      "equity": 9819.25
-    },
-    {
       "timestamp": "2026-12-26T12:31:09.788719+00:00",
       "symbol": "BTC/USDT",
       "price": 49252.48,
@@ -2679,8 +2667,20 @@
       "prob_buy": 0.3217,
       "action": "HOLD",
       "equity": 9846.81
+    },
+    {
+      "timestamp": "2026-12-28T12:01:31.978314+00:00",
+      "symbol": "LTC/USDT",
+      "price": 40.46,
+      "signal": "FLAT",
+      "confidence": 0.4068,
+      "prob_sell": 0.4068,
+      "prob_hold": 0.2903,
+      "prob_buy": 0.3029,
+      "action": "HOLD",
+      "equity": 9846.81
     }
   ],
-  "updated_at": "2026-12-28T11:46:08.532966+00:00",
+  "updated_at": "2026-12-28T12:01:33.653754+00:00",
   "last_daily_summary_day": "2026-12-27"
 }
