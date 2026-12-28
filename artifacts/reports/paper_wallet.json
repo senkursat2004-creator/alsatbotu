@@ -20,16 +20,16 @@
       "side": "SHORT",
       "entry_time": "2026-12-26T12:01:27.433905+00:00",
       "entry_price": 49248.40348,
-      "last_price": 47949.54,
+      "last_price": 48016.57,
       "qty": 0.016883740152448635,
       "notional": 831.4972472792671,
-      "stop_loss": 48589.24769999999,
+      "stop_loss": 48461.174999999996,
       "take_profit": 46534.20363152215,
       "trailing_active": true,
-      "peak_price": 47871.18,
+      "peak_price": 47745.0,
       "entry_fee": 0.8314972472792671,
       "confidence": 0.46603883552796105,
-      "ib_checked_until": "2026-12-28T07:16:00.346700+00:00",
+      "ib_checked_until": "2026-12-28T07:31:14.853911+00:00",
       "partial_tp_done": true
     }
   },
@@ -38,16 +38,16 @@
     "side": "SHORT",
     "entry_time": "2026-12-26T12:01:27.433905+00:00",
     "entry_price": 49248.40348,
-    "last_price": 47949.54,
+    "last_price": 48016.57,
     "qty": 0.016883740152448635,
     "notional": 831.4972472792671,
-    "stop_loss": 48589.24769999999,
+    "stop_loss": 48461.174999999996,
     "take_profit": 46534.20363152215,
     "trailing_active": true,
-    "peak_price": 47871.18,
+    "peak_price": 47745.0,
     "entry_fee": 0.8314972472792671,
     "confidence": 0.46603883552796105,
-    "ib_checked_until": "2026-12-28T07:16:00.346700+00:00",
+    "ib_checked_until": "2026-12-28T07:31:14.853911+00:00",
     "partial_tp_done": true
   },
   "trades": [
@@ -263,33 +263,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-26T07:53:02.101407+00:00",
-      "symbol": "BTC/USDT",
-      "price": 49198.79,
-      "signal": "SHORT",
-      "confidence": 0.4823,
-      "prob_sell": 0.4823,
-      "prob_hold": 0.2545,
-      "prob_buy": 0.2632,
-      "action": "CLOSE_SHORT (TRAILING_STOP)",
-      "equity": 9819.81,
-      "trade": {
-        "symbol": "BTC/USDT",
-        "side": "SHORT",
-        "entry_time": "2026-12-25T16:01:17.174194+00:00",
-        "exit_time": "2026-12-26T07:53:02.101407+00:00",
-        "entry_price": 49356.21954500001,
-        "exit_price": 49232.75496180819,
-        "qty": 0.03123463461914083,
-        "notional": 1541.6234836701724,
-        "fees": 3.0793905961959442,
-        "net_pnl": 0.7769805482049741,
-        "return_pct": 0.05040014999999882,
-        "confidence": 0.4563637213284233,
-        "exit_reason": "TRAILING_STOP"
-      }
-    },
     {
       "timestamp": "2026-12-26T08:01:25.990371+00:00",
       "symbol": "BTC/USDT",
@@ -2713,8 +2686,20 @@
       "prob_buy": 0.3649,
       "action": "TRAIL_STOP_MOVED",
       "equity": 9855.5
+    },
+    {
+      "timestamp": "2026-12-28T07:31:14.853911+00:00",
+      "symbol": "BTC/USDT",
+      "price": 48016.57,
+      "signal": "FLAT",
+      "confidence": 0.4108,
+      "prob_sell": 0.4108,
+      "prob_hold": 0.2243,
+      "prob_buy": 0.3649,
+      "action": "TRAIL_STOP_MOVED",
+      "equity": 9854.37
     }
   ],
-  "updated_at": "2026-12-28T07:16:10.714216+00:00",
+  "updated_at": "2026-12-28T07:31:28.014705+00:00",
   "last_daily_summary_day": "2026-12-27"
 }
