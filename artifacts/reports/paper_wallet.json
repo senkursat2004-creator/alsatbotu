@@ -245,18 +245,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-26T18:31:16.342915+00:00",
-      "symbol": "BTC/USDT",
-      "price": 49612.92,
-      "signal": "SHORT",
-      "confidence": 0.4622,
-      "prob_sell": 0.4622,
-      "prob_hold": 0.2532,
-      "prob_buy": 0.2847,
-      "action": "HOLD",
-      "equity": 9805.85
-    },
-    {
       "timestamp": "2026-12-26T18:46:00.316190+00:00",
       "symbol": "BTC/USDT",
       "price": 49642.66,
@@ -2679,8 +2667,20 @@
       "data_source": "binance_rest",
       "external_sources": [],
       "open_positions_count": 0
+    },
+    {
+      "timestamp": "2026-12-28T18:16:09.967186+00:00",
+      "symbol": "DOGE/USDT",
+      "price": 0.04716,
+      "signal": "FLAT",
+      "confidence": 0.4115,
+      "prob_sell": 0.343,
+      "prob_hold": 0.2455,
+      "prob_buy": 0.4115,
+      "action": "HOLD",
+      "equity": 9846.81
     }
   ],
-  "updated_at": "2026-12-28T18:01:33.489292+00:00",
+  "updated_at": "2026-12-28T18:16:16.208875+00:00",
   "last_daily_summary_day": "2026-12-28"
 }
