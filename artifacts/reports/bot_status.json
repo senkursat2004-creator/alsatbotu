@@ -26,12 +26,12 @@
   "daily_max_loss_pct": 0.02,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2026-12-29T09:45:58.293600+00:00",
+  "last_tick_utc": "2026-12-29T10:01:23.951090+00:00",
   "next_tick_utc": null,
   "scan_summary": [
     {
       "symbol": "BTC/USDT",
-      "price": 48671.73,
+      "price": 48647.14,
       "signal": "FLAT",
       "confidence": 0.419,
       "prob_sell": 0.3624,
@@ -45,7 +45,7 @@
     },
     {
       "symbol": "ETH/USDT",
-      "price": 1558.97,
+      "price": 1557.65,
       "signal": "FLAT",
       "confidence": 0.3657,
       "prob_sell": 0.3487,
@@ -73,7 +73,7 @@
     },
     {
       "symbol": "BNB/USDT",
-      "price": 462.8,
+      "price": 462.5,
       "signal": "FLAT",
       "confidence": 0.4353,
       "prob_sell": 0.3385,
@@ -101,7 +101,7 @@
     },
     {
       "symbol": "AVAX/USDT",
-      "price": 5.608,
+      "price": 5.602,
       "signal": "FLAT",
       "confidence": 0.4076,
       "prob_sell": 0.3339,
@@ -115,7 +115,7 @@
     },
     {
       "symbol": "ADA/USDT",
-      "price": 0.1236,
+      "price": 0.1237,
       "signal": "FLAT",
       "confidence": 0.4281,
       "prob_sell": 0.3148,
@@ -143,7 +143,7 @@
     },
     {
       "symbol": "LINK/USDT",
-      "price": 7.596,
+      "price": 7.591,
       "signal": "FLAT",
       "confidence": 0.3902,
       "prob_sell": 0.3312,
@@ -157,7 +157,7 @@
     },
     {
       "symbol": "SUI/USDT",
-      "price": 0.558,
+      "price": 0.5575,
       "signal": "FLAT",
       "confidence": 0.4017,
       "prob_sell": 0.3169,
@@ -199,7 +199,7 @@
     },
     {
       "symbol": "NEAR/USDT",
-      "price": 2.225,
+      "price": 2.229,
       "signal": "FLAT",
       "confidence": 0.3807,
       "prob_sell": 0.2718,
@@ -227,7 +227,7 @@
     },
     {
       "symbol": "FIL/USDT",
-      "price": 0.4335,
+      "price": 0.4333,
       "signal": "FLAT",
       "confidence": 0.383,
       "prob_sell": 0.3164,
@@ -241,7 +241,7 @@
     }
   ],
   "last_event": {
-    "timestamp": "2026-12-29T09:46:05.574894+00:00",
+    "timestamp": "2026-12-29T10:01:29.086298+00:00",
     "symbol": "DOGE/USDT",
     "price": 0.04691,
     "signal": "LONG",
