@@ -245,18 +245,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-27T12:31:28.932309+00:00",
-      "symbol": "BTC/USDT",
-      "price": 49750.54,
-      "signal": "SHORT",
-      "confidence": 0.4464,
-      "prob_sell": 0.4464,
-      "prob_hold": 0.2063,
-      "prob_buy": 0.3472,
-      "action": "HOLD",
-      "equity": 9801.21
-    },
-    {
       "timestamp": "2026-12-27T12:45:56.248216+00:00",
       "symbol": "BTC/USDT",
       "price": 49827.02,
@@ -2679,8 +2667,20 @@
       "prob_buy": 0.4479,
       "action": "FILTERED_BY_EMA200",
       "equity": 9846.81
+    },
+    {
+      "timestamp": "2026-12-29T12:46:03.641727+00:00",
+      "symbol": "SOL/USDT",
+      "price": 59.53,
+      "signal": "LONG",
+      "confidence": 0.4479,
+      "prob_sell": 0.3201,
+      "prob_hold": 0.232,
+      "prob_buy": 0.4479,
+      "action": "FILTERED_BY_EMA200",
+      "equity": 9846.81
     }
   ],
-  "updated_at": "2026-12-29T12:31:21.973473+00:00",
+  "updated_at": "2026-12-29T12:46:10.903203+00:00",
   "last_daily_summary_day": "2026-12-28"
 }
