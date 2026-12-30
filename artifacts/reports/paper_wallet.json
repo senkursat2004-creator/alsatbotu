@@ -245,33 +245,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-28T09:31:23.464846+00:00",
-      "symbol": "BTC/USDT",
-      "price": 48365.26,
-      "signal": "FLAT",
-      "confidence": 0.3824,
-      "prob_sell": 0.3824,
-      "prob_hold": 0.2388,
-      "prob_buy": 0.3787,
-      "action": "CLOSE_SHORT (TRAILING_STOP)",
-      "equity": 9846.81,
-      "trade": {
-        "symbol": "BTC/USDT",
-        "side": "SHORT",
-        "entry_time": "2026-12-26T12:01:27.433905+00:00",
-        "exit_time": "2026-12-28T09:31:23.464846+00:00",
-        "entry_price": 49248.40348,
-        "exit_price": 48415.68084254999,
-        "qty": 0.016883740152448635,
-        "notional": 831.4972472792671,
-        "fees": 1.6489350219287666,
-        "net_pnl": 12.410537607838886,
-        "return_pct": 1.4925530599707058,
-        "confidence": 0.46603883552796105,
-        "exit_reason": "TRAILING_STOP"
-      }
-    },
-    {
       "timestamp": "2026-12-28T09:46:10.342190+00:00",
       "symbol": "NEAR/USDT",
       "price": 2.108,
@@ -2664,8 +2637,20 @@
       "prob_buy": 0.4782,
       "action": "FILTERED_BY_EMA200",
       "equity": 9846.81
+    },
+    {
+      "timestamp": "2026-12-30T10:01:24.110297+00:00",
+      "symbol": "SOL/USDT",
+      "price": 60.22,
+      "signal": "LONG",
+      "confidence": 0.4782,
+      "prob_sell": 0.2882,
+      "prob_hold": 0.2336,
+      "prob_buy": 0.4782,
+      "action": "FILTERED_BY_EMA200",
+      "equity": 9846.81
     }
   ],
-  "updated_at": "2026-12-30T09:46:13.181712+00:00",
+  "updated_at": "2026-12-30T10:01:33.534817+00:00",
   "last_daily_summary_day": "2026-12-29"
 }
