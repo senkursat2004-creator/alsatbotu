@@ -245,18 +245,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-28T14:01:39.410978+00:00",
-      "symbol": "LTC/USDT",
-      "price": 40.46,
-      "signal": "FLAT",
-      "confidence": 0.4068,
-      "prob_sell": 0.4068,
-      "prob_hold": 0.2903,
-      "prob_buy": 0.3029,
-      "action": "HOLD",
-      "equity": 9846.81
-    },
-    {
       "timestamp": "2026-12-28T14:16:13.508304+00:00",
       "symbol": "LTC/USDT",
       "price": 40.56,
@@ -2649,8 +2637,20 @@
       "prob_buy": 0.4638,
       "action": "FILTERED_BY_EMA200",
       "equity": 9846.81
+    },
+    {
+      "timestamp": "2026-12-30T14:16:07.698534+00:00",
+      "symbol": "SOL/USDT",
+      "price": 60.63,
+      "signal": "LONG",
+      "confidence": 0.4638,
+      "prob_sell": 0.2912,
+      "prob_hold": 0.245,
+      "prob_buy": 0.4638,
+      "action": "FILTERED_BY_EMA200",
+      "equity": 9846.81
     }
   ],
-  "updated_at": "2026-12-30T14:01:33.634622+00:00",
+  "updated_at": "2026-12-30T14:16:14.331763+00:00",
   "last_daily_summary_day": "2026-12-29"
 }
