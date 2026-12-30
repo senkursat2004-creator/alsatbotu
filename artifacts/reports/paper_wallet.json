@@ -1,7 +1,7 @@
 {
   "initial_capital": 10000.0,
   "cash": 9846.810197672316,
-  "day_utc": "2026-12-29",
+  "day_utc": "2026-12-30",
   "day_start_equity": 9846.810197672316,
   "circuit_breaker_tripped": false,
   "last_closed_candle": {
@@ -244,18 +244,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-27T23:46:07.731280+00:00",
-      "symbol": "BTC/USDT",
-      "price": 49115.85,
-      "signal": "FLAT",
-      "confidence": 0.4296,
-      "prob_sell": 0.4296,
-      "prob_hold": 0.2044,
-      "prob_buy": 0.3659,
-      "action": "HOLD",
-      "equity": 9822.64
-    },
     {
       "timestamp": "2026-12-28T00:01:27.698644+00:00",
       "symbol": "BTC/USDT",
@@ -2679,8 +2667,20 @@
       "prob_buy": 0.4437,
       "action": "FILTERED_BY_EMA200",
       "equity": 9846.81
+    },
+    {
+      "timestamp": "2026-12-30T00:01:29.964818+00:00",
+      "symbol": "XRP/USDT",
+      "price": 0.7508,
+      "signal": "LONG",
+      "confidence": 0.4575,
+      "prob_sell": 0.3264,
+      "prob_hold": 0.2161,
+      "prob_buy": 0.4575,
+      "action": "FILTERED_BY_EMA200",
+      "equity": 9846.81
     }
   ],
-  "updated_at": "2026-12-29T23:46:09.967077+00:00",
+  "updated_at": "2026-12-30T00:01:38.520143+00:00",
   "last_daily_summary_day": "2026-12-29"
 }
