@@ -1,7 +1,7 @@
 {
   "initial_capital": 10000.0,
   "cash": 9846.810197672316,
-  "day_utc": "2026-12-30",
+  "day_utc": "2026-12-31",
   "day_start_equity": 9846.810197672316,
   "circuit_breaker_tripped": false,
   "last_closed_candle": {
@@ -244,18 +244,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-29T00:01:32.530473+00:00",
-      "symbol": "BNB/USDT",
-      "price": 463.3,
-      "signal": "FLAT",
-      "confidence": 0.4321,
-      "prob_sell": 0.3131,
-      "prob_hold": 0.2548,
-      "prob_buy": 0.4321,
-      "action": "HOLD",
-      "equity": 9846.81
-    },
     {
       "timestamp": "2026-12-29T00:16:22.750275+00:00",
       "symbol": "BNB/USDT",
@@ -2649,8 +2637,20 @@
       "prob_buy": 0.4456,
       "action": "FILTERED_BY_EMA200",
       "equity": 9846.81
+    },
+    {
+      "timestamp": "2026-12-31T00:01:30.093396+00:00",
+      "symbol": "BNB/USDT",
+      "price": 464.0,
+      "signal": "LONG",
+      "confidence": 0.4557,
+      "prob_sell": 0.3187,
+      "prob_hold": 0.2256,
+      "prob_buy": 0.4557,
+      "action": "FILTERED_BY_EMA200",
+      "equity": 9846.81
     }
   ],
-  "updated_at": "2026-12-30T23:46:08.601379+00:00",
+  "updated_at": "2026-12-31T00:01:38.254524+00:00",
   "last_daily_summary_day": "2026-12-30"
 }
