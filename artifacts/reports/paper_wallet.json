@@ -245,18 +245,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-29T03:31:16.087174+00:00",
-      "symbol": "BNB/USDT",
-      "price": 463.6,
-      "signal": "FLAT",
-      "confidence": 0.4321,
-      "prob_sell": 0.3131,
-      "prob_hold": 0.2548,
-      "prob_buy": 0.4321,
-      "action": "HOLD",
-      "equity": 9846.81
-    },
-    {
       "timestamp": "2026-12-29T03:45:59.821650+00:00",
       "symbol": "BNB/USDT",
       "price": 464.2,
@@ -2649,8 +2637,20 @@
       "prob_buy": 0.4557,
       "action": "FILTERED_BY_EMA200",
       "equity": 9846.81
+    },
+    {
+      "timestamp": "2026-12-31T03:46:13.364619+00:00",
+      "symbol": "BNB/USDT",
+      "price": 475.8,
+      "signal": "LONG",
+      "confidence": 0.4557,
+      "prob_sell": 0.3187,
+      "prob_hold": 0.2256,
+      "prob_buy": 0.4557,
+      "action": "FILTERED_BY_EMA200",
+      "equity": 9846.81
     }
   ],
-  "updated_at": "2026-12-31T03:31:22.316211+00:00",
+  "updated_at": "2026-12-31T03:46:19.338268+00:00",
   "last_daily_summary_day": "2026-12-30"
 }
