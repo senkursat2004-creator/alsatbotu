@@ -26,12 +26,26 @@
   "daily_max_loss_pct": 0.02,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2026-12-31T20:01:18.082666+00:00",
+  "last_tick_utc": "2026-12-31T20:15:59.924594+00:00",
   "next_tick_utc": null,
   "scan_summary": [
     {
+      "symbol": "NEAR/USDT",
+      "price": 2.488,
+      "signal": "SHORT",
+      "confidence": 0.4601,
+      "prob_sell": 0.4601,
+      "prob_hold": 0.2782,
+      "prob_buy": 0.2616,
+      "atr_pct": 0.03579,
+      "score": 0.5439,
+      "trend_ok": true,
+      "regime_block": null,
+      "status": "OPEN (SHORT)"
+    },
+    {
       "symbol": "BTC/USDT",
-      "price": 49326.01,
+      "price": 49249.98,
       "signal": "FLAT",
       "confidence": 0.3549,
       "prob_sell": 0.3549,
@@ -45,7 +59,7 @@
     },
     {
       "symbol": "ETH/USDT",
-      "price": 1591.41,
+      "price": 1587.54,
       "signal": "FLAT",
       "confidence": 0.3531,
       "prob_sell": 0.3531,
@@ -59,7 +73,7 @@
     },
     {
       "symbol": "SOL/USDT",
-      "price": 59.48,
+      "price": 59.36,
       "signal": "FLAT",
       "confidence": 0.3533,
       "prob_sell": 0.3193,
@@ -73,7 +87,7 @@
     },
     {
       "symbol": "BNB/USDT",
-      "price": 461.9,
+      "price": 460.4,
       "signal": "FLAT",
       "confidence": 0.3693,
       "prob_sell": 0.3098,
@@ -87,7 +101,7 @@
     },
     {
       "symbol": "XRP/USDT",
-      "price": 0.7409,
+      "price": 0.7398,
       "signal": "FLAT",
       "confidence": 0.38,
       "prob_sell": 0.3285,
@@ -101,7 +115,7 @@
     },
     {
       "symbol": "AVAX/USDT",
-      "price": 5.508,
+      "price": 5.49,
       "signal": "FLAT",
       "confidence": 0.3519,
       "prob_sell": 0.328,
@@ -115,7 +129,7 @@
     },
     {
       "symbol": "ADA/USDT",
-      "price": 0.1241,
+      "price": 0.1234,
       "signal": "FLAT",
       "confidence": 0.3719,
       "prob_sell": 0.3207,
@@ -129,7 +143,7 @@
     },
     {
       "symbol": "DOGE/USDT",
-      "price": 0.04603,
+      "price": 0.04591,
       "signal": "FLAT",
       "confidence": 0.3431,
       "prob_sell": 0.3431,
@@ -143,7 +157,7 @@
     },
     {
       "symbol": "LINK/USDT",
-      "price": 7.436,
+      "price": 7.388,
       "signal": "FLAT",
       "confidence": 0.3731,
       "prob_sell": 0.3161,
@@ -157,7 +171,7 @@
     },
     {
       "symbol": "SUI/USDT",
-      "price": 0.5479,
+      "price": 0.5464,
       "signal": "FLAT",
       "confidence": 0.4255,
       "prob_sell": 0.2832,
@@ -171,7 +185,7 @@
     },
     {
       "symbol": "DOT/USDT",
-      "price": 0.523,
+      "price": 0.521,
       "signal": "FLAT",
       "confidence": 0.3754,
       "prob_sell": 0.3375,
@@ -185,7 +199,7 @@
     },
     {
       "symbol": "LTC/USDT",
-      "price": 39.87,
+      "price": 39.81,
       "signal": "FLAT",
       "confidence": 0.3623,
       "prob_sell": 0.3442,
@@ -198,22 +212,8 @@
       "status": "WATCH"
     },
     {
-      "symbol": "NEAR/USDT",
-      "price": 2.5,
-      "signal": "SHORT",
-      "confidence": 0.4601,
-      "prob_sell": 0.4601,
-      "prob_hold": 0.2782,
-      "prob_buy": 0.2616,
-      "atr_pct": 0.03579,
-      "score": 0.5439,
-      "trend_ok": true,
-      "regime_block": null,
-      "status": "WATCH"
-    },
-    {
       "symbol": "ARB/USDT",
-      "price": 0.0947,
+      "price": 0.0945,
       "signal": "FLAT",
       "confidence": 0.4493,
       "prob_sell": 0.2685,
@@ -227,7 +227,7 @@
     },
     {
       "symbol": "FIL/USDT",
-      "price": 0.4529,
+      "price": 0.4519,
       "signal": "FLAT",
       "confidence": 0.3676,
       "prob_sell": 0.3676,
@@ -241,16 +241,16 @@
     }
   ],
   "last_event": {
-    "timestamp": "2026-12-31T20:01:28.422826+00:00",
+    "timestamp": "2026-12-31T20:16:00.534710+00:00",
     "symbol": "NEAR/USDT",
-    "price": 2.5,
+    "price": 2.488,
     "signal": "SHORT",
     "confidence": 0.4601,
     "prob_sell": 0.4601,
     "prob_hold": 0.2782,
     "prob_buy": 0.2616,
-    "action": "OPEN_SHORT",
-    "equity": 9862.48,
+    "action": "HOLD",
+    "equity": 9869.09,
     "data_source": "binance_rest",
     "external_sources": [],
     "open_positions_count": 1
