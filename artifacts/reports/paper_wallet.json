@@ -1,6 +1,6 @@
 {
   "initial_capital": 10000.0,
-  "cash": 9860.006572950988,
+  "cash": 9864.545775534718,
   "day_utc": "2026-12-31",
   "day_start_equity": 9846.810197672316,
   "circuit_breaker_tripped": false,
@@ -9,47 +9,14 @@
     "DOT/USDT": "2026-12-20 16:00:00+00:00",
     "AVAX/USDT": "2026-12-20 08:00:00+00:00",
     "SOL/USDT": "2026-12-20 16:00:00+00:00",
-    "BTC/USDT": "2026-12-28 04:00:00+00:00"
+    "BTC/USDT": "2026-12-28 04:00:00+00:00",
+    "NEAR/USDT": "2026-12-31 12:00:00+00:00"
   },
   "side_sl_cooldown_until": {
     "SHORT": "2026-12-25T09:46:03.695194+00:00"
   },
-  "positions": {
-    "NEAR/USDT": {
-      "symbol": "NEAR/USDT",
-      "side": "SHORT",
-      "entry_time": "2026-12-31T16:01:46.378490+00:00",
-      "entry_price": 2.5547220000000004,
-      "last_price": 2.498,
-      "qty": 275.7038826169783,
-      "notional": 704.3467744070122,
-      "stop_loss": 2.5344549999999995,
-      "take_profit": 2.3047158313184224,
-      "trailing_active": true,
-      "peak_price": 2.497,
-      "entry_fee": 0.7043467744070122,
-      "confidence": 0.450029476142233,
-      "ib_checked_until": "2026-12-31T16:31:10.854123+00:00",
-      "partial_tp_done": true
-    }
-  },
-  "position": {
-    "symbol": "NEAR/USDT",
-    "side": "SHORT",
-    "entry_time": "2026-12-31T16:01:46.378490+00:00",
-    "entry_price": 2.5547220000000004,
-    "last_price": 2.498,
-    "qty": 275.7038826169783,
-    "notional": 704.3467744070122,
-    "stop_loss": 2.5344549999999995,
-    "take_profit": 2.3047158313184224,
-    "trailing_active": true,
-    "peak_price": 2.497,
-    "entry_fee": 0.7043467744070122,
-    "confidence": 0.450029476142233,
-    "ib_checked_until": "2026-12-31T16:31:10.854123+00:00",
-    "partial_tp_done": true
-  },
+  "positions": {},
+  "position": null,
   "trades": [
     {
       "symbol": "FIL/USDT",
@@ -290,21 +257,24 @@
       "return_pct": 1.9735622506088761,
       "confidence": 0.450029476142233,
       "exit_reason": "PARTIAL_TP_50"
+    },
+    {
+      "symbol": "NEAR/USDT",
+      "side": "SHORT",
+      "entry_time": "2026-12-31T16:01:46.378490+00:00",
+      "exit_time": "2026-12-31T16:46:15.772348+00:00",
+      "entry_price": 2.5547220000000004,
+      "exit_price": 2.5357222274999995,
+      "qty": 275.7038826169783,
+      "notional": 704.3467744070122,
+      "fees": 1.403455237766935,
+      "net_pnl": 3.8348558093225904,
+      "return_pct": 0.5444556500668504,
+      "confidence": 0.450029476142233,
+      "exit_reason": "TRAILING_STOP"
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-29T16:46:19.877297+00:00",
-      "symbol": "SOL/USDT",
-      "price": 59.66,
-      "signal": "LONG",
-      "confidence": 0.4492,
-      "prob_sell": 0.3101,
-      "prob_hold": 0.2407,
-      "prob_buy": 0.4492,
-      "action": "FILTERED_BY_EMA200",
-      "equity": 9846.81
-    },
     {
       "timestamp": "2026-12-29T16:47:07.891118+00:00",
       "symbol": "SOL/USDT",
@@ -2713,8 +2683,35 @@
         "confidence": 0.450029476142233,
         "exit_reason": "PARTIAL_TP_50"
       }
+    },
+    {
+      "timestamp": "2026-12-31T16:46:15.772348+00:00",
+      "symbol": "NEAR/USDT",
+      "price": 2.524,
+      "signal": "SHORT",
+      "confidence": 0.45,
+      "prob_sell": 0.45,
+      "prob_hold": 0.2617,
+      "prob_buy": 0.2882,
+      "action": "CLOSE_SHORT (TRAILING_STOP)",
+      "equity": 9864.55,
+      "trade": {
+        "symbol": "NEAR/USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-31T16:01:46.378490+00:00",
+        "exit_time": "2026-12-31T16:46:15.772348+00:00",
+        "entry_price": 2.5547220000000004,
+        "exit_price": 2.5357222274999995,
+        "qty": 275.7038826169783,
+        "notional": 704.3467744070122,
+        "fees": 1.403455237766935,
+        "net_pnl": 3.8348558093225904,
+        "return_pct": 0.5444556500668504,
+        "confidence": 0.450029476142233,
+        "exit_reason": "TRAILING_STOP"
+      }
     }
   ],
-  "updated_at": "2026-12-31T16:31:24.118831+00:00",
+  "updated_at": "2026-12-31T16:46:27.917823+00:00",
   "last_daily_summary_day": "2026-12-30"
 }
