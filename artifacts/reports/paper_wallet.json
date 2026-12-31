@@ -1,6 +1,6 @@
 {
   "initial_capital": 10000.0,
-  "cash": 9846.810197672316,
+  "cash": 9845.401504123502,
   "day_utc": "2026-12-31",
   "day_start_equity": 9846.810197672316,
   "circuit_breaker_tripped": false,
@@ -14,8 +14,38 @@
   "side_sl_cooldown_until": {
     "SHORT": "2026-12-25T09:46:03.695194+00:00"
   },
-  "positions": {},
-  "position": null,
+  "positions": {
+    "NEAR/USDT": {
+      "symbol": "NEAR/USDT",
+      "side": "SHORT",
+      "entry_time": "2026-12-31T16:01:46.378490+00:00",
+      "entry_price": 2.5547220000000004,
+      "last_price": 2.556,
+      "qty": 551.4077652339566,
+      "notional": 1408.6935488140243,
+      "stop_loss": 2.688653876079417,
+      "take_profit": 2.3047158313184224,
+      "trailing_active": false,
+      "peak_price": 2.5547220000000004,
+      "entry_fee": 1.4086935488140244,
+      "confidence": 0.450029476142233
+    }
+  },
+  "position": {
+    "symbol": "NEAR/USDT",
+    "side": "SHORT",
+    "entry_time": "2026-12-31T16:01:46.378490+00:00",
+    "entry_price": 2.5547220000000004,
+    "last_price": 2.556,
+    "qty": 551.4077652339566,
+    "notional": 1408.6935488140243,
+    "stop_loss": 2.688653876079417,
+    "take_profit": 2.3047158313184224,
+    "trailing_active": false,
+    "peak_price": 2.5547220000000004,
+    "entry_fee": 1.4086935488140244,
+    "confidence": 0.450029476142233
+  },
   "trades": [
     {
       "symbol": "FIL/USDT",
@@ -244,18 +274,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-29T16:01:25.064498+00:00",
-      "symbol": "SOL/USDT",
-      "price": 59.59,
-      "signal": "LONG",
-      "confidence": 0.4492,
-      "prob_sell": 0.3101,
-      "prob_hold": 0.2407,
-      "prob_buy": 0.4492,
-      "action": "FILTERED_BY_EMA200",
-      "equity": 9846.81
-    },
     {
       "timestamp": "2026-12-29T16:16:07.610015+00:00",
       "symbol": "SOL/USDT",
@@ -2649,8 +2667,20 @@
       "prob_buy": 0.4392,
       "action": "HOLD",
       "equity": 9846.81
+    },
+    {
+      "timestamp": "2026-12-31T16:01:46.378490+00:00",
+      "symbol": "NEAR/USDT",
+      "price": 2.556,
+      "signal": "SHORT",
+      "confidence": 0.45,
+      "prob_sell": 0.45,
+      "prob_hold": 0.2617,
+      "prob_buy": 0.2882,
+      "action": "OPEN_SHORT",
+      "equity": 9844.7
     }
   ],
-  "updated_at": "2026-12-31T15:46:12.015642+00:00",
+  "updated_at": "2026-12-31T16:01:47.927356+00:00",
   "last_daily_summary_day": "2026-12-30"
 }
