@@ -245,18 +245,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-29T08:29:48.273265+00:00",
-      "symbol": "DOGE/USDT",
-      "price": 0.04694,
-      "signal": "LONG",
-      "confidence": 0.445,
-      "prob_sell": 0.3406,
-      "prob_hold": 0.2144,
-      "prob_buy": 0.445,
-      "action": "FILTERED_BY_EMA200",
-      "equity": 9846.81
-    },
-    {
       "timestamp": "2026-12-29T08:31:23.811954+00:00",
       "symbol": "DOGE/USDT",
       "price": 0.04696,
@@ -2649,8 +2637,20 @@
       "prob_buy": 0.4541,
       "action": "FILTERED_BY_EMA200",
       "equity": 9846.81
+    },
+    {
+      "timestamp": "2026-12-31T08:31:19.914386+00:00",
+      "symbol": "SOL/USDT",
+      "price": 61.0,
+      "signal": "LONG",
+      "confidence": 0.4541,
+      "prob_sell": 0.3326,
+      "prob_hold": 0.2132,
+      "prob_buy": 0.4541,
+      "action": "FILTERED_BY_EMA200",
+      "equity": 9846.81
     }
   ],
-  "updated_at": "2026-12-31T08:16:07.237374+00:00",
+  "updated_at": "2026-12-31T08:31:27.414203+00:00",
   "last_daily_summary_day": "2026-12-30"
 }
