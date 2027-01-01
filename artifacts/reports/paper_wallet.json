@@ -291,18 +291,6 @@
   ],
   "signals_log": [
     {
-      "timestamp": "2026-12-30T19:45:59.391638+00:00",
-      "symbol": "SOL/USDT",
-      "price": 58.79,
-      "signal": "LONG",
-      "confidence": 0.4612,
-      "prob_sell": 0.294,
-      "prob_hold": 0.2447,
-      "prob_buy": 0.4612,
-      "action": "FILTERED_BY_EMA200",
-      "equity": 9846.81
-    },
-    {
       "timestamp": "2026-12-30T20:01:34.377324+00:00",
       "symbol": "SOL/USDT",
       "price": 58.81,
@@ -2740,8 +2728,20 @@
       "prob_buy": 0.2925,
       "action": "HOLD",
       "equity": 9787.01
+    },
+    {
+      "timestamp": "2027-01-01T20:01:29.000609+00:00",
+      "symbol": "NEAR/USDT",
+      "price": 2.69,
+      "signal": "FLAT",
+      "confidence": 0.4218,
+      "prob_sell": 0.4218,
+      "prob_hold": 0.2974,
+      "prob_buy": 0.2808,
+      "action": "HOLD",
+      "equity": 9787.01
     }
   ],
-  "updated_at": "2027-01-01T19:46:17.673470+00:00",
+  "updated_at": "2027-01-01T20:01:30.774884+00:00",
   "last_daily_summary_day": "2027-01-01"
 }
