@@ -21,7 +21,7 @@
       "side": "SHORT",
       "entry_time": "2026-12-31T20:01:28.422826+00:00",
       "entry_price": 2.4987500000000002,
-      "last_price": 2.502,
+      "last_price": 2.5,
       "qty": 550.3264373658138,
       "notional": 1375.1281853678274,
       "stop_loss": 2.633186742073744,
@@ -30,7 +30,7 @@
       "peak_price": 2.482,
       "entry_fee": 1.3751281853678274,
       "confidence": 0.4601493143517631,
-      "ib_checked_until": "2027-01-01T01:01:17.355733+00:00"
+      "ib_checked_until": "2027-01-01T01:16:05.242716+00:00"
     }
   },
   "position": {
@@ -38,7 +38,7 @@
     "side": "SHORT",
     "entry_time": "2026-12-31T20:01:28.422826+00:00",
     "entry_price": 2.4987500000000002,
-    "last_price": 2.502,
+    "last_price": 2.5,
     "qty": 550.3264373658138,
     "notional": 1375.1281853678274,
     "stop_loss": 2.633186742073744,
@@ -47,7 +47,7 @@
     "peak_price": 2.482,
     "entry_fee": 1.3751281853678274,
     "confidence": 0.4601493143517631,
-    "ib_checked_until": "2027-01-01T01:01:17.355733+00:00"
+    "ib_checked_until": "2027-01-01T01:16:05.242716+00:00"
   },
   "trades": [
     {
@@ -307,18 +307,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-30T01:16:02.504539+00:00",
-      "symbol": "XRP/USDT",
-      "price": 0.7497,
-      "signal": "LONG",
-      "confidence": 0.4575,
-      "prob_sell": 0.3264,
-      "prob_hold": 0.2161,
-      "prob_buy": 0.4575,
-      "action": "FILTERED_BY_EMA200",
-      "equity": 9846.81
-    },
     {
       "timestamp": "2026-12-30T01:31:32.410066+00:00",
       "symbol": "XRP/USDT",
@@ -2742,8 +2730,20 @@
       "prob_buy": 0.2637,
       "action": "HOLD",
       "equity": 9861.38
+    },
+    {
+      "timestamp": "2027-01-01T01:16:05.242716+00:00",
+      "symbol": "NEAR/USDT",
+      "price": 2.5,
+      "signal": "FLAT",
+      "confidence": 0.4366,
+      "prob_sell": 0.4366,
+      "prob_hold": 0.2997,
+      "prob_buy": 0.2637,
+      "action": "HOLD",
+      "equity": 9862.48
     }
   ],
-  "updated_at": "2027-01-01T01:01:28.590871+00:00",
+  "updated_at": "2027-01-01T01:16:14.508233+00:00",
   "last_daily_summary_day": "2026-12-31"
 }
