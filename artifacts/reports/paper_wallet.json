@@ -30,7 +30,7 @@
       "peak_price": 2.467,
       "entry_fee": 1.3751281853678274,
       "confidence": 0.4601493143517631,
-      "ib_checked_until": "2027-01-01T09:01:19.855619+00:00"
+      "ib_checked_until": "2027-01-01T09:15:48.337850+00:00"
     }
   },
   "position": {
@@ -47,7 +47,7 @@
     "peak_price": 2.467,
     "entry_fee": 1.3751281853678274,
     "confidence": 0.4601493143517631,
-    "ib_checked_until": "2027-01-01T09:01:19.855619+00:00"
+    "ib_checked_until": "2027-01-01T09:15:48.337850+00:00"
   },
   "trades": [
     {
@@ -307,18 +307,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-30T09:16:03.634583+00:00",
-      "symbol": "SOL/USDT",
-      "price": 60.59,
-      "signal": "LONG",
-      "confidence": 0.4782,
-      "prob_sell": 0.2882,
-      "prob_hold": 0.2336,
-      "prob_buy": 0.4782,
-      "action": "FILTERED_BY_EMA200",
-      "equity": 9846.81
-    },
     {
       "timestamp": "2026-12-30T09:31:19.335722+00:00",
       "symbol": "SOL/USDT",
@@ -2742,8 +2730,20 @@
       "prob_buy": 0.2965,
       "action": "HOLD",
       "equity": 9814.6
+    },
+    {
+      "timestamp": "2027-01-01T09:15:48.337850+00:00",
+      "symbol": "NEAR/USDT",
+      "price": 2.587,
+      "signal": "FLAT",
+      "confidence": 0.4305,
+      "prob_sell": 0.4305,
+      "prob_hold": 0.273,
+      "prob_buy": 0.2965,
+      "action": "HOLD",
+      "equity": 9814.6
     }
   ],
-  "updated_at": "2027-01-01T09:01:28.347599+00:00",
+  "updated_at": "2027-01-01T09:16:01.313905+00:00",
   "last_daily_summary_day": "2026-12-31"
 }
