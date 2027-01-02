@@ -26,12 +26,12 @@
   "daily_max_loss_pct": 0.02,
   "circuit_breaker_tripped": false,
   "telegram_enabled": true,
-  "last_tick_utc": "2027-01-02T04:45:59.232196+00:00",
+  "last_tick_utc": "2027-01-02T05:01:10.638523+00:00",
   "next_tick_utc": null,
   "scan_summary": [
     {
       "symbol": "NEAR/USDT",
-      "price": 2.52,
+      "price": 2.518,
       "signal": "SHORT",
       "confidence": 0.4472,
       "prob_sell": 0.4472,
@@ -45,7 +45,7 @@
     },
     {
       "symbol": "BTC/USDT",
-      "price": 47053.36,
+      "price": 46985.89,
       "signal": "FLAT",
       "confidence": 0.3618,
       "prob_sell": 0.3265,
@@ -59,7 +59,7 @@
     },
     {
       "symbol": "ETH/USDT",
-      "price": 1537.42,
+      "price": 1532.48,
       "signal": "FLAT",
       "confidence": 0.4062,
       "prob_sell": 0.3354,
@@ -73,7 +73,7 @@
     },
     {
       "symbol": "SOL/USDT",
-      "price": 57.75,
+      "price": 57.66,
       "signal": "FLAT",
       "confidence": 0.3694,
       "prob_sell": 0.3158,
@@ -87,7 +87,7 @@
     },
     {
       "symbol": "BNB/USDT",
-      "price": 447.8,
+      "price": 446.7,
       "signal": "FLAT",
       "confidence": 0.3359,
       "prob_sell": 0.3321,
@@ -101,7 +101,7 @@
     },
     {
       "symbol": "XRP/USDT",
-      "price": 0.7217,
+      "price": 0.7203,
       "signal": "FLAT",
       "confidence": 0.374,
       "prob_sell": 0.3468,
@@ -115,7 +115,7 @@
     },
     {
       "symbol": "AVAX/USDT",
-      "price": 5.303,
+      "price": 5.314,
       "signal": "FLAT",
       "confidence": 0.3827,
       "prob_sell": 0.3127,
@@ -129,7 +129,7 @@
     },
     {
       "symbol": "ADA/USDT",
-      "price": 0.1201,
+      "price": 0.1199,
       "signal": "FLAT",
       "confidence": 0.4207,
       "prob_sell": 0.3086,
@@ -143,7 +143,7 @@
     },
     {
       "symbol": "DOGE/USDT",
-      "price": 0.04375,
+      "price": 0.04376,
       "signal": "FLAT",
       "confidence": 0.3607,
       "prob_sell": 0.3607,
@@ -157,7 +157,7 @@
     },
     {
       "symbol": "LINK/USDT",
-      "price": 7.136,
+      "price": 7.113,
       "signal": "FLAT",
       "confidence": 0.3897,
       "prob_sell": 0.3184,
@@ -171,7 +171,7 @@
     },
     {
       "symbol": "SUI/USDT",
-      "price": 0.5262,
+      "price": 0.5247,
       "signal": "FLAT",
       "confidence": 0.4018,
       "prob_sell": 0.3145,
@@ -199,7 +199,7 @@
     },
     {
       "symbol": "LTC/USDT",
-      "price": 38.57,
+      "price": 38.55,
       "signal": "FLAT",
       "confidence": 0.3642,
       "prob_sell": 0.3642,
@@ -213,7 +213,7 @@
     },
     {
       "symbol": "ARB/USDT",
-      "price": 0.088,
+      "price": 0.0875,
       "signal": "FLAT",
       "confidence": 0.4041,
       "prob_sell": 0.4041,
@@ -227,7 +227,7 @@
     },
     {
       "symbol": "FIL/USDT",
-      "price": 0.4278,
+      "price": 0.4259,
       "signal": "FLAT",
       "confidence": 0.4357,
       "prob_sell": 0.3147,
@@ -241,16 +241,16 @@
     }
   ],
   "last_event": {
-    "timestamp": "2027-01-02T04:46:00.068022+00:00",
+    "timestamp": "2027-01-02T05:01:11.556349+00:00",
     "symbol": "NEAR/USDT",
-    "price": 2.52,
+    "price": 2.518,
     "signal": "SHORT",
     "confidence": 0.4472,
     "prob_sell": 0.4472,
     "prob_hold": 0.3117,
     "prob_buy": 0.2411,
     "action": "TRAIL_STOP_MOVED",
-    "equity": 9806.17,
+    "equity": 9807.17,
     "data_source": "binance_rest",
     "external_sources": [],
     "open_positions_count": 1
