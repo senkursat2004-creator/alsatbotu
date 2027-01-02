@@ -1,6 +1,6 @@
 {
   "initial_capital": 10000.0,
-  "cash": 9785.726515481783,
+  "cash": 9797.637706768519,
   "day_utc": "2027-01-02",
   "day_start_equity": 9787.012161058676,
   "circuit_breaker_tripped": false,
@@ -22,15 +22,16 @@
       "entry_time": "2027-01-02T04:01:28.194457+00:00",
       "entry_price": 2.560719,
       "last_price": 2.518,
-      "qty": 502.0642940094927,
-      "notional": 1285.6455768916942,
-      "stop_loss": 2.54968,
+      "qty": 251.03214700474635,
+      "notional": 642.8227884458471,
+      "stop_loss": 2.542575,
       "take_profit": 2.28780939083303,
       "trailing_active": true,
-      "peak_price": 2.512,
-      "entry_fee": 1.2856455768916941,
+      "peak_price": 2.505,
+      "entry_fee": 0.6428227884458471,
       "confidence": 0.4471882242494478,
-      "ib_checked_until": "2027-01-02T05:01:11.556349+00:00"
+      "ib_checked_until": "2027-01-02T05:15:51.757354+00:00",
+      "partial_tp_done": true
     }
   },
   "position": {
@@ -39,15 +40,16 @@
     "entry_time": "2027-01-02T04:01:28.194457+00:00",
     "entry_price": 2.560719,
     "last_price": 2.518,
-    "qty": 502.0642940094927,
-    "notional": 1285.6455768916942,
-    "stop_loss": 2.54968,
+    "qty": 251.03214700474635,
+    "notional": 642.8227884458471,
+    "stop_loss": 2.542575,
     "take_profit": 2.28780939083303,
     "trailing_active": true,
-    "peak_price": 2.512,
-    "entry_fee": 1.2856455768916941,
+    "peak_price": 2.505,
+    "entry_fee": 0.6428227884458471,
     "confidence": 0.4471882242494478,
-    "ib_checked_until": "2027-01-02T05:01:11.556349+00:00"
+    "ib_checked_until": "2027-01-02T05:15:51.757354+00:00",
+    "partial_tp_done": true
   },
   "trades": [
     {
@@ -319,21 +321,24 @@
       "return_pct": -5.638282692555293,
       "confidence": 0.4601493143517631,
       "exit_reason": "STOP_LOSS"
+    },
+    {
+      "symbol": "NEAR/USDT",
+      "side": "SHORT",
+      "entry_time": "2027-01-02T04:01:28.194457+00:00",
+      "exit_time": "2027-01-02T05:15:51.757354+00:00",
+      "entry_price": 2.560719,
+      "exit_price": 2.51075937231,
+      "qty": 251.03214700474635,
+      "notional": 642.8227884458471,
+      "fees": 1.2731041042891156,
+      "net_pnl": 11.268368498289432,
+      "return_pct": 1.752951000000011,
+      "confidence": 0.4471882242494478,
+      "exit_reason": "PARTIAL_TP_50"
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-31T05:01:30.633086+00:00",
-      "symbol": "BNB/USDT",
-      "price": 477.8,
-      "signal": "LONG",
-      "confidence": 0.4667,
-      "prob_sell": 0.3578,
-      "prob_hold": 0.1755,
-      "prob_buy": 0.4667,
-      "action": "FILTERED_BY_EMA200",
-      "equity": 9846.81
-    },
     {
       "timestamp": "2026-12-31T05:15:58.194338+00:00",
       "symbol": "BNB/USDT",
@@ -2772,8 +2777,35 @@
       "prob_buy": 0.2411,
       "action": "TRAIL_STOP_MOVED",
       "equity": 9807.17
+    },
+    {
+      "timestamp": "2027-01-02T05:15:51.757354+00:00",
+      "symbol": "NEAR/USDT",
+      "price": 2.518,
+      "signal": "SHORT",
+      "confidence": 0.4472,
+      "prob_sell": 0.4472,
+      "prob_hold": 0.3117,
+      "prob_buy": 0.2411,
+      "action": "PARTIAL_TP_SHORT",
+      "equity": 9808.36,
+      "trade": {
+        "symbol": "NEAR/USDT",
+        "side": "SHORT",
+        "entry_time": "2027-01-02T04:01:28.194457+00:00",
+        "exit_time": "2027-01-02T05:15:51.757354+00:00",
+        "entry_price": 2.560719,
+        "exit_price": 2.51075937231,
+        "qty": 251.03214700474635,
+        "notional": 642.8227884458471,
+        "fees": 1.2731041042891156,
+        "net_pnl": 11.268368498289432,
+        "return_pct": 1.752951000000011,
+        "confidence": 0.4471882242494478,
+        "exit_reason": "PARTIAL_TP_50"
+      }
     }
   ],
-  "updated_at": "2027-01-02T05:01:24.596561+00:00",
+  "updated_at": "2027-01-02T05:16:04.807137+00:00",
   "last_daily_summary_day": "2027-01-01"
 }
