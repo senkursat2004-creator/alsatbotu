@@ -21,15 +21,16 @@
       "side": "SHORT",
       "entry_time": "2027-01-02T04:01:28.194457+00:00",
       "entry_price": 2.560719,
-      "last_price": 2.562,
+      "last_price": 2.571,
       "qty": 502.0642940094927,
       "notional": 1285.6455768916942,
       "stop_loss": 2.7069205763394484,
       "take_profit": 2.28780939083303,
       "trailing_active": false,
-      "peak_price": 2.560719,
+      "peak_price": 2.555,
       "entry_fee": 1.2856455768916941,
-      "confidence": 0.4471882242494478
+      "confidence": 0.4471882242494478,
+      "ib_checked_until": "2027-01-02T04:15:57.750583+00:00"
     }
   },
   "position": {
@@ -37,15 +38,16 @@
     "side": "SHORT",
     "entry_time": "2027-01-02T04:01:28.194457+00:00",
     "entry_price": 2.560719,
-    "last_price": 2.562,
+    "last_price": 2.571,
     "qty": 502.0642940094927,
     "notional": 1285.6455768916942,
     "stop_loss": 2.7069205763394484,
     "take_profit": 2.28780939083303,
     "trailing_active": false,
-    "peak_price": 2.560719,
+    "peak_price": 2.555,
     "entry_fee": 1.2856455768916941,
-    "confidence": 0.4471882242494478
+    "confidence": 0.4471882242494478,
+    "ib_checked_until": "2027-01-02T04:15:57.750583+00:00"
   },
   "trades": [
     {
@@ -320,18 +322,6 @@
     }
   ],
   "signals_log": [
-    {
-      "timestamp": "2026-12-31T04:01:34.074387+00:00",
-      "symbol": "BNB/USDT",
-      "price": 477.4,
-      "signal": "LONG",
-      "confidence": 0.4667,
-      "prob_sell": 0.3578,
-      "prob_hold": 0.1755,
-      "prob_buy": 0.4667,
-      "action": "FILTERED_BY_EMA200",
-      "equity": 9846.81
-    },
     {
       "timestamp": "2026-12-31T04:16:07.392041+00:00",
       "symbol": "BNB/USDT",
@@ -2770,8 +2760,20 @@
       "prob_buy": 0.2411,
       "action": "OPEN_SHORT",
       "equity": 9785.08
+    },
+    {
+      "timestamp": "2027-01-02T04:15:57.750583+00:00",
+      "symbol": "NEAR/USDT",
+      "price": 2.571,
+      "signal": "SHORT",
+      "confidence": 0.4472,
+      "prob_sell": 0.4472,
+      "prob_hold": 0.3117,
+      "prob_buy": 0.2411,
+      "action": "HOLD",
+      "equity": 9780.56
     }
   ],
-  "updated_at": "2027-01-02T04:01:30.788459+00:00",
+  "updated_at": "2027-01-02T04:16:06.838462+00:00",
   "last_daily_summary_day": "2027-01-01"
 }
